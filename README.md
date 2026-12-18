@@ -1,7 +1,9 @@
-# CSV Doctor Live — static demo (local only, NOT deployed)
+# CSV Doctor Live — free static demo
 
-Built 2026-12-18 (Asia/Dubai). **Not deployed public, no DNS changed.**
-Deploy is a Boss gate.
+**Live: https://linhchicot.github.io/csv-doctor-live/**
+Built 2026-12-18 (Asia/Dubai), deployed to GitHub Pages the same day.
+This folder is the canonical source; `../departments/dev/csv-doctor-live/`
+is an older parallel build — do not edit both.
 
 ## What it is
 
@@ -37,6 +39,3 @@ node tests/test_csv_doctor.js
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-Note: a parallel earlier build (orders+generic only) exists at
-`../departments/dev/csv-doctor-live/`; this folder is the fuller version
-(customers mode, limits, before/after). Pick one canonical home before deploy.
