@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert CSV to an HTML table | CSV Doctor</title>
+<meta name="description" content="Turn CSV rows into a clean HTML table with escaped cell text, a proper header row and no spreadsheet markup baggage.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-html-table.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should I include table styling inline?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Emit clean markup and style with CSS classes so the table matches your site and adapts to mobile."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many rows are too many for one page?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Past a few hundred rows, paginate or offer the CSV download instead; huge tables slow rendering and overwhelm readers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about numbers and alignment?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep values as written, and align numeric columns with CSS. Reformatting numbers in markup risks changing their meaning."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Convert CSV to an HTML table</h1>
+<p>Publishing tabular data on a web page usually starts with a spreadsheet export and ends with someone pasting formatted cells into a CMS, dragging along inline styles, font tags and mystery widths. The result looks wrong on mobile and is miserable to restyle.</p>
+<p>Generating the table straight from CSV keeps it semantic: one header row in th cells, data in td cells, and every value HTML-escaped so a note containing &lt;b&gt; shows as text instead of becoming bold markup. Styling then belongs to your stylesheet, where it can respond to screen size, dark mode and print.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,plan
+Ana,Pro
+Ben,Free
+Becomes: &lt;table&gt;&lt;tr&gt;&lt;th&gt;name&lt;/th&gt;&lt;th&gt;plan&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ana&lt;/td&gt;&lt;td&gt;Pro&lt;/td&gt;&lt;/tr&gt;...&lt;/table&gt;</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Clean the CSV first: fix headers, remove empty rows, decide column order.</li>
+<li>Generate the table with the first row as th header cells.</li>
+<li>Escape every cell value; never inject raw CSV text into HTML.</li>
+<li>Wrap wide tables in a horizontally scrolling container for mobile.</li>
+<li>Add a caption describing the data for accessibility and search.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Escaping is the whole ballgame. CSV files from customers, forms or other systems can contain script tags and event handlers; pasted unescaped into a page, that is stored cross-site scripting. Treat cell text as text, always.</p>
+<h2>A quick quality check</h2>
+<p>View the page source and confirm angle brackets from the data appear as entities. Then check the row count in the rendered table against the CSV, and tab through it with a keyboard to sanity-check reading order.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-html-table">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should I include table styling inline?</h3>
+<p>No. Emit clean markup and style with CSS classes so the table matches your site and adapts to mobile.</p>
+<h3>How many rows are too many for one page?</h3>
+<p>Past a few hundred rows, paginate or offer the CSV download instead; huge tables slow rendering and overwhelm readers.</p>
+<h3>What about numbers and alignment?</h3>
+<p>Keep values as written, and align numeric columns with CSS. Reformatting numbers in markup risks changing their meaning.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

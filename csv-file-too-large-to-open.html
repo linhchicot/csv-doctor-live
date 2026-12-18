@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV file too large to open in Excel | CSV Doctor</title>
+<meta name="description" content="What to do when a CSV exceeds Excel row limits or freezes your spreadsheet: profile, filter and split before opening.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-file-too-large-to-open.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What are Excel and Sheets limits?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Excel allows 1,048,576 rows per sheet. Google Sheets caps total cells (currently 10 million), so wide files hit the wall sooner."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is splitting by rows enough?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For inspection yes. For analysis, filtering or aggregating first usually answers the question faster than browsing chunks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will types survive splitting?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes if you split the raw CSV text. Opening and re-saving in a spreadsheet is what mangles IDs, dates and leading zeros."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV file too large to open in Excel</h1>
+<p>Excel stops at 1,048,576 rows, and long before that a heavy CSV can freeze the application for minutes while it guesses types for every cell. Double-clicking a 200 MB export and hoping is how afternoons die — and how data gets silently truncated when the file has more rows than the sheet allows.</p>
+<p>The working approach is to shrink before opening: count rows and columns, profile the file, filter to the subset you actually need, or split it into chunks a spreadsheet can handle. If the real job is aggregation, pivot or summarise the full file with a tool built for it and open only the small result.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>orders_2026.csv: 2,340,118 rows — Excel would silently drop rows past 1,048,576.
+Split into 3 files of ~780k rows, or filter to one month (~195k rows) and open that.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Count rows first; never trust that Excel showed you the whole file.</li>
+<li>Decide the actual question: subset, summary, or full inspection?</li>
+<li>Filter or split by a meaningful key like month or region, keeping headers in every chunk.</li>
+<li>Open the reduced file and confirm row counts against the original.</li>
+<li>Keep the original untouched as the source of truth.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Silent truncation is the dangerous failure, not the freeze. A file that opens &quot;fine&quot; may be missing its second half, and every total you compute from it will be confidently wrong. Always reconcile counts.</p>
+<h2>A quick quality check</h2>
+<p>Sum the rows across your chunks or filtered subsets and match the original count exactly. Then check the last record of the original appears in the final chunk — tail records are the ones truncation eats.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-file-too-large-to-open">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>What are Excel and Sheets limits?</h3>
+<p>Excel allows 1,048,576 rows per sheet. Google Sheets caps total cells (currently 10 million), so wide files hit the wall sooner.</p>
+<h3>Is splitting by rows enough?</h3>
+<p>For inspection yes. For analysis, filtering or aggregating first usually answers the question faster than browsing chunks.</p>
+<h3>Will types survive splitting?</h3>
+<p>Yes if you split the raw CSV text. Opening and re-saving in a spreadsheet is what mangles IDs, dates and leading zeros.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

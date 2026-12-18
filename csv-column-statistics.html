@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV column statistics | CSV Doctor</title>
+<meta name="description" content="Profile each CSV column: type, blank count, distinct values, min, max and average before you trust the data.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-column-statistics.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What type inference should I expect?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Numbers, dates, booleans and text, with leading-zero codes kept as text. Anything ambiguous should be reported as text, not guessed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why count distinct values?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It separates identifiers from categories and exposes typos: \"Paid\", \"paid\" and \"PAID \" show up as three distinct statuses."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is profiling safe for customer data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes if it runs locally in your browser. Column stats describe the data without sending the data anywhere."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV column statistics</h1>
+<p>Before analysing a CSV, you should know what is actually in it. Column statistics answer the questions that prevent embarrassing mistakes: how many blanks hide in the email column, is amount really numeric or full of &quot;n/a&quot;, how many distinct statuses exist, and does the date column span the period you think it does?</p>
+<p>A quick profile per column — inferred type, blank count, distinct count, numeric min/max/average, and a few sample values — turns an unknown export into a known quantity in seconds. It also catches the classic traps: IDs stored as numbers losing leading zeros, a column that is 98% empty, and free-text fields masquerading as categories.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>amount column: 1,240 values, 3 blanks, min 0, max 1299.00, average 84.20
+status column: 4 distinct (paid, pending, refunded, failed)</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and confirm headers and delimiter detection first.</li>
+<li>Review blank counts per column; decide which blanks are acceptable.</li>
+<li>Check inferred types against your expectations, especially IDs and dates.</li>
+<li>Look at distinct counts: near-unique suggests an ID, small counts suggest categories.</li>
+<li>Investigate numeric outliers before averaging anything for a report.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Averages hide sins. One amount of 999999 from a test row will drag a mean far from reality, which is why min, max and blank count belong next to every average you quote. Median helps too when the distribution is skewed.</p>
+<h2>A quick quality check</h2>
+<p>Pick one column and verify its blank count with a filter in your spreadsheet. If the profile and the manual count agree, the parser is reading the file the same way you are — the foundation for trusting the rest.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-column-statistics">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>What type inference should I expect?</h3>
+<p>Numbers, dates, booleans and text, with leading-zero codes kept as text. Anything ambiguous should be reported as text, not guessed.</p>
+<h3>Why count distinct values?</h3>
+<p>It separates identifiers from categories and exposes typos: &quot;Paid&quot;, &quot;paid&quot; and &quot;PAID &quot; show up as three distinct statuses.</p>
+<h3>Is profiling safe for customer data?</h3>
+<p>Yes if it runs locally in your browser. Column stats describe the data without sending the data anywhere.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

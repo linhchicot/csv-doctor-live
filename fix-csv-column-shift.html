@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix shifted columns in a CSV | CSV Doctor</title>
+<meta name="description" content="Diagnose and fix CSV rows where values land in the wrong columns because of unquoted commas or missing fields.">
+<link rel="canonical" href="https://csv.mybug.dev/fix-csv-column-shift.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can shifted rows be fixed automatically?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When the pattern is consistent, yes. When a row could be repaired two ways, a human or a rejection report is the honest answer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do exports produce unquoted commas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hand-rolled export code that joins fields with commas instead of using a CSV writer. The fix belongs in the exporter; cleaning is the workaround."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I prevent this next time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Validate field counts on arrival and reject bad rows loudly. Silent acceptance is what turns one bad row into a corrupted database."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Fix shifted columns in a CSV</h1>
+<p>Shifted columns are the most confusing CSV bug: most rows look fine, then one record has the city in the email column, the amount in the date column, and everything after it is nonsense. The cause is almost always an unquoted comma inside a text field — an address, a company name like &quot;Smith, Jones and Co&quot; — or a missing empty field in a hand-built export.</p>
+<p>Diagnosis starts with field counts: rows whose field count differs from the header are the broken ones. Fixing them means deciding, per pattern, whether to merge the split field back together, insert the missing empty value, or send the row to a rejection report for a human. Guessing silently is how a shifted amount becomes a real charge.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>id,name,city,amount
+7,&quot;Smith, Jones and Co&quot;,Hanoi,50   (quoted: 4 fields, correct)
+8,Smith, Jones and Co,Hanoi,50        (unquoted: 5 fields, shifted)</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Count fields per row and list every row that disagrees with the header.</li>
+<li>Inspect a few broken rows to find the pattern: split text or missing field?</li>
+<li>Merge split fields or insert empties according to that pattern only.</li>
+<li>Send ambiguous rows to a rejection report instead of guessing.</li>
+<li>Re-count fields across the whole file before importing anywhere.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>One shifted row in ten thousand still matters if it lands in a payment or mailing run. Treat field-count validation as a gate: no row enters the next system until its shape matches the header exactly.</p>
+<h2>A quick quality check</h2>
+<p>After repair, every row must have the header&#x27;s field count, and the repaired rows should pass the same checks as clean rows — valid emails in the email column, numbers in the amount column. Check both shape and content.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=fix-csv-column-shift">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Can shifted rows be fixed automatically?</h3>
+<p>When the pattern is consistent, yes. When a row could be repaired two ways, a human or a rejection report is the honest answer.</p>
+<h3>Why do exports produce unquoted commas?</h3>
+<p>Hand-rolled export code that joins fields with commas instead of using a CSV writer. The fix belongs in the exporter; cleaning is the workaround.</p>
+<h3>How do I prevent this next time?</h3>
+<p>Validate field counts on arrival and reject bad rows loudly. Silent acceptance is what turns one bad row into a corrupted database.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

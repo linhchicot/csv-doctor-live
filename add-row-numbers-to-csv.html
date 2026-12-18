@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add row numbers to a CSV | CSV Doctor</title>
+<meta name="description" content="Add a sequential ID or row-number column to a CSV so rows can be referenced, sorted back and audited after edits.">
+<link rel="canonical" href="https://csv.mybug.dev/add-row-numbers-to-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should numbering start at 0 or 1?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start at 1 for humans and spreadsheets; start at 0 only if a script explicitly expects zero-based indexes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where should the column go?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "First. It stays visible when columns are selected, printed or truncated in previews."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if the CSV already has an ID column?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Still add row numbers if you plan to sort or split; the business ID identifies the record, the row number identifies its position in this file."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Add row numbers to a CSV</h1>
+<p>The moment you sort, filter or split a CSV, you lose the ability to say &quot;row 412&quot; and have anyone find it. Adding a row-number column before you start gives every record a stable handle: support can reference it, you can sort back to the original order, and diffs between versions become readable.</p>
+<p>The numbering itself is trivial; the details matter. Start at 1 for the first data row, keep the header row unnumbered, name the column something explicit like row_id, and decide whether numbers should be zero-padded so they sort correctly as text in tools that do not understand numbers.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,city
+Ana,Hanoi
+Ben,Hue
+Becomes:
+row_id,name,city
+1,Ana,Hanoi
+2,Ben,Hue</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Keep an untouched copy of the original file first.</li>
+<li>Insert the new column at the front so it survives column selection later.</li>
+<li>Number data rows sequentially from 1, leaving the header as a label.</li>
+<li>Zero-pad (0001, 0002) if downstream tools sort the column as text.</li>
+<li>Record in your notes that row_id reflects original file order, not a business key.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Do not confuse row numbers with real identifiers. If the file is re-exported tomorrow, row 412 may be a different customer. Use row numbers for audit and debugging within one file version, and keep genuine IDs in their own column.</p>
+<h2>A quick quality check</h2>
+<p>Check the last row number equals your data-row count, and confirm no gaps or duplicates after any filtering step. If you filtered, keep the original numbers — gaps are information, not errors.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=add-row-numbers-to-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should numbering start at 0 or 1?</h3>
+<p>Start at 1 for humans and spreadsheets; start at 0 only if a script explicitly expects zero-based indexes.</p>
+<h3>Where should the column go?</h3>
+<p>First. It stays visible when columns are selected, printed or truncated in previews.</p>
+<h3>What if the CSV already has an ID column?</h3>
+<p>Still add row numbers if you plan to sort or split; the business ID identifies the record, the row number identifies its position in this file.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

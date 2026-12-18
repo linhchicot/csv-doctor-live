@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV pivot table online | CSV Doctor</title>
+<meta name="description" content="Build a pivot table from CSV by sum, count or average — revenue by region and month without opening a spreadsheet.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-pivot-table-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Sum, count or average \u2014 which one?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sum for additive measures like revenue, count when each row is an event, average for per-row rates. Averages of averages need care: weight by row count if groups differ in size."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to blank row or column values?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They group under a (blank) label instead of disappearing, so missing data stays visible in the totals."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are totals included?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes \u2014 row totals, column totals and a grand total. For average mode, totals are true averages over all rows, not averages of cell averages."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV pivot table online</h1>
+<p>The most common question asked of a CSV is a cross-tab: revenue by region and month, orders by status and channel, signups by plan and week. In a spreadsheet that means importing the file, fighting the pivot dialog, and hoping the numbers were not mangled into dates on the way in.</p>
+<p>A pivot directly on the CSV skips the import entirely. You pick a row field, a column field and a value field; the tool groups, aggregates by sum, count or average, and adds row, column and grand totals. Non-numeric values are skipped and counted rather than silently treated as zero, so a stray &quot;n/a&quot; shows up in the stats instead of corrupting a total.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>region,month,revenue
+North,Jan,1200
+North,Jan,300
+South,Jan,900
+Pivot: North/Jan = 1500, South/Jan = 900</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and let the tool detect the headers and delimiter.</li>
+<li>Pick the row field (for example region) and column field (for example month).</li>
+<li>Pick the value field and aggregation: sum for money, count for rows, average for rates.</li>
+<li>Read the skipped-row count; investigate anything non-numeric before trusting totals.</li>
+<li>Download the pivot as CSV for your report, chart or spreadsheet.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Field choice decides everything. Pivoting on an ID or email column produces thousands of rows and tells you nothing; pivot on low-cardinality fields like region, status, plan or month. Also keep one currency per file — symbols can be stripped, but exchange rates cannot be guessed.</p>
+<h2>A quick quality check</h2>
+<p>The grand total must equal the sum of the value column in the source (for sum mode). Verify that one number and one cell you can compute by hand from two or three source rows; if both match, the grouping is sound.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-pivot-table.html?utm_source=seo&utm_medium=landing&utm_campaign=csv-pivot-table-online">Open the free pivot tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Sum, count or average — which one?</h3>
+<p>Sum for additive measures like revenue, count when each row is an event, average for per-row rates. Averages of averages need care: weight by row count if groups differ in size.</p>
+<h3>What happens to blank row or column values?</h3>
+<p>They group under a (blank) label instead of disappearing, so missing data stays visible in the totals.</p>
+<h3>Are totals included?</h3>
+<p>Yes — row totals, column totals and a grand total. For average mode, totals are true averages over all rows, not averages of cell averages.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

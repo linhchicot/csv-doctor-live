@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert CSV to YAML | CSV Doctor</title>
+<meta name="description" content="Convert CSV rows to YAML records for config files, fixtures and static sites, with correct quoting of tricky strings.">
+<link rel="canonical" href="https://csv.mybug.dev/convert-csv-to-yaml.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should numbers be unquoted in YAML?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only when consumers expect numeric types. Prices and quantities usually yes; codes, phone numbers and versions never."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "One file or one record per file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One list in a single file suits fixtures and site data. Split per record only when a tool explicitly expects a directory of files."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about empty cells?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Emit null or omit the key, but pick one rule. Omitting keeps files tidy; null keeps the shape uniform for templates."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Convert CSV to YAML</h1>
+<p>YAML is where configuration, test fixtures and static-site data live, but the source data often starts life as a spreadsheet. Converting CSV to YAML by hand invites the format&#x27;s famous traps: a value like &quot;yes&quot; becoming a boolean, &quot;0123&quot; losing its leading zero, or a colon in a note breaking the document structure.</p>
+<p>A careful converter emits one mapping per row, keys from the header, and quotes any string YAML might reinterpret — booleans, nulls, numbers-as-text, values containing colons or leading special characters. The result drops straight into a config file or data directory without a debugging session.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,plan,code
+Ana,Pro,00123
+Becomes:
+- name: Ana
+  plan: Pro
+  code: &quot;00123&quot;</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Clean headers first: short, lowercase, no spaces make the nicest YAML keys.</li>
+<li>Decide which columns are truly numeric and which are codes that must stay strings.</li>
+<li>Convert with quoting for ambiguous values like yes, no, null and leading zeros.</li>
+<li>Validate the YAML with a parser before committing it to a repo.</li>
+<li>Keep the CSV as the editable source if non-developers maintain the data.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>The Norway problem is real: country code NO, answers yes/no/on/off, and times like 12:30 all have second meanings in YAML 1.1 parsers. When in doubt, quote strings — quoted values are never reinterpreted.</p>
+<h2>A quick quality check</h2>
+<p>Load the YAML back with a parser and compare record count and a few tricky values against the CSV. If &quot;00123&quot; and &quot;yes&quot; survive the round trip as strings, the quoting rules are doing their job.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=convert-csv-to-yaml">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should numbers be unquoted in YAML?</h3>
+<p>Only when consumers expect numeric types. Prices and quantities usually yes; codes, phone numbers and versions never.</p>
+<h3>One file or one record per file?</h3>
+<p>One list in a single file suits fixtures and site data. Split per record only when a tool explicitly expects a directory of files.</p>
+<h3>What about empty cells?</h3>
+<p>Emit null or omit the key, but pick one rule. Omitting keeps files tidy; null keeps the shape uniform for templates.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

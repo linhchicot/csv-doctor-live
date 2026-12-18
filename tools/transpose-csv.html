@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transpose CSV Online — Swap Rows and Columns, No Upload</title>
+<meta name="description" content="Transpose a CSV in your browser: rows become columns and columns become rows. Handles quoted cells, semicolon and tab files, and guards spreadsheet formulas on download. Free, no sign-up.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csv.mybug.dev/tools/transpose-csv.html">
+<meta property="og:title" content="Transpose CSV Online — Swap Rows and Columns, No Upload">
+<meta property="og:description" content="Transpose a CSV in your browser: rows become columns and columns become rows. Handles quoted cells, semicolon and tab files, and guards spreadsheet formulas on download. Free, no sign-up.">
+<meta property="og:url" content="https://csv.mybug.dev/tools/transpose-csv.html">
+<meta property="og:type" content="website">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12} header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:640px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff} #dropBtn{background:var(--card);color:var(--navy);border-style:dashed} #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)} .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  textarea{width:100%;min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+  textarea[readonly]{background:#fbf9f5} .opts{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;font-size:14px;align-items:center}
+  select,input[type=text]{font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+  #result{display:none;margin-top:26px} .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--navy)} .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)} h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)} th{background:#f1ece2;color:var(--navy)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+  .card h2{margin-top:0} .card ol,.card p{line-height:1.65} details{border-top:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy)} details p{color:var(--muted)}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0} .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Transpose CSV,<br><span class="hl">rows ↔ columns, no upload.</span></h1>
+  <p>Reports often arrive the wrong way round — months across the top, metrics down the side. Flip the whole grid in one click, without sending the file anywhere.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Up to 5,000 rows / 2 MB</span></div>
+</header>
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn" type="button">▶ Try the sample CSV
+      <small>Fictional data — see the result instantly</small></button>
+    <button class="big" id="dropBtn" type="button">Drop your CSV here
+      <small>or click to choose · comma, semicolon or tab separated · up to 5,000 rows / 2 MB · nothing is uploaded</small></button>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+  <p class="hint">…or paste CSV below. Free limit: <b>5,000 data rows / 2 MB</b>. The first row is the header.</p>
+  <textarea id="inputText" placeholder="metric,Jan,Feb
+signups,120,150" aria-label="CSV input"></textarea>
+  <div class="opts"><span class="hint">The header row is transposed too, so metric names become the first column.</span></div>
+  <button id="runBtn" type="button">Transpose it</button>
+  <div id="error" role="alert"></div>
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2>Transposed CSV</h2>
+    <textarea id="outputText" readonly aria-label="Output"></textarea>
+    <div class="tablewrap" id="previewWrap" style="display:none"><table id="preview"></table></div>
+    <div class="row">
+      <button id="dlBtn" type="button">⬇ Download transposed.csv</button>
+      <button class="alt" id="copyBtn" type="button">Copy output</button>
+    </div>
+    <p class="hint" id="copyNote"></p>
+  </section>
+  <section class="card">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Drop or paste your CSV — comma, semicolon and tab files are detected automatically.</li>
+      <li>Click Transpose. Ragged rows are padded with empty cells so nothing shifts out of place.</li>
+      <li>Check the preview, then copy or download transposed.csv.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>FAQ</h2>
+      <details><summary>Is my CSV uploaded to a server?</summary><p>No. Transposing runs entirely in your browser tab; this page sends nothing and stores nothing.</p></details>
+      <details><summary>Does the header row get transposed as well?</summary><p>Yes — the whole grid flips, so your column headers become the first column. That is what you want for metric-by-month reports.</p></details>
+      <details><summary>What if rows have different lengths?</summary><p>Short rows are padded with empty cells before flipping, so values never slide into the wrong column.</p></details>
+      <details><summary>Can a cell starting with = hurt me in Excel?</summary><p>The download prefixes formula-like cells (=, +, -, @) with an apostrophe, so opening the result in a spreadsheet cannot execute them.</p></details>
+  </section>
+  <div class="cta">
+    <h2>Reshaping exports every week?</h2>
+    <p>The full <b>CSV Doctor</b> demo also fixes broken emails, duplicates, mixed dates and amounts. The <b>CSV Cleanup Toolkit</b> runs the same rules offline, in batch, with no row limit.</p>
+    <div class="row2">
+      <a href="https://csv.mybug.dev/?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=transpose_csv">Try the full CSV Doctor demo</a>
+      <a class="alt" href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=transpose_csv">Get the Toolkit — $19 on Gumroad</a>
+    </div>
+  </div>
+</main>
+<footer>This tool stores nothing and sends nothing — processing runs 100% in your browser. Always keep a copy of your original file until the result is verified.</footer>
+<script>
+'use strict';
+/*PURE-START*/
+var MicroCsvTranspose = (function () {
+
+  var MAX_ROWS = 5000;
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) { c = firstLine[i];
+      if (c === '"') { if (inQuotes && firstLine[i+1] === '"') i++; else inQuotes = !inQuotes; }
+      else if (!inQuotes && c in counts) counts[c]++; }
+    var best = ',', bestCount = 0;
+    [',',';','\t','|'].forEach(function(d){ if (counts[d] > bestCount) { best = d; bestCount = counts[d]; } });
+    return best;
+  }
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) { if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; } else field += c; }
+      else if (c === '"') inQuotes = true;
+      else if (c === delimiter) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(field); field=''; rows.push(row); row=[]; }
+      else field += c; }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    if (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    return rows;
+  }
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    var plain = /^[+\-]?\d+(\.\d+)?$/.test(v) || /^\+\d[\d\s().-]*$/.test(v);
+    if (/^[=@\t\r|]/.test(v) || /^\s+[=+\-@]/.test(v) || (/^[+\-]/.test(v) && !plain)) v = "'" + v;
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+  }
+  function rowsToCsv(rows) { return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n') + '\n'; }
+  function uniqueHeaders(raw) {
+    var seen = {}, out = [];
+    raw.forEach(function(h,i){ var base = String(h==null?'':h).trim() || ('column_'+(i+1));
+      var name = base, n = 2;
+      while (Object.prototype.hasOwnProperty.call(seen,name)) { name = base+'_'+n; n++; }
+      seen[name]=true; out.push(name); });
+    return out;
+  }
+  function parseTable(text) {
+    var delimiter = detectDelimiter(text), rows = parseCsv(text, delimiter);
+    if (rows.length < 2) return { error: 'That input has no data rows under a header. Try the sample to see the format.' };
+    var data = rows.slice(1);
+    if (data.length > MAX_ROWS) return { error: 'This free tool handles up to ' + MAX_ROWS.toLocaleString('en-US') + ' data rows (yours has ' + data.length.toLocaleString('en-US') + '). The $19 Toolkit runs offline with no row limit.' };
+    var width = rows[0].length;
+    data.forEach(function(r){ if (r.length > width) width = r.length; });
+    var raw = rows[0].slice(); while (raw.length < width) raw.push('');
+    var headers = uniqueHeaders(raw);
+    data = data.map(function(r){ var o=r.slice(); while(o.length<width)o.push(''); return o; });
+    return { headers: headers, rows: data, delimiter: delimiter };
+  }
+
+
+  // Transposes the whole grid including the header row, padding ragged rows.
+  function transposeCsv(text) {
+    var delimiter = detectDelimiter(text), rows = parseCsv(text, delimiter);
+    rows = rows.filter(function(r){ return !(r.length===1 && String(r[0]).trim()===''); });
+    if (rows.length < 2) return { error: 'That input needs at least a header row and one data row. Try the sample.' };
+    if (rows.length - 1 > MAX_ROWS) return { error: 'This free tool handles up to ' + MAX_ROWS.toLocaleString('en-US') + ' data rows. The $19 Toolkit runs offline with no row limit.' };
+    var width = 0; rows.forEach(function(r){ if (r.length > width) width = r.length; });
+    if (width > 200) return { error: 'That file has ' + width + ' columns; transposing past 200 columns makes an unreadable sheet. Split it first.' };
+    var padded = rows.map(function(r){ var o=r.slice(); while(o.length<width)o.push(''); return o; });
+    var out = [];
+    for (var c = 0; c < width; c++) { var line = []; for (var i = 0; i < padded.length; i++) line.push(padded[i][c]); out.push(line); }
+    return { rows: out, csv: rowsToCsv(out), inRows: rows.length, inCols: width,
+             outRows: out.length, outCols: rows.length, delimiter: delimiter };
+  }
+
+  return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter, parseTable: parseTable, csvCell: csvCell, rowsToCsv: rowsToCsv, transposeCsv: transposeCsv };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = MicroCsvTranspose;
+if (typeof document !== 'undefined') (function () {
+  var SAMPLE = ['metric,Jan,Feb,Mar','signups,120,150,141','revenue,3200,4100,3900','refunds,3,5,2'].join('\n');
+
+  var errorBox = document.getElementById('error');
+  function showError(m){ errorBox.textContent=m; errorBox.style.display='block'; }
+  function hideError(){ errorBox.style.display='none'; }
+  function statCards(el, items){ el.textContent=''; items.forEach(function(s){
+    var d=document.createElement('div'); d.className='stat '+(s[2]||'');
+    var b=document.createElement('b'); b.textContent=s[0];
+    var sp=document.createElement('span'); sp.textContent=s[1];
+    d.appendChild(b); d.appendChild(sp); el.appendChild(d); }); }
+  function renderTable(tbl, rows, limit){ tbl.textContent='';
+    rows.slice(0,limit).forEach(function(r,ri){ var tr=document.createElement('tr');
+      r.forEach(function(v){ var cell=document.createElement(ri===0?'th':'td');
+        cell.textContent = v==null?'':String(v); tr.appendChild(cell); });
+      tbl.appendChild(tr); }); }
+  function download(name,text,type){ var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000); }
+  function copyOut(text,note){ if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){note.textContent='Copied to clipboard.';},
+      function(){note.textContent='Clipboard blocked — select the output and copy manually.';});
+    } else { document.getElementById('outputText').select(); note.textContent='Output selected — press Ctrl/Cmd+C.'; } }
+  function wireFile(onText){ var dropBtn=document.getElementById('dropBtn'), fileInput=document.getElementById('fileInput');
+    dropBtn.addEventListener('click',function(){fileInput.click();});
+    fileInput.addEventListener('change',function(){ if(fileInput.files[0]) readFile(fileInput.files[0]); });
+    ['dragover','dragleave','drop'].forEach(function(ev){ dropBtn.addEventListener(ev,function(e){
+      e.preventDefault(); dropBtn.classList.toggle('over',ev==='dragover');
+      if(ev==='drop'&&e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); }); });
+    function readFile(file){ if(file.size>2*1024*1024){ showError('That file is over the 2 MB free limit. The $19 Toolkit runs offline with no size limit.'); return; }
+      var reader=new FileReader();
+      reader.onload=function(){ onText(String(reader.result)); };
+      reader.onerror=function(){ showError('Could not read that file. Try saving it as UTF-8 text.'); };
+      reader.readAsText(file); } }
+
+
+  var last = null;
+  function run(text){
+    var r = MicroCsvTranspose.transposeCsv(text);
+    var result = document.getElementById('result');
+    if (r.error) { showError(r.error); result.style.display='none'; last=null; return; }
+    hideError(); last = r;
+    statCards(document.getElementById('stats'), [
+      [r.inRows+' × '+r.inCols,'rows × columns in',''],
+      [r.outRows+' × '+r.outCols,'rows × columns out','good'] ]);
+    document.getElementById('outputText').value = r.csv;
+    renderTable(document.getElementById('preview'), r.rows, 50);
+    document.getElementById('previewWrap').style.display='block';
+    document.getElementById('copyNote').textContent='';
+    result.style.display='block'; result.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.getElementById('sampleBtn').addEventListener('click',function(){
+    document.getElementById('inputText').value=SAMPLE; run(SAMPLE); });
+  document.getElementById('runBtn').addEventListener('click',function(){
+    run(document.getElementById('inputText').value); });
+  wireFile(function(text){ document.getElementById('inputText').value=text; run(text); });
+  document.getElementById('dlBtn').addEventListener('click',function(){
+    if(last) download('transposed.csv', last.csv, 'text/csv'); });
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    if(last) copyOut(last.csv, document.getElementById('copyNote')); });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transpose CSV online | CSV Doctor</title>
+<meta name="description" content="Transpose a CSV so rows become columns and columns become rows, with ragged rows padded and formulas guarded on download.">
+<link rel="canonical" href="https://csv.mybug.dev/transpose-csv-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does transposing change my values?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Values move position only; text, leading zeros and decimals are preserved exactly as written."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about the header row?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It transposes too, becoming the first column. That is normally what you want for metric-by-period reports."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I transpose only part of a file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Select or split the columns you need first, then transpose the smaller grid so the result stays readable."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Transpose CSV online</h1>
+<p>Reports have a habit of arriving the wrong way round: months stretched across the top, metrics stacked down the side, while the chart or database you feed wants one row per month. Transposing in a spreadsheet works until the file is large, the paste-special dialog eats your formatting, or quoted commas in text fields fall apart.</p>
+<p>Transposing the raw CSV grid avoids all of that. The header row flips into the first column, every value keeps its exact text, and short ragged rows are padded with empty cells so nothing slides into the wrong position. It is a purely mechanical flip — no values are reinterpreted, rounded or reformatted along the way.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>metric,Jan,Feb
+signups,120,150
+Becomes:
+metric,signups
+Jan,120
+Feb,150</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and note the dimensions: rows × columns before the flip.</li>
+<li>Transpose the whole grid, including the header row.</li>
+<li>Check the preview: former headers should now run down the first column.</li>
+<li>Download the transposed CSV and confirm the dimensions swapped exactly.</li>
+<li>If you feed a database, rename the new first column to something meaningful like month.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Very wide files transpose into very tall ones and vice versa. A 5,000-row export becomes 5,000 columns, which most spreadsheets refuse to open. Transpose is for report-shaped data, not for flipping a full database dump.</p>
+<h2>A quick quality check</h2>
+<p>Multiply rows by columns before and after; the cell count must be identical. Then spot-check one corner value and one quoted value containing a comma, since corners reveal off-by-one flips and quoting reveals parser damage.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/transpose-csv.html?utm_source=seo&utm_medium=landing&utm_campaign=transpose-csv-online">Open the free transpose tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Does transposing change my values?</h3>
+<p>No. Values move position only; text, leading zeros and decimals are preserved exactly as written.</p>
+<h3>What about the header row?</h3>
+<p>It transposes too, becoming the first column. That is normally what you want for metric-by-period reports.</p>
+<h3>Can I transpose only part of a file?</h3>
+<p>Select or split the columns you need first, then transpose the smaller grid so the result stays readable.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

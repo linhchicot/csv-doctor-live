@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to XML converter | CSV Doctor</title>
+<meta name="description" content="Convert CSV to well-formed XML: headers become element names, special characters are escaped, and empty cells stay valid.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-xml-converter.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should numbers stay text in XML?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes \u2014 XML has no numeric type, so every value is text. Leading-zero IDs survive naturally, which is one advantage over JSON conversion."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to empty cells?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They can become self-closing elements or be omitted. Self-closing keeps the shape uniform, which most parsers and schema validators prefer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can attributes be produced instead of elements?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only with a schema decision about which fields are attributes. A plain converter should emit elements and let you transform later with XSLT if needed."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV to XML converter</h1>
+<p>Plenty of systems still speak XML: product feeds, banking imports, government portals and older enterprise APIs. When your source data lives in a spreadsheet export, converting CSV to XML by hand is where small mistakes turn into rejected uploads — an unescaped ampersand in a company name, a header with a space used as a tag, or a stray quote that breaks the whole document.</p>
+<p>A careful converter treats the header row as element names, sanitises anything that is not a legal XML name, and escapes &amp;, &lt;, &gt; and quotes in every value. Each data row becomes one record element, so the structure stays predictable for whatever parses it next. Doing this in the browser also means customer data never travels to a random converter website.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>order_id,customer,note
+00101,Anna Smith,Fish &amp; Chips
+Becomes: &lt;record&gt;&lt;order_id&gt;00101&lt;/order_id&gt;&lt;customer&gt;Anna Smith&lt;/customer&gt;&lt;note&gt;Fish &amp;amp; Chips&lt;/note&gt;&lt;/record&gt;</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and confirm the detected delimiter — semicolon and tab files should split into real columns.</li>
+<li>Check the element names derived from your headers and rename anything meaningless before exporting.</li>
+<li>Choose root and record element names that match what the receiving system expects.</li>
+<li>Convert, then open the XML in a browser or parser once to prove it is well-formed.</li>
+<li>Compare the record count with your data rows before sending the file anywhere.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Headers are the silent risk: two columns called &quot;email&quot; or a header starting with a digit produce invalid or colliding tags. Rename duplicates first, and give every column a short stable name if the consumer validates against a schema.</p>
+<h2>A quick quality check</h2>
+<p>Count record elements and match them to data rows exactly. Then find one value containing an ampersand or angle bracket in the source and confirm it appears escaped in the XML, because that single case breaks more feeds than everything else combined.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-to-xml.html?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-xml-converter">Open the free CSV to XML tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should numbers stay text in XML?</h3>
+<p>Yes — XML has no numeric type, so every value is text. Leading-zero IDs survive naturally, which is one advantage over JSON conversion.</p>
+<h3>What happens to empty cells?</h3>
+<p>They can become self-closing elements or be omitted. Self-closing keeps the shape uniform, which most parsers and schema validators prefer.</p>
+<h3>Can attributes be produced instead of elements?</h3>
+<p>Only with a schema decision about which fields are attributes. A plain converter should emit elements and let you transform later with XSLT if needed.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>
