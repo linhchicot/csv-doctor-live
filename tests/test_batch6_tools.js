@@ -96,11 +96,11 @@ const NEW = ['tools/csv-vlookup-join.html', 'tools/csv-calculated-column.html', 
   'add-calculated-column-to-csv.html', 'multiply-two-columns-in-csv.html', 'add-percentage-column-csv.html',
   'change-case-in-csv-online.html', 'convert-csv-column-to-uppercase.html', 'title-case-csv-column.html',
   'lowercase-email-column-csv.html'];
-check('sitemap 101 unique URLs (88 + 13 batch6), files on disk, no orphans', () => {
+check('sitemap >=101 unique URLs, files on disk, no orphans', () => {
   const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const urls = [...sm.matchAll(/<loc>https:\/\/csv\.mybug\.dev\/([^<]*)<\/loc>/g)].map(m => m[1]);
-  assert.strictEqual(urls.length, 101, urls.length);
-  assert.strictEqual(new Set(urls).size, 101);
+  assert.ok(urls.length >= 101, 'sitemap shrank: ' + urls.length);
+  assert.strictEqual(new Set(urls).size, urls.length);
   NEW.forEach(u => assert.ok(urls.includes(u), 'sitemap missing ' + u));
   urls.forEach(u => { if (u) assert.ok(fs.existsSync(path.join(ROOT, u)), 'missing file ' + u); });
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');

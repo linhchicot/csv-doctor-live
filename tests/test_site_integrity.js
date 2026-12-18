@@ -1,0 +1,93 @@
+// Site integrity audit for csv.mybug.dev (static, no network).
+// Checks: sitemap <-> files, internal hrefs resolve, canonicals match,
+// no stale github.io links, outbound Gumroad/Fiverr links carry UTM,
+// every sitemap page is linked from index.html (no orphans).
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const BASE = 'https://csv.mybug.dev';
+
+let pass = 0, fail = 0;
+const failures = [];
+function check(name, ok, detail) {
+  if (ok) { pass++; } else { fail++; failures.push(name + (detail ? ' :: ' + detail : '')); }
+}
+
+function walk(dir, rel) {
+  let out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === '.git' || e.name === 'tests' || e.name === 'node_modules') continue;
+    const r = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) out = out.concat(walk(path.join(dir, e.name), r));
+    else if (e.name.endsWith('.html')) out.push(r);
+  }
+  return out;
+}
+const htmlFiles = walk(root, '');
+const fileSet = new Set(htmlFiles);
+
+// --- sitemap ---
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
+check('sitemap has URLs', locs.length > 0, String(locs.length));
+check('sitemap locs unique', new Set(locs).size === locs.length,
+  locs.length + ' locs, ' + new Set(locs).size + ' unique');
+const sitemapFiles = new Set();
+for (const loc of locs) {
+  check('sitemap loc on canonical host: ' + loc, loc.startsWith(BASE + '/') || loc === BASE + '/');
+  let rel = loc.slice(BASE.length).replace(/^\//, '');
+  if (rel === '') rel = 'index.html';
+  sitemapFiles.add(rel);
+  check('sitemap file exists: ' + rel, fileSet.has(rel));
+}
+for (const f of htmlFiles) {
+  if (f === '404.html') continue;
+  check('html file in sitemap: ' + f, sitemapFiles.has(f));
+}
+
+// --- per-page checks ---
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const f of htmlFiles) {
+  const html = fs.readFileSync(path.join(root, f), 'utf8');
+  check('no github.io link: ' + f, !html.includes('github.io'));
+  // canonical, when present, must be this page on the canonical host
+  const can = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/) ||
+              html.match(/<link[^>]+href="([^"]+)"[^>]+rel="canonical"/);
+  if (can) {
+    const expected = f === 'index.html' ? BASE + '/' : BASE + '/' + f;
+    check('canonical matches: ' + f, can[1] === expected, can[1] + ' != ' + expected);
+  }
+  // internal hrefs resolve to a real file
+  for (const m of html.matchAll(/href="([^"]+)"/g)) {
+    const href = m[1].replace(/&amp;/g, '&');
+    if (/^(#|mailto:|tel:|javascript:|data:)/.test(href)) continue;
+    if (/^https?:\/\//.test(href)) {
+      if (href.startsWith(BASE)) {
+        let rel = href.slice(BASE.length).replace(/^\//, '').split(/[?#]/)[0];
+        if (rel === '') rel = 'index.html';
+        check('internal absolute href resolves: ' + f + ' -> ' + href, fileSet.has(rel));
+      }
+      if (/gumroad\.com|fiverr\.com/.test(href)) {
+        check('outbound sales link has UTM: ' + f + ' -> ' + href,
+          /[?&]utm_source=/.test(href) && /[?&]utm_medium=/.test(href) && /[?&]utm_campaign=/.test(href));
+      }
+      continue;
+    }
+    const clean = href.split(/[?#]/)[0];
+    const rel = clean.startsWith('/')
+      ? (clean === '/' ? 'index.html' : clean.slice(1))
+      : path.posix.normalize(path.posix.join(path.posix.dirname(f), clean));
+    check('internal href resolves: ' + f + ' -> ' + href, fileSet.has(rel));
+  }
+  // no orphans: every sitemap page linked from index (index itself exempt)
+  if (f !== 'index.html' && sitemapFiles.has(f)) {
+    check('linked from index (no orphan): ' + f,
+      indexHtml.includes('href="' + f + '"') || indexHtml.includes('href="' + BASE + '/' + f + '"'));
+  }
+}
+
+console.log('html files: ' + htmlFiles.length + ', sitemap locs: ' + locs.length);
+console.log('PASS ' + pass + ' / FAIL ' + fail);
+for (const x of failures.slice(0, 60)) console.log('FAIL: ' + x);
+if (failures.length > 60) console.log('... and ' + (failures.length - 60) + ' more failures');
+process.exit(fail ? 1 : 0);

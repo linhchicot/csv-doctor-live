@@ -141,11 +141,11 @@ check('SEO JSON-LD FAQ parses on all 10 pages', () => {
     assert.strictEqual(ld.mainEntity.length, 3, rel);
   });
 });
-check('sitemap 101 unique URLs (88 + 13 batch6), files on disk, no orphans', () => {
+check('sitemap >=101 unique URLs, files on disk, no orphans', () => {
   const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const urls = [...sm.matchAll(/<loc>https:\/\/csv\.mybug\.dev\/([^<]*)<\/loc>/g)].map(m => m[1]);
-  assert.strictEqual(urls.length, 101);
-  assert.strictEqual(new Set(urls).size, 101);
+  assert.ok(urls.length >= 101, 'sitemap shrank: ' + urls.length);
+  assert.strictEqual(new Set(urls).size, urls.length);
   [...NEW_TOOLS, ...NEW_SEO].forEach(rel => assert.ok(urls.includes(rel), rel + ' in sitemap'));
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   urls.filter(u => u).forEach(u => {
