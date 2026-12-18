@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV Doctor Live — Drop a messy CSV. See exactly what gets fixed.</title>
+<meta name="description" content="Duplicates, broken emails, mixed dates, $1,299.00 amounts — cleaned in your browser. Your file never leaves your computer. Every removed row explained.">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12}
+  header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:640px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff}
+  #dropBtn{background:var(--card);color:var(--navy);border-style:dashed}
+  #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  #result{display:none;margin-top:26px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--navy)}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)}
+  h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#f1ece2;color:var(--navy)}
+  ul.rejected{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 36px;margin:0;line-height:1.7}
+  .downloads{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .downloads button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  .downloads button.alt{background:var(--card);color:var(--navy)}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0}
+  .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Your CSV is lying to you.<br><span class="hl">Find out where.</span></h1>
+  <p>Duplicates, broken emails, mixed dates, <b>$1,299.00</b> amounts — cleaned in your browser.
+     Your file never leaves your computer, and every removed row is explained.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Every removed row explained</span></div>
+</header>
+
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn">▶ Try the messy sample
+      <small>Fictional orders — 10 rows in, watch what survives</small></button>
+    <button class="big" id="dropBtn">Drop your CSV here
+      <small>or click to choose a file · orders, customers or any CSV · up to 1,000 rows / 2 MB · nothing is uploaded</small></button>
+  </div>
+  <p style="text-align:center;color:var(--muted);margin:14px 0 0">More fictional samples:
+    <button id="sampleCustomers" type="button">Customers</button>
+    <button id="sampleGeneric" type="button">Any CSV</button></p>
+  <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+  <div id="error" role="alert"></div>
+
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2>Before — your file as-is</h2>
+    <div class="tablewrap"><table id="beforeTable"></table></div>
+    <h2>After — clean rows</h2>
+    <div class="tablewrap"><table id="cleanTable"></table></div>
+    <h2>Rejected rows — and exactly why</h2>
+    <ul class="rejected" id="rejectedList"></ul>
+    <div id="warningsBox" style="display:none">
+      <h2>Warnings — row kept, value flagged</h2>
+      <ul class="rejected" id="warningsList"></ul>
+    </div>
+    <div class="downloads">
+      <button id="dlClean">⬇ Download clean.csv</button>
+      <button id="dlReport" class="alt">⬇ Download report.md</button>
+    </div>
+
+    <div class="cta">
+      <h2>Do this every week?</h2>
+      <p>The <b>CSV Cleanup Toolkit</b> runs the same rules offline, in batch, on orders, customers
+         and generic files — zero dependencies, tests included, your data stays on your machine.</p>
+      <div class="row">
+        <a href="https://chicotlinh.gumroad.com/l/gjuflf">Get the Toolkit — $19 on Gumroad</a>
+        <a class="alt" href="https://www.fiverr.com/linhchicot/clean-merge-and-format-your-excel-csv-or-google-sheets-data">Custom rules? Fiverr cleanup gig</a>
+        <a class="alt" href="https://www.fiverr.com/linhchicot/build-a-python-automation-script-for-files-spreadsheets-or-apis">Automate the whole flow</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Sample data is fictional (SAMPLE). Missing values are flagged, never invented; rejected rows are
+  excluded, not silently repaired. AI-assisted, human-reviewed. This demo stores nothing and sends nothing.
+</footer>
+
+<script src="csv-doctor.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SAMPLE = [
+    'order_id,customer,email,order_date,amount,status',
+    'A1001,  Alex Nguyen ,ALEX@EXAMPLE.COM,2026/12/01,$120.50, paid ',
+    'A1002,Marco Ruiz,marco@example.com,01-12-2026,89,PAID',
+    'A1002,Marco Ruiz,marco@example.com,01-12-2026,89,PAID',
+    'A1003,Aisha Khan,aisha@example.com,2026-12-02,"1,250.00",pending',
+    'A1004,,no-name@example.com,2026-12-02,45.5,paid',
+    'A1005,Tom Becker,tom@example,2026-12-03,not-a-number,paid',
+    'A1006,  Yuki Sato,yuki@example.com,03/12/2026,$210, shipped',
+    'A1007,Elena Petrova,elena@example.com,2026-12-04,75.25,cancelled',
+    'A1008,Omar Haddad,omar@example.com,2026-12-04,$99.99,PAID',
+    'A1009,Sofia Rossi,sofia@example.com,2026-12-05,150,pending'
+  ].join('\n');
+
+  var SAMPLE_CUSTOMERS = [
+    'customer_id,full_name,phone,city,signup_date,plan',
+    'C01,  anna smith ,+1 555 010 2222,springfield,2026/11/02, PRO ',
+    'C02,BEN CARTER,555-010-4444, Riverton ,02-11-2026,free',
+    'C02,BEN CARTER,555-010-4444, Riverton ,02-11-2026,free',
+    'C03,Chen Wei,+1 555 010 1111,lakeside,2026-11-05,pro',
+    'C04,dina haddad,,Springfield,05/11/2026,FREE',
+    'C05,  Erik Lund,+1 555 010 4567,fairview,2026-11-07,team'
+  ].join('\n');
+  var SAMPLE_GENERIC = [
+    ' Product , Qty ,Note',
+    ' Widget , 3 , ok ',
+    'Gadget,1,',
+    ' Widget ,3,ok',
+    ',,',
+    'Gizmo,2, fragile '
+  ].join('\n');
+
+  var last = null;
+  var errorBox = document.getElementById('error');
+  var result = document.getElementById('result');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function render(text) {
+    var r = CsvDoctor.clean(text);
+    if (r.error) {
+      errorBox.textContent = r.error;
+      errorBox.style.display = 'block';
+      result.style.display = 'none';
+      last = null;
+      return;
+    }
+    errorBox.style.display = 'none';
+    last = r;
+    var stats = [
+      [r.input, 'rows in', ''],
+      [r.clean.length, 'clean rows', 'good'],
+      [r.rejected.length, 'rejected, with reasons', 'bad']
+    ];
+    if (r.paidTotal !== null) stats.push(['$' + r.paidTotal.toFixed(2), 'paid total (clean rows only)', 'good']);
+    document.getElementById('stats').innerHTML = stats.map(function (s) {
+      return '<div class="stat ' + s[2] + '"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>';
+    }).join('');
+
+    var head = '<tr>' + r.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>';
+    var body = r.clean.map(function (row) {
+      return '<tr>' + r.headers.map(function (h) { return '<td>' + esc(row[h]) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    document.getElementById('cleanTable').innerHTML = head + body;
+
+    var bHead = '<tr>' + r.beforeHeaders.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>';
+    var bBody = r.before.map(function (row) {
+      return '<tr>' + r.beforeHeaders.map(function (h) { return '<td>' + esc(row[h]) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    document.getElementById('beforeTable').innerHTML = bHead + bBody;
+
+    document.getElementById('rejectedList').innerHTML = r.rejected.length
+      ? r.rejected.map(function (x) { return '<li><b>' + esc(x.label) + '</b> — ' + esc(x.reason) + '</li>'; }).join('')
+      : '<li>None. Suspiciously tidy file.</li>';
+
+    var warnBox = document.getElementById('warningsBox');
+    if (r.warnings && r.warnings.length) {
+      document.getElementById('warningsList').innerHTML = r.warnings.map(function (x) {
+        return '<li><b>' + esc(x.label) + '</b> — ' + esc(x.reason) + '</li>';
+      }).join('');
+      warnBox.style.display = 'block';
+    } else warnBox.style.display = 'none';
+
+    result.style.display = 'block';
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function download(name, content, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: type }));
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  document.getElementById('sampleBtn').addEventListener('click', function () { render(SAMPLE); });
+  document.getElementById('sampleCustomers').addEventListener('click', function () { render(SAMPLE_CUSTOMERS); });
+  document.getElementById('sampleGeneric').addEventListener('click', function () { render(SAMPLE_GENERIC); });
+
+  var dropBtn = document.getElementById('dropBtn');
+  var fileInput = document.getElementById('fileInput');
+  dropBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files[0]) readFile(fileInput.files[0]);
+  });
+  ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
+    dropBtn.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropBtn.classList.toggle('over', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+  });
+  function readFile(file) {
+    if (file.size > 2 * 1024 * 1024) {
+      errorBox.textContent = 'That file is over the 2 MB free-demo limit. The $19 Toolkit runs the same rules offline with no size limit.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { render(String(reader.result)); };
+    reader.onerror = function () {
+      errorBox.textContent = 'Could not read that file in the browser. Try saving it as CSV (UTF-8) and drop it again.';
+      errorBox.style.display = 'block';
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('dlClean').addEventListener('click', function () {
+    if (last) download('clean.csv', CsvDoctor.toCsv(last.headers, last.clean), 'text/csv');
+  });
+  document.getElementById('dlReport').addEventListener('click', function () {
+    if (last) download('report.md', CsvDoctor.report(last), 'text/markdown');
+  });
+})();
+</script>
+</body>
+</html>
