@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Privacy Scrubber — Remove EXIF &amp; GPS Location, No Upload</title>
+<meta name="description" content="Check a JPG, PNG or WebP for EXIF, GPS location, XMP and text metadata, then download a clean copy with all metadata stripped. Runs 100% in your browser — your photo is never uploaded.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csv.mybug.dev/tools/photo-privacy-scrubber.html">
+<meta property="og:title" content="Photo Privacy Scrubber — Remove EXIF &amp; GPS Location, No Upload">
+<meta property="og:description" content="See exactly what metadata your photo carries (EXIF, GPS, XMP, text chunks), then download a scrubbed copy. Nothing is uploaded.">
+<meta property="og:url" content="https://csv.mybug.dev/tools/photo-privacy-scrubber.html">
+<meta property="og:type" content="website">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--warn:#9a5b00;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12} header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:660px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff} #dropBtn{background:var(--card);color:var(--navy);border-style:dashed} #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)} button:disabled{opacity:.45;cursor:not-allowed}
+  .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  .opts{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;font-size:14px;align-items:center}
+  select,input[type=range]{font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+  #result{display:none;margin-top:26px} .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--navy);word-break:break-word} .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)} .stat.warn b{color:var(--warn)}
+  h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .verdict{border-radius:12px;padding:14px 16px;line-height:1.6;margin-bottom:16px;border:1px solid var(--line);background:var(--card)}
+  .verdict.bad{background:#fdecea;border-color:#f3c2bf;color:var(--bad)}
+  .verdict.warn{background:#fff6e5;border-color:#ecd9ae;color:var(--warn)}
+  .verdict.good{background:#e9f6ef;border-color:#bfe3cf;color:var(--good)}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)} th{background:#f1ece2;color:var(--navy)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .preview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px} @media(max-width:640px){.preview{grid-template-columns:1fr}}
+  .preview figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .preview img{max-width:100%;max-height:320px;display:block;margin:0 auto;border-radius:8px}
+  .preview figcaption{color:var(--muted);font-size:13px;text-align:center;margin-top:8px;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+  .card h2{margin-top:0} .card ol,.card p{line-height:1.65} details{border-top:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy)} details p{color:var(--muted)}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0} .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scrub your photo's metadata,<br><span class="hl">before you share it.</span></h1>
+  <p>Phone photos can carry GPS coordinates, camera model, timestamps and editing history inside the file. Drop one here to see exactly what it contains — then download a clean copy with all of it stripped. The photo never leaves your device.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>JPG · PNG · WebP</span><span>Nothing uploaded</span></div>
+</header>
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn" type="button">▶ Try the fictional sample
+      <small>A made-up image with planted EXIF + GPS tags — see the detector catch them</small></button>
+    <button class="big" id="dropBtn" type="button">Drop your photo here
+      <small>or click to choose · JPG, PNG or WebP · up to 30 MB · nothing is uploaded</small></button>
+  </div>
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+  <div id="error" role="alert"></div>
+
+  <section id="result">
+    <h2 id="fileTitle">Inspection</h2>
+    <div class="stats" id="stats"></div>
+    <div class="verdict" id="verdict" role="status"></div>
+    <div class="tablewrap"><table id="segments"></table></div>
+    <p class="hint">Segments are read straight from the file bytes in this tab. Image data itself (the actual pixels) is not listed row by row.</p>
+
+    <h2>Clean copy options</h2>
+    <div class="opts">
+      <label>Output
+        <select id="outFormat">
+          <option value="image/jpeg">JPG — smaller, no transparency</option>
+          <option value="image/png">PNG — lossless, keeps transparency</option>
+        </select></label>
+      <label id="qualityWrap">JPG quality
+        <select id="quality">
+          <option value="0.95">95 — near-original</option>
+          <option value="0.92" selected>92 — recommended</option>
+          <option value="0.85">85 — smaller file</option>
+          <option value="0.75">75 — smallest</option>
+        </select></label>
+      <label>Max dimension
+        <select id="maxDim">
+          <option value="0" selected>Original size</option>
+          <option value="4096">4096 px</option>
+          <option value="2048">2048 px</option>
+          <option value="1600">1600 px</option>
+          <option value="1024">1024 px</option>
+        </select></label>
+    </div>
+    <p class="hint">Scrubbing works by re-encoding the pixels through a canvas, so <b>every</b> metadata segment — EXIF, GPS, XMP, comments, text chunks, colour profile — is left behind, not just the ones listed above. JPG output is lossy and flattens transparency onto white; PNG output is lossless but can be much larger for photos. Photo orientation is baked into the pixels so the clean copy should not come out sideways.</p>
+    <div class="row">
+      <button id="scrubBtn" type="button">Scrub metadata &amp; prepare download</button>
+      <button class="alt" id="dlBtn" type="button" disabled>⬇ Download clean copy</button>
+    </div>
+    <p class="hint" id="verifyNote"></p>
+    <div class="preview" id="previewWrap" style="display:none">
+      <figure><img id="origImg" alt="Original photo preview"><figcaption id="origCap"></figcaption></figure>
+      <figure><img id="cleanImg" alt="Scrubbed photo preview"><figcaption id="cleanCap">Scrubbed copy appears here after you run the scrub.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Drop a JPG, PNG or WebP photo (or try the fictional sample to see the detector work).</li>
+      <li>Read the verdict: GPS location is flagged red, other EXIF/XMP/text metadata amber.</li>
+      <li>Pick output format, quality and an optional max dimension, then scrub.</li>
+      <li>The clean copy is re-scanned before download so you can see it contains no EXIF or XMP segment. Keep your original somewhere private — the scrubbed copy is the one to share.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>FAQ</h2>
+      <details><summary>Is my photo uploaded anywhere?</summary><p>No. The file is read into this browser tab, inspected byte by byte, and re-encoded locally. There is no server step — you can disconnect from the internet after the page loads and it still works.</p></details>
+      <details><summary>What exactly gets removed?</summary><p>Everything that is not pixels: EXIF (camera, timestamps, GPS), XMP editing history, IPTC/Photoshop data, PNG text chunks, comments and embedded colour profiles. Re-encoding from raw pixels is the reliable way to do this — deleting known tags one by one can miss the tag you did not know about.</p></details>
+      <details><summary>Does scrubbing hurt image quality?</summary><p>PNG output is lossless. JPG output re-compresses, so at quality 92 the difference is normally invisible, but it is still a new generation of compression — scrub once from the original, not repeatedly. Resizing with the max-dimension option also discards detail on purpose.</p></details>
+      <details><summary>The scan says "no GPS" — am I definitely safe?</summary><p>The detector parses the standard EXIF GPS pointer tag and the usual XMP/text locations. That covers what phones and cameras normally write, but no scanner can prove a negative for every exotic hiding place, and the picture itself can still show landmarks, faces or documents. Treat "no metadata found" as one layer of care, not a guarantee.</p></details>
+      <details><summary>Why does my PNG get bigger / JPG lose transparency?</summary><p>PNG compresses photos poorly compared with JPG, so a photo converted to PNG often grows. JPG has no alpha channel, so transparent areas are flattened onto white. Pick PNG when transparency or exact pixels matter, JPG for sharing photos.</p></details>
+      <details><summary>What about HEIC, TIFF or RAW files?</summary><p>Not supported here — browsers cannot reliably decode them. Convert to JPG first (most phones offer a "most compatible" sharing option), then scrub the JPG.</p></details>
+  </section>
+  <div class="cta">
+    <h2>Private files deserve local tools.</h2>
+    <p>This scrubber is part of a small set of browser-only utilities: the same "nothing uploaded" idea powers the <b>CSV Doctor</b> tools for cleaning messy spreadsheets — duplicates, broken emails, mixed dates — without sending your data anywhere.</p>
+    <div class="row2">
+      <a href="https://csv.mybug.dev/?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=photo_privacy_scrubber">Explore the free CSV Doctor tools</a>
+    </div>
+  </div>
+</main>
+<footer>This tool stores nothing and sends nothing — inspection and scrubbing run 100% in your browser. The sample image is fictional, generated on your device with planted metadata tags; it is not a real photo and contains no real location. Always keep your original file until you have verified the clean copy.</footer>
+<script>
+'use strict';
+/*PURE-START*/
+
+var PhotoScrub = (function () {
+
+  function startsWith(bytes, offset, text) {
+    if (offset + text.length > bytes.length) return false;
+    for (var i = 0; i < text.length; i++) if (bytes[offset + i] !== text.charCodeAt(i)) return false;
+    return true;
+  }
+  function ascii(bytes, offset, len) {
+    var s = '', end = Math.min(bytes.length, offset + len);
+    for (var i = offset; i < end; i++) {
+      var c = bytes[i];
+      s += (c >= 32 && c < 127) ? String.fromCharCode(c) : '.';
+    }
+    return s;
+  }
+  function u16be(b, o) { return (b[o] << 8) | b[o + 1]; }
+  function u32be(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+  function u32le(b, o) { return ((b[o + 3] << 24) | (b[o + 2] << 16) | (b[o + 1] << 8) | b[o]) >>> 0; }
+
+  // Parse a TIFF block (the payload inside EXIF) and report whether the
+  // GPSInfo pointer tag (0x8825) is present in IFD0. Bounds-checked throughout;
+  // any malformed structure simply yields false rather than throwing.
+  function tiffHasGps(bytes, base, limit) {
+    try {
+      if (base + 8 > limit || base + 8 > bytes.length) return false;
+      var little;
+      if (bytes[base] === 0x49 && bytes[base + 1] === 0x49) little = true;        // "II"
+      else if (bytes[base] === 0x4d && bytes[base + 1] === 0x4d) little = false;  // "MM"
+      else return false;
+      function u16(o) { return little ? (bytes[o] | (bytes[o + 1] << 8)) : ((bytes[o] << 8) | bytes[o + 1]); }
+      function u32(o) { return little ? u32le(bytes, o) : u32be(bytes, o); }
+      if (u16(base + 2) !== 42) return false;
+      var ifd = base + u32(base + 4);
+      if (ifd + 2 > limit || ifd + 2 > bytes.length) return false;
+      var count = u16(ifd);
+      if (count > 512) return false;
+      for (var i = 0; i < count; i++) {
+        var entry = ifd + 2 + i * 12;
+        if (entry + 12 > limit || entry + 12 > bytes.length) return false;
+        if (u16(entry) === 0x8825) return true; // GPSInfo IFD pointer
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  // EXIF payloads may start with "Exif\0\0" (JPEG APP1, some WebP) or directly
+  // with the TIFF header (PNG eXIf, most WebP EXIF chunks).
+  function exifHasGps(bytes, offset, limit) {
+    if (startsWith(bytes, offset, 'Exif')) return tiffHasGps(bytes, offset + 6, limit);
+    return tiffHasGps(bytes, offset, limit);
+  }
+
+  function scanJpeg(bytes, out) {
+    var pos = 2; // skip SOI (FF D8)
+    while (pos + 4 <= bytes.length) {
+      if (bytes[pos] !== 0xff) break;
+      var marker = bytes[pos + 1];
+      if (marker === 0xd9) { out.segments.push({ name: 'EOI', detail: 'End of image', size: 2 }); break; }
+      if (marker === 0xda) { // SOS: compressed scan data follows, metadata is over
+        out.segments.push({ name: 'SOS + scan data', detail: 'Compressed pixels (not metadata)', size: bytes.length - pos });
+        break;
+      }
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) { pos += 2; continue; } // standalone markers
+      var len = u16be(bytes, pos + 2); // includes its own 2 bytes
+      if (len < 2 || pos + 2 + len > bytes.length + 2) break;
+      var payload = pos + 4, payloadLen = len - 2, segEnd = Math.min(bytes.length, pos + 2 + len);
+      var name = 'APP' + (marker - 0xe0), detail = '';
+      if (marker === 0xfe) { name = 'COM'; detail = 'Comment: "' + ascii(bytes, payload, Math.min(60, payloadLen)) + '"'; out.hasText = true; }
+      else if (marker === 0xe0) { name = 'APP0'; detail = startsWith(bytes, payload, 'JFIF') ? 'JFIF header' : 'APP0 data'; }
+      else if (marker === 0xe1 && startsWith(bytes, payload, 'Exif')) {
+        detail = 'EXIF — camera, timestamps, possibly GPS';
+        out.hasExif = true;
+        if (exifHasGps(bytes, payload, segEnd)) out.hasGps = true;
+      } else if (marker === 0xe1 && startsWith(bytes, payload, 'http://ns.adobe.com/xap/1.0/')) {
+        detail = 'XMP — editing history / descriptions'; out.hasXmp = true;
+      } else if (marker === 0xe1 && startsWith(bytes, payload, 'http://ns.adobe.com/xmp/extension/')) {
+        detail = 'Extended XMP'; out.hasXmp = true;
+      } else if (marker === 0xe2 && startsWith(bytes, payload, 'ICC_PROFILE')) {
+        detail = 'ICC colour profile'; out.hasIcc = true;
+      } else if (marker === 0xed && startsWith(bytes, payload, 'Photoshop')) {
+        detail = 'Photoshop IRB / IPTC'; out.hasText = true;
+      } else if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        name = 'SOF' + (marker - 0xc0); detail = 'Frame header (dimensions)';
+      } else if (marker === 0xc4) { name = 'DHT'; detail = 'Huffman tables'; }
+      else if (marker === 0xdb) { name = 'DQT'; detail = 'Quantisation tables'; }
+      else if (marker === 0xdd) { name = 'DRI'; detail = 'Restart interval'; }
+      else if (marker < 0xe0 || marker > 0xef) { name = 'FF' + marker.toString(16).toUpperCase(); detail = 'JPEG segment'; }
+      else { detail = 'Application data'; }
+      out.segments.push({ name: name, detail: detail, size: 2 + len });
+      pos += 2 + len;
+    }
+  }
+
+  function scanPng(bytes, out) {
+    var pos = 8; // skip signature
+    while (pos + 8 <= bytes.length) {
+      var len = u32be(bytes, pos);
+      var type = ascii(bytes, pos + 4, 4);
+      var data = pos + 8, dataEnd = Math.min(bytes.length, data + len);
+      var detail = '';
+      if (type === 'IHDR') detail = 'Image header (dimensions)';
+      else if (type === 'PLTE') detail = 'Colour palette';
+      else if (type === 'IDAT') detail = 'Compressed pixels (not metadata)';
+      else if (type === 'IEND') detail = 'End of image';
+      else if (type === 'eXIf') {
+        detail = 'EXIF — camera, timestamps, possibly GPS'; out.hasExif = true;
+        if (exifHasGps(bytes, data, dataEnd)) out.hasGps = true;
+      } else if (type === 'tEXt' || type === 'iTXt' || type === 'zTXt') {
+        var keyword = '';
+        for (var i = data; i < dataEnd && bytes[i] !== 0 && keyword.length < 80; i++) keyword += String.fromCharCode(bytes[i]);
+        detail = 'Text chunk — keyword "' + keyword + '"'; out.hasText = true;
+        if (keyword === 'XML:com.adobe.xmp') { detail = 'XMP packet in text chunk'; out.hasXmp = true; }
+        if (/gps|location|latitude|longitude/i.test(keyword)) out.hasGps = true;
+      } else if (type === 'iCCP') { detail = 'ICC colour profile'; out.hasIcc = true; }
+      else if (type === 'tIME') detail = 'Last-modified timestamp';
+      else if (type === 'pHYs') detail = 'Pixel dimensions / DPI';
+      else detail = 'PNG chunk';
+      out.segments.push({ name: type, detail: detail, size: len + 12 });
+      if (type === 'IEND') break;
+      if (len > bytes.length) break;
+      pos = data + len + 4; // data + CRC
+    }
+  }
+
+  function scanWebp(bytes, out) {
+    var pos = 12; // "RIFF" + size + "WEBP"
+    while (pos + 8 <= bytes.length) {
+      var type = ascii(bytes, pos, 4);
+      var len = u32le(bytes, pos + 4);
+      var data = pos + 8, dataEnd = Math.min(bytes.length, data + len);
+      var detail = '';
+      if (type === 'VP8X') {
+        detail = 'Extended header (feature flags)';
+        var flags = bytes[data] || 0;
+        if (flags & 0x08) out.hasExif = true; // EXIF flag
+        if (flags & 0x04) out.hasXmp = true;  // XMP flag
+        if (flags & 0x20) out.hasIcc = true;  // ICC flag
+      } else if (type === 'EXIF') {
+        detail = 'EXIF — camera, timestamps, possibly GPS'; out.hasExif = true;
+        if (exifHasGps(bytes, data, dataEnd)) out.hasGps = true;
+      } else if (type === 'XMP ') { detail = 'XMP — editing history / descriptions'; out.hasXmp = true; }
+      else if (type === 'ICCP') { detail = 'ICC colour profile'; out.hasIcc = true; }
+      else if (type === 'VP8 ' || type === 'VP8L') detail = 'Compressed pixels (not metadata)';
+      else if (type === 'ANIM' || type === 'ANMF') detail = 'Animation data';
+      else if (type === 'ALPH') detail = 'Transparency data';
+      else detail = 'WebP chunk';
+      out.segments.push({ name: type.trim(), detail: detail, size: len + 8 });
+      if (len > bytes.length) break;
+      pos = data + len + (len % 2); // chunks are padded to even sizes
+    }
+  }
+
+  // scanBytes(Uint8Array) -> { format, hasExif, hasXmp, hasGps, hasText,
+  //   hasIcc, segments: [{name, detail, size}] }
+  function scanBytes(bytes) {
+    var out = { format: 'unknown', hasExif: false, hasXmp: false, hasGps: false,
+                hasText: false, hasIcc: false, segments: [] };
+    if (!bytes || bytes.length < 12) return out;
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) { out.format = 'jpeg'; scanJpeg(bytes, out); }
+    else if (bytes[0] === 0x89 && startsWith(bytes, 1, 'PNG')) { out.format = 'png'; scanPng(bytes, out); }
+    else if (startsWith(bytes, 0, 'RIFF') && startsWith(bytes, 8, 'WEBP')) { out.format = 'webp'; scanWebp(bytes, out); }
+    return out;
+  }
+
+  function cleanName(name, ext) {
+    var base = String(name == null ? '' : name).split(/[\\/]/).pop() || '';
+    base = base.replace(/\.[^.]*$/, '');
+    base = base.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+    if (!base) base = 'photo';
+    var e = String(ext == null ? 'jpg' : ext).replace(/^\./, '').toLowerCase();
+    if (e !== 'jpg' && e !== 'png') e = 'jpg';
+    return base + '-clean.' + e;
+  }
+
+  function formatBytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function scaledDimensions(width, height, maxDim) {
+    width = Math.max(1, Math.round(Number(width) || 1));
+    height = Math.max(1, Math.round(Number(height) || 1));
+    maxDim = Number(maxDim) || 0;
+    if (!maxDim || Math.max(width, height) <= maxDim) return { width: width, height: height };
+    var scale = maxDim / Math.max(width, height);
+    return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+  }
+
+  return { scanBytes: scanBytes, cleanName: cleanName, formatBytes: formatBytes, scaledDimensions: scaledDimensions };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = PhotoScrub;
+
+if (typeof document !== 'undefined') (function () {
+  var MAX_BYTES = 30 * 1024 * 1024;
+  var errorBox = document.getElementById('error');
+  var current = null;   // { blob, name, scan, width, height }
+  var cleanBlob = null, cleanName = 'photo-clean.jpg';
+  var origUrl = null, cleanUrl = null;
+
+  function showError(m) { errorBox.textContent = m; errorBox.style.display = 'block'; }
+  function hideError() { errorBox.style.display = 'none'; }
+  function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
+
+  function statCards(items) {
+    var box = document.getElementById('stats'); box.textContent = '';
+    items.forEach(function (s) {
+      var d = el('div'); d.className = 'stat ' + (s[2] || '');
+      d.appendChild(el('b', s[0])); d.appendChild(el('span', s[1]));
+      box.appendChild(d);
+    });
+  }
+  function renderSegments(segments) {
+    var tbl = document.getElementById('segments'); tbl.textContent = '';
+    var head = el('tr');
+    ['Segment / chunk', 'What it is', 'Size'].forEach(function (h) { head.appendChild(el('th', h)); });
+    tbl.appendChild(head);
+    if (!segments.length) {
+      var tr = el('tr'), td = el('td', 'No segments could be parsed from this file.');
+      td.colSpan = 3; tr.appendChild(td); tbl.appendChild(tr); return;
+    }
+    segments.forEach(function (s) {
+      var tr = el('tr');
+      tr.appendChild(el('td', s.name));
+      tr.appendChild(el('td', s.detail || ''));
+      tr.appendChild(el('td', PhotoScrub.formatBytes(s.size)));
+      tbl.appendChild(tr);
+    });
+  }
+
+  function verdictFor(scan) {
+    var v = document.getElementById('verdict');
+    if (scan.hasGps) {
+      v.className = 'verdict bad';
+      v.textContent = '⚠ GPS location data found. This file appears to carry EXIF GPS tags — anyone you send the original to may be able to see where the photo was taken. Scrub it before sharing.';
+    } else if (scan.hasExif || scan.hasXmp || scan.hasText) {
+      var parts = [];
+      if (scan.hasExif) parts.push('EXIF (camera / timestamps)');
+      if (scan.hasXmp) parts.push('XMP (editing history)');
+      if (scan.hasText) parts.push('text / comment data');
+      v.className = 'verdict warn';
+      v.textContent = 'Metadata found: ' + parts.join(', ') + '. No GPS pointer tag was detected, but the rest can still identify your device, software and when the photo was taken. Scrubbing removes all of it.';
+    } else {
+      v.className = 'verdict good';
+      v.textContent = 'No EXIF, XMP or text metadata detected in this file. Scrubbing anyway re-encodes the pixels and gives you a verified-clean copy — useful if the file passed through apps you do not trust.';
+    }
+  }
+
+  function loadBitmap(blob) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(blob, { imageOrientation: 'from-image' })
+        .catch(function () { return createImageBitmap(blob); })
+        .catch(function () { return loadViaImg(blob); });
+    }
+    return loadViaImg(blob);
+  }
+  function loadViaImg(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () { resolve({ source: img, width: img.naturalWidth, height: img.naturalHeight, url: url }); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function inspect(blob, name) {
+    hideError();
+    if (blob.size > MAX_BYTES) { showError('That file is over the 30 MB limit for in-browser processing. Resize or export a smaller copy first.'); return; }
+    blob.arrayBuffer().then(function (buf) {
+      var scan = PhotoScrub.scanBytes(new Uint8Array(buf));
+      if (scan.format === 'unknown') {
+        showError('That does not look like a JPG, PNG or WebP file (checked the file signature, not just the name). HEIC/TIFF/RAW need converting to JPG first.');
+        return;
+      }
+      return loadBitmap(blob).then(function (bmp) {
+        var width = bmp.width, height = bmp.height;
+        if (bmp.close) bmp.close();
+        current = { blob: blob, name: name, scan: scan, width: width, height: height };
+        cleanBlob = null;
+        document.getElementById('dlBtn').disabled = true;
+        document.getElementById('verifyNote').textContent = '';
+        document.getElementById('cleanCap').textContent = 'Scrubbed copy appears here after you run the scrub.';
+        document.getElementById('cleanImg').removeAttribute('src');
+        document.getElementById('fileTitle').textContent = 'Inspection — ' + name;
+        statCards([
+          [scan.format.toUpperCase(), 'format (from file signature)', ''],
+          [width + ' × ' + height, 'pixels', ''],
+          [PhotoScrub.formatBytes(blob.size), 'file size', ''],
+          [scan.hasGps ? 'GPS FOUND' : (scan.hasExif ? 'EXIF present' : 'No EXIF'),
+           scan.hasGps ? 'location tags detected' : (scan.hasExif ? 'camera / time data' : 'nothing detected'),
+           scan.hasGps ? 'bad' : (scan.hasExif ? 'warn' : 'good')]
+        ]);
+        verdictFor(scan);
+        renderSegments(scan.segments);
+        if (origUrl) URL.revokeObjectURL(origUrl);
+        origUrl = URL.createObjectURL(blob);
+        document.getElementById('origImg').src = origUrl;
+        document.getElementById('origCap').textContent = 'Original — ' + PhotoScrub.formatBytes(blob.size) + ', metadata as listed above.';
+        document.getElementById('previewWrap').style.display = 'grid';
+        var res = document.getElementById('result');
+        res.style.display = 'block';
+        res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }).catch(function () {
+      showError('Could not decode that image in this browser. It may be corrupt, or a variant (e.g. CMYK JPEG / animated WebP) the browser cannot draw. Try exporting a plain JPG or PNG copy first.');
+    });
+  }
+
+  function scrub() {
+    if (!current) return;
+    hideError();
+    var mime = document.getElementById('outFormat').value;
+    var quality = parseFloat(document.getElementById('quality').value);
+    var maxDim = parseInt(document.getElementById('maxDim').value, 10) || 0;
+    var btn = document.getElementById('scrubBtn');
+    btn.disabled = true; btn.textContent = 'Scrubbing…';
+    loadBitmap(current.blob).then(function (bmp) {
+      var dims = PhotoScrub.scaledDimensions(bmp.width, bmp.height, maxDim);
+      var canvas = document.createElement('canvas');
+      canvas.width = dims.width; canvas.height = dims.height;
+      var ctx = canvas.getContext('2d');
+      if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dims.width, dims.height); }
+      ctx.drawImage(bmp.source || bmp, 0, 0, dims.width, dims.height);
+      if (bmp.close) bmp.close();
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (b) { b ? resolve({ blob: b, dims: dims }) : reject(new Error('encode')); },
+          mime, mime === 'image/jpeg' ? quality : undefined);
+      });
+    }).then(function (r) {
+      return r.blob.arrayBuffer().then(function (buf) {
+        var check = PhotoScrub.scanBytes(new Uint8Array(buf));
+        cleanBlob = r.blob;
+        cleanName = PhotoScrub.cleanName(current.name, mime === 'image/png' ? 'png' : 'jpg');
+        document.getElementById('dlBtn').disabled = false;
+        var note = document.getElementById('verifyNote');
+        if (!check.hasExif && !check.hasXmp && !check.hasGps && !check.hasText) {
+          note.textContent = '✓ Verified: the clean copy (' + PhotoScrub.formatBytes(r.blob.size) + ', ' +
+            r.dims.width + ' × ' + r.dims.height + ') was re-scanned and contains no EXIF, GPS, XMP or text segments. Download it as ' + cleanName + '.';
+        } else {
+          note.textContent = '⚠ Unexpected: the re-encoded copy still shows metadata flags (EXIF=' + check.hasExif +
+            ', XMP=' + check.hasXmp + ', GPS=' + check.hasGps + '). Do not share it — try PNG output instead.';
+        }
+        if (cleanUrl) URL.revokeObjectURL(cleanUrl);
+        cleanUrl = URL.createObjectURL(r.blob);
+        document.getElementById('cleanImg').src = cleanUrl;
+        document.getElementById('cleanCap').textContent = 'Scrubbed copy — ' + PhotoScrub.formatBytes(r.blob.size) +
+          ', ' + r.dims.width + ' × ' + r.dims.height + ', metadata stripped.';
+      });
+    }).catch(function () {
+      showError('Scrubbing failed in this browser (the image may be too large for canvas memory). Try a max dimension of 2048 or smaller.');
+    }).then(function () {
+      btn.disabled = false; btn.textContent = 'Scrub metadata & prepare download';
+    });
+  }
+
+  // Fictional sample: draw a picture, encode as JPEG, then splice in a real
+  // APP1 EXIF segment (with a GPS pointer tag) and a COM segment so the
+  // detector has something genuine to catch. No real photo, no real location.
+  function makeSample() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 800; canvas.height = 520;
+    var ctx = canvas.getContext('2d');
+    var grad = ctx.createLinearGradient(0, 0, 800, 520);
+    grad.addColorStop(0, '#0f2040'); grad.addColorStop(1, '#f5821f');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 520);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 44px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('FICTIONAL SAMPLE', 400, 240);
+    ctx.font = '24px system-ui, sans-serif';
+    ctx.fillText('planted EXIF + GPS tags inside', 400, 290);
+    canvas.toBlob(function (jpeg) {
+      if (!jpeg) { showError('Could not generate the sample in this browser.'); return; }
+      jpeg.arrayBuffer().then(function (buf) {
+        var src = new Uint8Array(buf);
+        // Minimal little-endian TIFF: IFD0 with one entry, tag 0x8825 (GPSInfo).
+        var tiff = [0x49,0x49,42,0, 8,0,0,0,              // "II", magic 42, IFD0 at offset 8
+                    1,0,                                   // 1 entry
+                    0x25,0x88, 4,0, 1,0,0,0, 26,0,0,0,    // GPSInfo -> GPS IFD at offset 26
+                    0,0,0,0,                               // no next IFD
+                    1,0, 0,0, 1,0, 4,0, 2,3,0,0, 0,0,0,0]; // GPS IFD: version tag
+        var exifPayload = [];
+        'Exif'.split('').forEach(function (c) { exifPayload.push(c.charCodeAt(0)); });
+        exifPayload.push(0, 0);
+        tiff.forEach(function (b) { exifPayload.push(b); });
+        function segment(marker, payload) {
+          var len = payload.length + 2;
+          return [0xff, marker, (len >> 8) & 0xff, len & 0xff].concat(payload);
+        }
+        var comment = [];
+        'Fictional sample - planted metadata, not a real photo'.split('').forEach(function (c) { comment.push(c.charCodeAt(0)); });
+        var head = segment(0xe1, exifPayload).concat(segment(0xfe, comment));
+        var out = new Uint8Array(2 + head.length + (src.length - 2));
+        out.set(src.subarray(0, 2), 0);            // SOI
+        out.set(head, 2);                          // planted APP1 + COM
+        out.set(src.subarray(2), 2 + head.length); // rest of the JPEG
+        inspect(new Blob([out], { type: 'image/jpeg' }), 'fictional-sample.jpg');
+      });
+    }, 'image/jpeg', 0.92);
+  }
+
+  var dropBtn = document.getElementById('dropBtn');
+  var fileInput = document.getElementById('fileInput');
+  dropBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files[0]) inspect(fileInput.files[0], fileInput.files[0].name);
+    fileInput.value = '';
+  });
+  ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
+    dropBtn.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropBtn.classList.toggle('over', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer.files[0]) inspect(e.dataTransfer.files[0], e.dataTransfer.files[0].name);
+    });
+  });
+  document.getElementById('sampleBtn').addEventListener('click', makeSample);
+  document.getElementById('scrubBtn').addEventListener('click', scrub);
+  document.getElementById('outFormat').addEventListener('change', function () {
+    document.getElementById('qualityWrap').style.opacity =
+      this.value === 'image/jpeg' ? '1' : '0.45';
+    document.getElementById('quality').disabled = this.value !== 'image/jpeg';
+  });
+  document.getElementById('dlBtn').addEventListener('click', function () {
+    if (!cleanBlob) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(cleanBlob);
+    a.download = cleanName;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>

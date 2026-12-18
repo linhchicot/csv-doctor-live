@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAR Sanitizer — Redact Tokens &amp; Cookies Before Sharing, No Upload</title>
+<meta name="description" content="Analyze and sanitize a HAR file in your browser: redact Authorization, cookies, API keys, tokens, passwords, JWTs and emails, strip response bodies, keep status and timings. Nothing is uploaded.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csv.mybug.dev/tools/har-sanitizer.html">
+<meta property="og:title" content="HAR Sanitizer — Redact Tokens &amp; Cookies Before Sharing, No Upload">
+<meta property="og:description" content="A HAR file contains your session. Redact auth headers, cookies, tokens and passwords locally, keep the timings and status codes, then share the cleaned copy.">
+<meta property="og:url" content="https://csv.mybug.dev/tools/har-sanitizer.html">
+<meta property="og:type" content="website">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12} header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:660px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff} #dropBtn{background:var(--card);color:var(--navy);border-style:dashed} #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)} .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  .warn{background:#fff6ea;border:1px solid #f0d3ae;color:#7a4a12;border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.55;font-size:14px}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  textarea{width:100%;min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+  textarea[readonly]{background:#fbf9f5} .opts{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0;font-size:14px;align-items:center}
+  .opts label{display:flex;gap:7px;align-items:center;cursor:pointer}
+  #result{display:none;margin-top:26px} .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:27px;color:var(--navy);word-break:break-word} .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)} h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)} th{background:#f1ece2;color:var(--navy)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+  .card h2{margin-top:0} .card ol,.card p{line-height:1.65} details{border-top:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy)} details p{color:var(--muted);line-height:1.6}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0} .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Share the HAR.<br><span class="hl">Not your session.</span></h1>
+  <p>A HAR export quietly contains your Authorization headers, cookies, tokens and sometimes passwords. Support asks for one anyway. Redact the secrets here — locally — and keep the status codes, timings and hosts that actually debug the problem.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Your HAR is never uploaded</span></div>
+</header>
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn" type="button">▶ Try the sample HAR
+      <small>Fictional example.com data, fake token — see what gets redacted</small></button>
+    <button class="big" id="dropBtn" type="button">Drop your .har file here
+      <small>or click to choose · up to 25 MB · processed locally, nothing is uploaded</small></button>
+  </div>
+  <input type="file" id="fileInput" accept=".har,.json,application/json" hidden>
+  <div class="warn"><b>Never share a raw HAR.</b> Anyone who opens it can replay your logged-in session until the tokens expire. Sanitize first, then eyeball the result before sending — no redactor can recognise every custom secret hiding in a response body.</div>
+  <p class="hint">…or paste HAR JSON below (DevTools → Network → right-click → “Save all as HAR with content”).</p>
+  <textarea id="inputText" placeholder="{&quot;log&quot;:{&quot;version&quot;:&quot;1.2&quot;,&quot;entries&quot;:[ … ]}}" aria-label="HAR input"></textarea>
+  <div class="opts">
+    <label><input type="checkbox" id="optStripBodies"> Strip response bodies (safest for sharing)</label>
+    <label><input type="checkbox" id="optStripCookies"> Remove cookies entirely (instead of redacting values)</label>
+    <label><input type="checkbox" id="optEmails" checked> Redact email addresses</label>
+  </div>
+  <button id="runBtn" type="button">Analyze &amp; sanitize</button>
+  <div id="error" role="alert"></div>
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2>Status breakdown</h2>
+    <div class="tablewrap"><table id="statusTable"></table></div>
+    <h2>Hosts</h2>
+    <div class="tablewrap"><table id="hostTable"></table></div>
+    <h2>Slowest 10 requests</h2>
+    <div class="tablewrap"><table id="slowTable"></table></div>
+    <h2>Summary report</h2>
+    <textarea id="reportText" readonly aria-label="Summary report"></textarea>
+    <div class="row">
+      <button id="dlBtn" type="button">⬇ Download sanitized.har</button>
+      <button class="alt" id="copyBtn" type="button">Copy summary report</button>
+    </div>
+    <p class="hint" id="copyNote"></p>
+  </section>
+  <section class="card">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Export the HAR from your browser’s Network tab, then drop it here or paste it. It never leaves this tab.</li>
+      <li>Check the analysis: entry count, status breakdown, slowest requests, hosts, total time and size.</li>
+      <li>For sharing with support, tick <b>Strip response bodies</b> unless they truly need the payloads — bodies are where unlabeled secrets hide.</li>
+      <li>Download <b>sanitized.har</b>, open it once yourself to confirm nothing sensitive remains, then send that copy. Keep the original private.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>FAQ</h2>
+    <details><summary>Why is a raw HAR so dangerous to share?</summary><p>It records full request headers, including Authorization bearer tokens and session cookies, plus request and response bodies. Whoever has the file can often replay those requests as you until the session expires. Treat a raw HAR like a password, not like a screenshot.</p></details>
+    <details><summary>What exactly gets redacted?</summary><p>Authorization / Proxy-Authorization / Cookie / Set-Cookie and any header, query parameter or form field whose name looks like an API key, token, password, secret, session or CSRF value; cookie values; credentials embedded in URLs; Bearer/Basic credentials, JWT-shaped strings and (optionally) email addresses anywhere in the text, including JSON bodies with password/token-style keys. Values become [REDACTED] so the structure stays readable.</p></details>
+    <details><summary>What is kept intact?</summary><p>URLs (minus secret query values), methods, status codes, timings, sizes, host names and header names. That is the part support actually needs to reproduce a slow or failing request.</p></details>
+    <details><summary>Can it miss a secret?</summary><p>Yes. A custom token sitting unlabeled inside a response body, or a secret in a URL path segment, may not match any pattern. That is why stripping response bodies is offered, and why you should still search the sanitized file for your name, email and anything that looks like a key before sending it.</p></details>
+    <details><summary>Is my HAR uploaded anywhere?</summary><p>No. Parsing, analysis and redaction run entirely in your browser tab. You can disconnect from the network and it still works. That matters here more than usual: uploading a raw HAR to a server to “clean” it would hand over the very secrets you are trying to protect.</p></details>
+    <details><summary>Will the sanitized file still open in DevTools?</summary><p>Yes — it stays valid HAR JSON with the same log/entries structure; only secret values are replaced. If you strip response bodies, those entries keep their metadata but lose their content text.</p></details>
+  </section>
+  <div class="cta">
+    <h2>Cleaning sensitive files every week?</h2>
+    <p>The full <b>CSV Doctor</b> demo fixes broken emails, duplicates, mixed dates and amounts in your browser, and the <b>CSV Cleanup Toolkit</b> runs the same rules offline, in batch, with no row limit — for files that should never be uploaded anywhere.</p>
+    <div class="row2">
+      <a href="https://csv.mybug.dev/?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=har_sanitizer">Try the full CSV Doctor demo</a>
+      <a class="alt" href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=har_sanitizer">Get the Toolkit — $19 on Gumroad</a>
+    </div>
+  </div>
+</main>
+<footer>This tool stores nothing and sends nothing — processing runs 100% in your browser. Sample data is fictional. Always review the sanitized file yourself before sharing, and keep the original HAR private.</footer>
+<script>
+'use strict';
+/*PURE-START*/
+
+var HarSanitizer = (function () {
+  var PLACEHOLDER = '[REDACTED]';
+  var MAX_BYTES = 25 * 1024 * 1024;
+
+  function isSensitiveName(name) {
+    var raw = String(name == null ? '' : name).toLowerCase();
+    if (!raw) return false;
+    if (raw === 'key' || raw === 'auth' || raw === 'pwd' || raw === 'pass') return true;
+    var joined = raw.replace(/[^a-z0-9]/g, '');
+    var needles = ['authorization', 'cookie', 'apikey', 'accesstoken', 'refreshtoken',
+      'idtoken', 'authtoken', 'token', 'password', 'passwd', 'clientsecret', 'secret',
+      'session', 'csrf', 'xsrf', 'credential', 'privatekey', 'signature'];
+    for (var i = 0; i < needles.length; i++) if (joined.indexOf(needles[i]) >= 0) return true;
+    var parts = raw.split(/[^a-z0-9]+/);
+    if (parts.indexOf('api') >= 0 && parts.indexOf('key') >= 0) return true;
+    return false;
+  }
+  function isCookieName(name) {
+    var n = String(name == null ? '' : name).toLowerCase();
+    return n === 'cookie' || n === 'set-cookie' || n === 'cookie2';
+  }
+
+  function scrubText(text, counts, opts) {
+    var s = String(text);
+    s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, function () {
+      counts.jwt++; return '[REDACTED-JWT]';
+    });
+    s = s.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{4,}/gi, function (m, scheme) {
+      if (/\[REDACTED/.test(m)) return m;
+      counts.bearer++; return scheme + ' ' + PLACEHOLDER;
+    });
+    // JSON-style "password": "value" / "access_token": "value"
+    s = s.replace(/("(?:[^"]*(?:password|passwd|token|secret|api[-_]?key|authorization|cookie|session|credential)[^"]*)"\s*:\s*")([^"]*)(")/gi,
+      function (m, pre, val, post) {
+        if (!val || val.indexOf('[REDACTED') === 0) return m;
+        counts.keyValue++; return pre + PLACEHOLDER + post;
+      });
+    // form-style password=value&access_token=value
+    s = s.replace(/\b(password|passwd|pwd|access_token|refresh_token|id_token|api_key|apikey|client_secret|auth_token|token|secret|session|csrf|xsrf)=([^&\s"'<>]+)/gi,
+      function (m, key, val) {
+        if (val.indexOf('[REDACTED') === 0 || val.indexOf('%5BREDACTED') === 0) return m;
+        counts.keyValue++; return key + '=' + PLACEHOLDER;
+      });
+    if (!opts || opts.redactEmails !== false) {
+      s = s.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, function () {
+        counts.email++; return '[REDACTED-EMAIL]';
+      });
+    }
+    return s;
+  }
+
+  function scrubUrl(url, counts, opts) {
+    var s = String(url == null ? '' : url);
+    // credentials in authority: scheme://user:pass@host
+    s = s.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^\/@?#]*:[^\/@?#]*@/i, function (m, pre) {
+      counts.urlCredentials++; return pre + PLACEHOLDER + '@';
+    });
+    // sensitive query values, even when queryString array is missing/stale
+    s = s.replace(/([?&])([^=&#]+)=([^&#]*)/g, function (m, sep, name, val) {
+      var decoded = name;
+      try { decoded = decodeURIComponent(name.replace(/\+/g, ' ')); } catch (e) { /* keep raw */ }
+      if (isSensitiveName(decoded) && val && val.indexOf('[REDACTED') !== 0) {
+        counts.queryParams++; return sep + name + '=' + PLACEHOLDER;
+      }
+      return m;
+    });
+    return scrubText(s, counts, opts);
+  }
+
+  function hostOf(url) {
+    var m = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]+)/i.exec(String(url || ''));
+    if (!m) return '(no host)';
+    var authority = m[1];
+    var at = authority.lastIndexOf('@');
+    if (at >= 0) authority = authority.slice(at + 1);
+    return authority.toLowerCase() || '(no host)';
+  }
+  function pathOf(url) {
+    var s = String(url || '');
+    var m = /^[a-z][a-z0-9+.-]*:\/\/[^/?#]+([^?#]*)/i.exec(s);
+    var p = m ? (m[1] || '/') : s.split(/[?#]/)[0];
+    return p || '/';
+  }
+  function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+
+  function analyzeHar(har) {
+    var entries = (har && har.log && Array.isArray(har.log.entries)) ? har.log.entries : [];
+    var statusCounts = {}, statusClass = { '1xx': 0, '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0, other: 0 };
+    var hosts = {}, methods = {}, totalTimeMs = 0, totalResponseBytes = 0, totalRequestBytes = 0;
+    var rows = [];
+    entries.forEach(function (e) {
+      e = e || {};
+      var req = e.request || {}, res = e.response || {};
+      var status = Number(res.status) || 0;
+      var key = status ? String(status) : '(none)';
+      statusCounts[key] = (statusCounts[key] || 0) + 1;
+      var cls = status >= 100 && status < 600 ? String(Math.floor(status / 100)) + 'xx' : 'other';
+      statusClass[cls]++;
+      var host = hostOf(req.url);
+      hosts[host] = (hosts[host] || 0) + 1;
+      var method = String(req.method || '(none)').toUpperCase();
+      methods[method] = (methods[method] || 0) + 1;
+      var time = num(e.time);
+      totalTimeMs += time;
+      var resBytes = num(res.bodySize) || num(res.content && res.content.size);
+      var reqBytes = num(req.bodySize);
+      totalResponseBytes += resBytes;
+      totalRequestBytes += reqBytes;
+      rows.push({ method: method, host: host, path: pathOf(req.url), status: status,
+                  timeMs: Math.round(time), sizeBytes: resBytes });
+    });
+    var slowest = rows.slice().sort(function (a, b) { return b.timeMs - a.timeMs; }).slice(0, 10);
+    var hostList = Object.keys(hosts).map(function (h) { return { host: h, count: hosts[h] }; })
+      .sort(function (a, b) { return b.count - a.count || (a.host < b.host ? -1 : 1); });
+    return {
+      entryCount: entries.length,
+      statusCounts: statusCounts, statusClass: statusClass,
+      errorCount: statusClass['4xx'] + statusClass['5xx'],
+      hosts: hostList, hostCount: hostList.length, methods: methods,
+      totalTimeMs: Math.round(totalTimeMs),
+      totalResponseBytes: totalResponseBytes, totalRequestBytes: totalRequestBytes,
+      totalSizeBytes: totalResponseBytes + totalRequestBytes,
+      slowest: slowest
+    };
+  }
+
+  function formatBytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+  function formatMs(ms) {
+    ms = Number(ms) || 0;
+    return ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s';
+  }
+
+  function buildReport(analysis, counts, opts) {
+    var lines = [];
+    lines.push('HAR sanitizer summary (processed locally, nothing uploaded)');
+    lines.push('Entries: ' + analysis.entryCount + ' across ' + analysis.hostCount + ' host(s)');
+    lines.push('Total request time (sum): ' + formatMs(analysis.totalTimeMs) +
+      ' · Response size: ' + formatBytes(analysis.totalResponseBytes) +
+      ' · Request size: ' + formatBytes(analysis.totalRequestBytes));
+    var sc = analysis.statusClass;
+    lines.push('Status: 2xx ' + sc['2xx'] + ' · 3xx ' + sc['3xx'] + ' · 4xx ' + sc['4xx'] +
+      ' · 5xx ' + sc['5xx'] + (sc['1xx'] ? ' · 1xx ' + sc['1xx'] : '') +
+      (sc.other ? ' · other ' + sc.other : ''));
+    var exact = Object.keys(analysis.statusCounts).sort().map(function (k) {
+      return k + '×' + analysis.statusCounts[k];
+    });
+    if (exact.length) lines.push('Exact statuses: ' + exact.join(', '));
+    lines.push('Hosts: ' + analysis.hosts.slice(0, 20).map(function (h) {
+      return h.host + ' (' + h.count + ')';
+    }).join(', ') + (analysis.hosts.length > 20 ? ', …' : ''));
+    lines.push('');
+    lines.push('Redactions: ' + counts.total + ' total');
+    lines.push('  headers ' + counts.headers + ' · cookies ' + counts.cookies +
+      ' · query params ' + counts.queryParams + ' · postData fields ' + counts.postData +
+      ' · URL credentials ' + counts.urlCredentials);
+    lines.push('  Bearer/Basic ' + counts.bearer + ' · JWTs ' + counts.jwt +
+      ' · key=value secrets ' + counts.keyValue + ' · emails ' + counts.email);
+    if (opts.stripResponseBodies) lines.push('  response bodies stripped: ' + counts.responseBodiesStripped);
+    if (opts.stripCookies) lines.push('  cookie headers/entries removed instead of redacted');
+    lines.push('');
+    lines.push('Slowest requests:');
+    analysis.slowest.forEach(function (r, i) {
+      lines.push('  ' + (i + 1) + '. ' + r.method + ' ' + r.host + r.path +
+        ' → ' + (r.status || '(none)') + ' in ' + formatMs(r.timeMs) +
+        ' (' + formatBytes(r.sizeBytes) + ')');
+    });
+    lines.push('');
+    lines.push('Review the sanitized file before sharing: unlabeled secrets inside bodies can survive any pattern-based redactor. Never share the raw HAR.');
+    return lines.join('\n');
+  }
+
+  function sanitizeHar(text, options) {
+    var opts = {
+      stripResponseBodies: !!(options && options.stripResponseBodies),
+      stripCookies: !!(options && options.stripCookies),
+      redactEmails: !(options && options.redactEmails === false)
+    };
+    var raw = String(text == null ? '' : text).replace(/^\uFEFF/, '').trim();
+    if (!raw) return { error: 'Paste or drop a HAR file first — or try the fictional sample.' };
+    if (raw.length > MAX_BYTES) return { error: 'That HAR is over the 25 MB in-browser limit. Re-export a shorter capture (fewer requests) and try again.' };
+    var har;
+    try { har = JSON.parse(raw); }
+    catch (e) { return { error: 'That is not valid JSON, so it is not a HAR file. Export again via DevTools → Network → “Save all as HAR”, then drop the .har file here.' }; }
+    if (!har || typeof har !== 'object' || !har.log || !Array.isArray(har.log.entries)) {
+      return { error: 'Valid JSON, but no log.entries array — this does not look like a HAR file. A HAR starts with {"log":{"version":"1.2","entries":[…]}}.' };
+    }
+
+    var counts = { headers: 0, cookies: 0, queryParams: 0, postData: 0, urlCredentials: 0,
+      bearer: 0, jwt: 0, keyValue: 0, email: 0, responseBodiesStripped: 0, total: 0 };
+
+    function cleanHeaders(headers) {
+      if (!Array.isArray(headers)) return headers;
+      var out = [];
+      headers.forEach(function (h) {
+        if (!h || typeof h !== 'object') { out.push(h); return; }
+        if (opts.stripCookies && isCookieName(h.name)) { counts.cookies++; return; }
+        if (isSensitiveName(h.name) && h.value != null && String(h.value) !== '' &&
+            String(h.value).indexOf('[REDACTED') !== 0) {
+          h = Object.assign({}, h, { value: PLACEHOLDER });
+          if (isCookieName(h.name)) counts.cookies++; else counts.headers++;
+        }
+        out.push(h);
+      });
+      return out;
+    }
+    function cleanCookies(cookies) {
+      if (!Array.isArray(cookies)) return cookies;
+      if (opts.stripCookies) { counts.cookies += cookies.length; return []; }
+      return cookies.map(function (c) {
+        if (c && typeof c === 'object' && c.value != null && String(c.value) !== '' &&
+            String(c.value).indexOf('[REDACTED') !== 0) {
+          counts.cookies++;
+          return Object.assign({}, c, { value: PLACEHOLDER });
+        }
+        return c;
+      });
+    }
+    function cleanNameValues(list, category) {
+      if (!Array.isArray(list)) return list;
+      return list.map(function (p) {
+        if (p && typeof p === 'object' && isSensitiveName(p.name) &&
+            p.value != null && String(p.value) !== '' &&
+            String(p.value).indexOf('[REDACTED') !== 0) {
+          counts[category]++;
+          return Object.assign({}, p, { value: PLACEHOLDER });
+        }
+        return p;
+      });
+    }
+
+    har.log.entries.forEach(function (entry) {
+      if (!entry || typeof entry !== 'object') return;
+      ['request', 'response'].forEach(function (side) {
+        var msg = entry[side];
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.headers) msg.headers = cleanHeaders(msg.headers);
+        if (msg.cookies) msg.cookies = cleanCookies(msg.cookies);
+      });
+      var req = entry.request;
+      if (req && typeof req === 'object') {
+        if (req.queryString) req.queryString = cleanNameValues(req.queryString, 'queryParams');
+        if (req.postData && typeof req.postData === 'object' && req.postData.params) {
+          req.postData.params = cleanNameValues(req.postData.params, 'postData');
+        }
+        if (typeof req.url === 'string') req.url = scrubUrl(req.url, counts, opts);
+      }
+      var res = entry.response;
+      if (opts.stripResponseBodies && res && typeof res === 'object' &&
+          res.content && typeof res.content === 'object' &&
+          typeof res.content.text === 'string' && res.content.text !== '') {
+        res.content.text = '';
+        if (res.content.encoding) delete res.content.encoding;
+        counts.responseBodiesStripped++;
+      }
+    });
+
+    // Generic pass: Bearer/JWT/email/key=value patterns in every remaining
+    // string (bodies, non-sensitive headers, initiator data, …).
+    (function walk(node) {
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (!node || typeof node !== 'object') return;
+      Object.keys(node).forEach(function (k) {
+        var v = node[k];
+        if (typeof v === 'string') {
+          node[k] = (k === 'url') ? scrubUrl(v, counts, opts) : scrubText(v, counts, opts);
+        } else walk(v);
+      });
+    })(har);
+
+    counts.total = counts.headers + counts.cookies + counts.queryParams + counts.postData +
+      counts.urlCredentials + counts.bearer + counts.jwt + counts.keyValue + counts.email;
+    var analysis = analyzeHar(har);
+    return {
+      har: har,
+      harText: JSON.stringify(har, null, 2),
+      analysis: analysis,
+      redactions: counts,
+      totalRedactions: counts.total,
+      report: buildReport(analysis, counts, opts),
+      options: opts
+    };
+  }
+
+  return { sanitizeHar: sanitizeHar, analyzeHar: analyzeHar, isSensitiveName: isSensitiveName,
+           scrubText: scrubText, scrubUrl: scrubUrl, formatBytes: formatBytes,
+           formatMs: formatMs, MAX_BYTES: MAX_BYTES, PLACEHOLDER: PLACEHOLDER };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = HarSanitizer;
+
+if (typeof document !== 'undefined') (function () {
+  var errorBox = document.getElementById('error');
+  function showError(m) { errorBox.textContent = m; errorBox.style.display = 'block'; }
+  function hideError() { errorBox.style.display = 'none'; }
+  function statCards(items) {
+    var el = document.getElementById('stats'); el.textContent = '';
+    items.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'stat ' + (s[2] || '');
+      var b = document.createElement('b'); b.textContent = s[0];
+      var sp = document.createElement('span'); sp.textContent = s[1];
+      d.appendChild(b); d.appendChild(sp); el.appendChild(d);
+    });
+  }
+  function renderTable(id, header, rows) {
+    var tbl = document.getElementById(id); tbl.textContent = '';
+    [header].concat(rows).forEach(function (r, ri) {
+      var tr = document.createElement('tr');
+      r.forEach(function (v) {
+        var c = document.createElement(ri === 0 ? 'th' : 'td');
+        c.textContent = v == null ? '' : String(v);
+        tr.appendChild(c);
+      });
+      tbl.appendChild(tr);
+    });
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  var last = null;
+  function run() {
+    var r = HarSanitizer.sanitizeHar(document.getElementById('inputText').value, {
+      stripResponseBodies: document.getElementById('optStripBodies').checked,
+      stripCookies: document.getElementById('optStripCookies').checked,
+      redactEmails: document.getElementById('optEmails').checked
+    });
+    if (r.error) {
+      showError(r.error);
+      document.getElementById('result').style.display = 'none';
+      last = null; return;
+    }
+    hideError(); last = r;
+    var a = r.analysis;
+    statCards([
+      [a.entryCount, 'requests', ''],
+      [r.totalRedactions, 'secrets redacted', 'good'],
+      [a.errorCount, '4xx / 5xx responses', a.errorCount ? 'bad' : 'good'],
+      [HarSanitizer.formatMs(a.totalTimeMs), 'total time (sum)', ''],
+      [HarSanitizer.formatBytes(a.totalResponseBytes), 'response size', ''],
+      [a.hostCount, 'hosts', '']
+    ]);
+    var sc = a.statusClass;
+    renderTable('statusTable', ['Class', 'Count', 'Exact statuses'], [
+      ['2xx success', sc['2xx'], exactFor(a, 2)],
+      ['3xx redirect', sc['3xx'], exactFor(a, 3)],
+      ['4xx client error', sc['4xx'], exactFor(a, 4)],
+      ['5xx server error', sc['5xx'], exactFor(a, 5)]
+    ].filter(function (row) { return row[1] > 0; }));
+    renderTable('hostTable', ['Host', 'Requests'],
+      a.hosts.slice(0, 30).map(function (h) { return [h.host, h.count]; }));
+    renderTable('slowTable', ['#', 'Method', 'Host', 'Path', 'Status', 'Time', 'Size'],
+      a.slowest.map(function (s, i) {
+        return [i + 1, s.method, s.host, s.path, s.status || '(none)',
+                HarSanitizer.formatMs(s.timeMs), HarSanitizer.formatBytes(s.sizeBytes)];
+      }));
+    document.getElementById('reportText').value = r.report;
+    document.getElementById('copyNote').textContent =
+      'Download the sanitized HAR, open it once yourself to confirm nothing sensitive remains, then share that copy — never the original.';
+    var res = document.getElementById('result');
+    res.style.display = 'block';
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function exactFor(a, cls) {
+    return Object.keys(a.statusCounts).filter(function (k) {
+      return Math.floor(Number(k) / 100) === cls;
+    }).sort().map(function (k) { return k + '×' + a.statusCounts[k]; }).join(', ');
+  }
+
+  var SAMPLE = JSON.stringify({ log: { version: '1.2', creator: { name: 'Sample', version: '1' }, entries: [
+    { startedDateTime: '2026-01-01T00:00:00.000Z', time: 842,
+      request: { method: 'GET', url: 'https://api.example.com/v1/orders?access_token=FAKE_TOKEN_FOR_SAMPLE_ONLY&page=2',
+        headers: [
+          { name: 'Authorization', value: 'Bearer FAKE_TOKEN_FOR_SAMPLE_ONLY' },
+          { name: 'Cookie', value: 'session=FAKE_SESSION_FOR_SAMPLE_ONLY' },
+          { name: 'Accept', value: 'application/json' }],
+        cookies: [{ name: 'session', value: 'FAKE_SESSION_FOR_SAMPLE_ONLY' }],
+        queryString: [{ name: 'access_token', value: 'FAKE_TOKEN_FOR_SAMPLE_ONLY' }, { name: 'page', value: '2' }],
+        bodySize: 0 },
+      response: { status: 200, statusText: 'OK',
+        headers: [{ name: 'Set-Cookie', value: 'session=FAKE_SESSION_FOR_SAMPLE_ONLY; HttpOnly' },
+                  { name: 'Content-Type', value: 'application/json' }],
+        cookies: [{ name: 'session', value: 'FAKE_SESSION_FOR_SAMPLE_ONLY' }],
+        content: { size: 128, mimeType: 'application/json',
+          text: '{"user":"anna@example.com","note":"fictional sample data"}' },
+        bodySize: 128 } },
+    { startedDateTime: '2026-01-01T00:00:01.000Z', time: 2310,
+      request: { method: 'POST', url: 'https://api.example.com/v1/login',
+        headers: [{ name: 'X-Api-Key', value: 'FAKE_API_KEY_FOR_SAMPLE_ONLY' },
+                  { name: 'Content-Type', value: 'application/x-www-form-urlencoded' }],
+        cookies: [], queryString: [],
+        postData: { mimeType: 'application/x-www-form-urlencoded',
+          params: [{ name: 'email', value: 'anna@example.com' },
+                   { name: 'password', value: 'FAKE_PASSWORD_FOR_SAMPLE_ONLY' }],
+          text: 'email=anna%40example.com&password=FAKE_PASSWORD_FOR_SAMPLE_ONLY' },
+        bodySize: 64 },
+      response: { status: 201, statusText: 'Created',
+        headers: [{ name: 'Content-Type', value: 'application/json' }],
+        cookies: [],
+        content: { size: 96, mimeType: 'application/json',
+          text: '{"token":"eyJhbGciOiJub25lIn0.eyJzdWIiOiJmaWN0aW9uYWwifQ.FAKE_SIGNATURE_FOR_SAMPLE"}' },
+        bodySize: 96 } },
+    { startedDateTime: '2026-01-01T00:00:02.000Z', time: 120,
+      request: { method: 'GET', url: 'https://www.example.com/missing-page',
+        headers: [{ name: 'Accept', value: 'text/html' }], cookies: [], queryString: [], bodySize: 0 },
+      response: { status: 404, statusText: 'Not Found',
+        headers: [{ name: 'Content-Type', value: 'text/html' }], cookies: [],
+        content: { size: 512, mimeType: 'text/html', text: '<h1>Not found (fictional)</h1>' },
+        bodySize: 512 } }
+  ] } }, null, 2);
+
+  document.getElementById('sampleBtn').addEventListener('click', function () {
+    document.getElementById('inputText').value = SAMPLE;
+    run();
+  });
+  document.getElementById('runBtn').addEventListener('click', run);
+  document.getElementById('dlBtn').addEventListener('click', function () {
+    if (last) download('sanitized.har', last.harText);
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!last) return;
+    var note = document.getElementById('copyNote');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.report).then(
+        function () { note.textContent = 'Summary report copied to clipboard.'; },
+        function () { note.textContent = 'Clipboard blocked — select the report and copy manually.'; });
+    } else {
+      document.getElementById('reportText').select();
+      note.textContent = 'Report selected — press Ctrl/Cmd+C.';
+    }
+  });
+
+  var dropBtn = document.getElementById('dropBtn'), fileInput = document.getElementById('fileInput');
+  dropBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+  ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
+    dropBtn.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropBtn.classList.toggle('over', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+  });
+  function readFile(file) {
+    if (file.size > HarSanitizer.MAX_BYTES) {
+      showError('That file is over the 25 MB in-browser limit. Re-export a shorter capture and try again.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById('inputText').value = String(reader.result);
+      run();
+    };
+    reader.onerror = function () { showError('Could not read that file. Try exporting the HAR again.'); };
+    reader.readAsText(file);
+  }
+})();
+</script>
+</body>
+</html>

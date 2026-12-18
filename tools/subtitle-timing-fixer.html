@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtitle Timing Fixer — Shift SRT/VTT, Fix Overlaps Online</title>
+<meta name="description" content="Shift SRT or WebVTT subtitles earlier or later, fix overlapping cues, enforce a minimum duration, flag cues too fast to read, and convert SRT to VTT — all in your browser, no upload.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csv.mybug.dev/tools/subtitle-timing-fixer.html">
+<meta property="og:title" content="Subtitle Timing Fixer — Shift SRT/VTT, Fix Overlaps Online">
+<meta property="og:description" content="Shift SRT or WebVTT subtitles, fix overlaps, flag cues over 20 characters per second, and convert between SRT and VTT. Nothing is uploaded.">
+<meta property="og:url" content="https://csv.mybug.dev/tools/subtitle-timing-fixer.html">
+<meta property="og:type" content="website">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12} header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:640px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff} #dropBtn{background:var(--card);color:var(--navy);border-style:dashed} #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)} .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  textarea{width:100%;min-height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+  textarea[readonly]{background:#fbf9f5} .opts{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;font-size:14px;align-items:center}
+  select,input[type=text],input[type=number]{font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+  input[type=number]{width:110px}
+  #result{display:none;margin-top:26px} .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--navy)} .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)} h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top} th{background:#f1ece2;color:var(--navy)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+  .card h2{margin-top:0} .card ol,.card p{line-height:1.65} details{border-top:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy)} details p{color:var(--muted)}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0} .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Subtitles out of sync?<br><span class="hl">Shift them, fix the overlaps.</span></h1>
+  <p>Drop an SRT or WebVTT file, shift every cue earlier or later, remove overlaps, enforce a minimum on-screen time, and see which cues are too fast to read — then download in SRT or VTT.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>SRT &amp; WebVTT</span></div>
+</header>
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn" type="button">▶ Try the sample subtitles
+      <small>Fictional cues with an overlap and a too-fast line</small></button>
+    <button class="big" id="dropBtn" type="button">Drop your .srt / .vtt here
+      <small>or click to choose · up to 2 MB · nothing is uploaded</small></button>
+  </div>
+  <input type="file" id="fileInput" accept=".srt,.vtt,text/plain" hidden>
+  <p class="hint">…or paste subtitles below. Use a negative shift to move cues earlier, positive to move them later.</p>
+  <textarea id="inputText" placeholder="1&#10;00:00:01,000 --&gt; 00:00:03,500&#10;Hello, and welcome back." aria-label="Subtitle input"></textarea>
+  <div class="opts">
+    <label>Shift all cues by <input type="number" id="shiftValue" value="0" step="any"></label>
+    <label><select id="shiftUnit"><option value="ms">milliseconds</option><option value="s" selected>seconds</option></select></label>
+    <label>Minimum gap <input type="number" id="minGap" value="80" min="0" step="10"> ms</label>
+    <label>Minimum duration <input type="number" id="minDuration" value="800" min="0" step="100"> ms</label>
+    <label>Output <select id="outputFormat"><option value="same">Same format as input</option><option value="srt">SRT (.srt)</option><option value="vtt">WebVTT (.vtt)</option></select></label>
+  </div>
+  <p class="hint">Overlaps are fixed by trimming the earlier cue when it stays readable, otherwise by pushing the later cue (and its end) forward. Cues over <b>20 characters per second</b> are flagged, not rewritten.</p>
+  <button id="runBtn" type="button">Fix my subtitles</button>
+  <div id="error" role="alert"></div>
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2 id="fastHeading">Cues too fast to read (&gt;20 chars/sec)</h2>
+    <div class="tablewrap" id="fastWrap"><table id="fastTable"></table></div>
+    <p class="hint" id="fastNote"></p>
+    <h2>Fixed subtitles</h2>
+    <textarea id="outputText" readonly aria-label="Fixed subtitle output"></textarea>
+    <div class="row">
+      <button id="dlBtn" type="button">⬇ Download</button>
+      <button class="alt" id="copyBtn" type="button">Copy output</button>
+    </div>
+    <p class="hint" id="copyNote"></p>
+  </section>
+  <section class="card">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Paste or drop your SRT or VTT file. The format is detected automatically.</li>
+      <li>Enter the shift: for example <b>-1.5 seconds</b> if subtitles appear 1.5 seconds late, or <b>+250 ms</b> for a small nudge.</li>
+      <li>Set the minimum gap between cues and the minimum time each cue stays on screen.</li>
+      <li>Run it, review the too-fast cues (shorten the text or give them more time), then download as SRT or VTT.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>FAQ</h2>
+      <details><summary>Is my subtitle file uploaded?</summary><p>No. Parsing, shifting and conversion all run in your browser tab. Nothing is sent anywhere.</p></details>
+      <details><summary>How do I know how much to shift?</summary><p>Play the video, note when a line is spoken versus when its caption appears, and shift by that difference. Negative moves captions earlier, positive moves them later. If drift grows over the video, that is a frame-rate mismatch, which a constant shift cannot fully fix.</p></details>
+      <details><summary>What does “too fast to read” mean?</summary><p>Cues above 20 characters per second (counting visible text, ignoring formatting tags) are flagged. Most viewers comfortably read around 15–20 chars/sec, so flagged cues usually need shorter text or a longer duration.</p></details>
+      <details><summary>What happens to VTT styling and cue settings?</summary><p>Cue text and timing are preserved. When converting to SRT, VTT cue settings (such as position) and NOTE/STYLE blocks are dropped because SRT cannot represent them; converting back will not restore them.</p></details>
+      <details><summary>How are overlaps fixed?</summary><p>Cues are sorted by start time. If a cue starts before the previous one ends (plus your minimum gap), the previous cue is trimmed if it still meets the minimum duration; otherwise the later cue is pushed forward with its duration intact.</p></details>
+  </section>
+  <div class="cta">
+    <h2>More free tools for creators and messy files</h2>
+    <p>This subtitle fixer is one of the free browser tools at <b>CSV Doctor</b> — the same no-upload approach also cleans broken CSV exports, duplicates, mixed dates and amounts.</p>
+    <div class="row2">
+      <a href="https://csv.mybug.dev/?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=subtitle_timing_fixer">Explore CSV Doctor</a>
+    </div>
+  </div>
+</main>
+<footer>This tool stores nothing and sends nothing — processing runs 100% in your browser. Sample data is fictional. Always keep a copy of your original subtitle file until the result is verified in your player.</footer>
+<script>
+'use strict';
+/*PURE-START*/
+
+var SubtitleFixer = (function () {
+
+  var MAX_CUES = 5000;
+  var DEFAULT_MAX_CPS = 20;
+
+  // "00:01:02,500" / "01:02.500" -> milliseconds, or null if unparseable.
+  function parseTime(str) {
+    var m = /^\s*(?:(\d+):)?(\d{1,2}):(\d{1,2})[.,](\d{1,3})\s*$/.exec(String(str == null ? '' : str));
+    if (!m) return null;
+    var h = m[1] ? parseInt(m[1], 10) : 0;
+    var min = parseInt(m[2], 10), sec = parseInt(m[3], 10);
+    if (min > 59 || sec > 59) return null;
+    var ms = parseInt((m[4] + '00').slice(0, 3), 10);
+    return ((h * 60 + min) * 60 + sec) * 1000 + ms;
+  }
+
+  // Milliseconds -> "00:01:02,500" (srt) or "00:01:02.500" (vtt). Clamps at 0.
+  function formatTime(ms, format) {
+    ms = Math.max(0, Math.round(Number(ms) || 0));
+    var h = Math.floor(ms / 3600000);
+    var min = Math.floor(ms % 3600000 / 60000);
+    var sec = Math.floor(ms % 60000 / 1000);
+    var rem = ms % 1000;
+    function pad(n, w) { var s = String(n); while (s.length < w) s = '0' + s; return s; }
+    return pad(h, 2) + ':' + pad(min, 2) + ':' + pad(sec, 2) +
+      (format === 'vtt' ? '.' : ',') + pad(rem, 3);
+  }
+
+  function visibleText(lines) {
+    return lines.join(' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function parseSubtitles(text) {
+    var raw = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!raw.trim()) return { error: 'Paste or drop an SRT or VTT file first — the input is empty.' };
+    var isVtt = /^\s*WEBVTT\b/.test(raw);
+    var blocks = raw.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n/);
+    var cues = [];
+    for (var b = 0; b < blocks.length; b++) {
+      var lines = blocks[b].split('\n').filter(function (l) { return l.trim() !== ''; });
+      if (!lines.length) continue;
+      if (isVtt && /^WEBVTT\b/.test(lines[0].trim())) { lines = lines.slice(1); if (!lines.length) continue; }
+      if (isVtt && /^(NOTE|STYLE|REGION)\b/.test(lines[0].trim())) continue;
+      var tIdx = -1;
+      for (var i = 0; i < lines.length; i++) if (lines[i].indexOf('-->') >= 0) { tIdx = i; break; }
+      if (tIdx < 0) continue; // stray header/metadata block, not a cue
+      var parts = lines[tIdx].split('-->');
+      var start = parseTime(parts[0]);
+      var endToken = String(parts[1] || '').trim().split(/\s+/)[0];
+      var end = parseTime(endToken);
+      if (start === null || end === null) {
+        return { error: 'Could not read the timing line "' + lines[tIdx].trim() + '". Expected something like 00:00:01,000 --> 00:00:03,500.' };
+      }
+      var settings = String(parts[1] || '').trim().slice(endToken.length).trim();
+      cues.push({ start: start, end: end, lines: lines.slice(tIdx + 1), settings: settings });
+    }
+    if (!cues.length) {
+      return { error: 'No subtitle cues found. Check the file is SRT or WebVTT with timing lines like 00:00:01,000 --> 00:00:03,500.' };
+    }
+    if (cues.length > MAX_CUES) {
+      return { error: 'This free tool handles up to ' + MAX_CUES.toLocaleString('en-US') + ' cues (yours has ' + cues.length.toLocaleString('en-US') + ').' };
+    }
+    return { format: isVtt ? 'vtt' : 'srt', cues: cues };
+  }
+
+  function render(cues, format) {
+    var blocks = cues.map(function (cue, i) {
+      var timing = formatTime(cue.start, format) + ' --> ' + formatTime(cue.end, format);
+      if (format === 'vtt' && cue.settings) timing += ' ' + cue.settings;
+      var head = format === 'srt' ? String(i + 1) + '\n' : '';
+      return head + timing + (cue.lines.length ? '\n' + cue.lines.join('\n') : '');
+    });
+    return (format === 'vtt' ? 'WEBVTT\n\n' : '') + blocks.join('\n\n') + '\n';
+  }
+
+  // opts: {shiftMs, minGapMs, minDurationMs, outputFormat: 'srt'|'vtt'|'same', maxCps}
+  function process(text, opts) {
+    opts = opts || {};
+    var parsed = parseSubtitles(text);
+    if (parsed.error) return { error: parsed.error };
+    var shiftMs = Math.round(Number(opts.shiftMs) || 0);
+    var minGapMs = Math.max(0, Math.round(Number(opts.minGapMs == null ? 80 : opts.minGapMs) || 0));
+    var minDurationMs = Math.max(0, Math.round(Number(opts.minDurationMs == null ? 800 : opts.minDurationMs) || 0));
+    var maxCps = Number(opts.maxCps) > 0 ? Number(opts.maxCps) : DEFAULT_MAX_CPS;
+    var format = (opts.outputFormat === 'srt' || opts.outputFormat === 'vtt')
+      ? opts.outputFormat : parsed.format;
+
+    var cues = parsed.cues.map(function (c, i) {
+      return { start: c.start + shiftMs, end: c.end + shiftMs, lines: c.lines.slice(), settings: c.settings, order: i };
+    });
+    cues.sort(function (a, b) { return a.start - b.start || a.order - b.order; });
+
+    cues.forEach(function (cue) {
+      if (cue.start < 0) cue.start = 0;
+      if (cue.end < cue.start + minDurationMs) cue.end = cue.start + minDurationMs;
+    });
+
+    var overlapsFixed = 0;
+    for (var i = 1; i < cues.length; i++) {
+      var prev = cues[i - 1], cue = cues[i];
+      var earliest = prev.end + minGapMs;
+      if (cue.start < earliest) {
+        overlapsFixed++;
+        var trimmedEnd = cue.start - minGapMs;
+        if (trimmedEnd - prev.start >= minDurationMs && trimmedEnd > prev.start) {
+          prev.end = trimmedEnd; // trim earlier cue, keep later cue where the speaker starts
+        } else {
+          var delta = earliest - cue.start; // push later cue, preserving its duration
+          cue.start += delta;
+          cue.end += delta;
+        }
+      }
+    }
+
+    var fastCues = [];
+    cues.forEach(function (cue, idx) {
+      var plain = visibleText(cue.lines);
+      var chars = plain.length;
+      var seconds = (cue.end - cue.start) / 1000;
+      if (chars > 0 && seconds > 0) {
+        var cps = chars / seconds;
+        if (cps > maxCps) {
+          fastCues.push({
+            index: idx + 1,
+            startMs: cue.start,
+            endMs: cue.end,
+            chars: chars,
+            cps: Math.round(cps * 10) / 10,
+            text: plain
+          });
+        }
+      }
+    });
+
+    return {
+      output: render(cues, format),
+      format: format,
+      inputFormat: parsed.format,
+      cueCount: cues.length,
+      overlapsFixed: overlapsFixed,
+      fastCues: fastCues
+    };
+  }
+
+  return { MAX_CUES: MAX_CUES, process: process, parseTime: parseTime, formatTime: formatTime };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = SubtitleFixer;
+
+if (typeof document !== 'undefined') (function () {
+  var errorBox = document.getElementById('error');
+  function showError(m) { errorBox.textContent = m; errorBox.style.display = 'block'; }
+  function hideError() { errorBox.style.display = 'none'; }
+  function statCards(items) {
+    var el = document.getElementById('stats'); el.textContent = '';
+    items.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'stat ' + (s[2] || '');
+      var b = document.createElement('b'); b.textContent = s[0];
+      var sp = document.createElement('span'); sp.textContent = s[1];
+      d.appendChild(b); d.appendChild(sp); el.appendChild(d);
+    });
+  }
+  function renderFast(fastCues, format) {
+    var tbl = document.getElementById('fastTable'); tbl.textContent = '';
+    var head = document.createElement('tr');
+    ['Cue', 'Starts', 'Chars/sec', 'Text'].forEach(function (h) {
+      var th = document.createElement('th'); th.textContent = h; head.appendChild(th);
+    });
+    tbl.appendChild(head);
+    fastCues.slice(0, 50).forEach(function (f) {
+      var tr = document.createElement('tr');
+      [String(f.index), SubtitleFixer.formatTime(f.startMs, format), String(f.cps), f.text].forEach(function (v) {
+        var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+    document.getElementById('fastWrap').style.display = fastCues.length ? 'block' : 'none';
+    document.getElementById('fastNote').textContent = fastCues.length
+      ? (fastCues.length > 50 ? 'Showing the first 50 of ' + fastCues.length + ' fast cues. ' : '') +
+        'Shorten these lines or give them more time so viewers can keep up.'
+      : 'No cue exceeds 20 characters per second. Nice and readable.';
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  var last = null;
+  function run() {
+    var shiftValue = Number(document.getElementById('shiftValue').value) || 0;
+    var shiftMs = document.getElementById('shiftUnit').value === 's' ? shiftValue * 1000 : shiftValue;
+    var r = SubtitleFixer.process(document.getElementById('inputText').value, {
+      shiftMs: shiftMs,
+      minGapMs: Number(document.getElementById('minGap').value),
+      minDurationMs: Number(document.getElementById('minDuration').value),
+      outputFormat: document.getElementById('outputFormat').value
+    });
+    if (r.error) {
+      showError(r.error);
+      document.getElementById('result').style.display = 'none';
+      last = null;
+      return;
+    }
+    hideError(); last = r;
+    statCards([
+      [r.cueCount, 'cues processed', ''],
+      [r.overlapsFixed, 'overlaps fixed', r.overlapsFixed ? 'good' : ''],
+      [r.fastCues.length, 'cues over 20 chars/sec', r.fastCues.length ? 'bad' : 'good'],
+      [r.format.toUpperCase(), 'output format (input: ' + r.inputFormat.toUpperCase() + ')', '']
+    ]);
+    renderFast(r.fastCues, r.format);
+    document.getElementById('outputText').value = r.output;
+    document.getElementById('dlBtn').textContent = '⬇ Download subtitles.' + r.format;
+    document.getElementById('copyNote').textContent = '';
+    var res = document.getElementById('result');
+    res.style.display = 'block';
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  var SAMPLE = [
+    '1', '00:00:01,000 --> 00:00:03,500', 'Welcome back to the fictional cooking show.', '',
+    '2', '00:00:03,200 --> 00:00:05,000', 'Today we are making imaginary soup.', '',
+    '3', '00:00:05,500 --> 00:00:06,300', 'This line races past far too quickly for anyone to read comfortably!', '',
+    '4', '00:00:07,000 --> 00:00:09,500', 'Take your time, and enjoy.', ''
+  ].join('\n');
+
+  document.getElementById('sampleBtn').addEventListener('click', function () {
+    document.getElementById('inputText').value = SAMPLE;
+    run();
+  });
+  document.getElementById('runBtn').addEventListener('click', run);
+  document.getElementById('dlBtn').addEventListener('click', function () {
+    if (last) download('subtitles.' + last.format, last.output);
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!last) return;
+    var note = document.getElementById('copyNote');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.output).then(
+        function () { note.textContent = 'Copied to clipboard.'; },
+        function () { note.textContent = 'Clipboard blocked — select the output and copy manually.'; });
+    } else {
+      document.getElementById('outputText').select();
+      note.textContent = 'Output selected — press Ctrl/Cmd+C.';
+    }
+  });
+
+  var dropBtn = document.getElementById('dropBtn'), fileInput = document.getElementById('fileInput');
+  function readFile(file) {
+    if (file.size > 2 * 1024 * 1024) { showError('That file is over the 2 MB limit for this free tool.'); return; }
+    var reader = new FileReader();
+    reader.onload = function () { document.getElementById('inputText').value = String(reader.result); run(); };
+    reader.onerror = function () { showError('Could not read that file. Try saving it as UTF-8 text.'); };
+    reader.readAsText(file);
+  }
+  dropBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+  ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
+    dropBtn.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropBtn.classList.toggle('over', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
