@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extract emails from CSV | CSV Doctor</title>
+<meta name="description" content="Extract email addresses from a CSV column or messy text field into a clean one-per-line list, deduplicated and validated.">
+<link rel="canonical" href="https://csv.mybug.dev/extract-emails-from-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can one cell yield several emails?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, extraction should return every match in the cell, not stop at the first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will duplicates be removed?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They should be, after lowercasing, while optionally keeping the source row for traceability."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does extraction validate addresses?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It checks shape only. Existence and permission to mail are separate questions."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Extract emails from CSV</h1>
+<p>Email addresses hide in inconvenient places: a notes column with three addresses and a phone number, a &#x27;contact&#x27; field mixing names and inboxes, an export where the address is buried after a label. Copying them out by hand is slow and quietly drops the second address in every crowded cell.</p>
+<p>Extraction scans the chosen column for address-shaped patterns, pulls out every match per cell, then normalises and deduplicates the haul. The result is a simple one-per-line list, optionally paired with the row it came from so you can trace an address back to its customer record when something looks off.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>notes: &quot;Reach Ana at ana@example.com or ben@example.com after 5pm&quot;
+Extracted: ana@example.com, ben@example.com — two rows, not one.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Choose the column (or whole file) to scan for addresses.</li>
+<li>Extract every address-shaped match, including multiple per cell.</li>
+<li>Normalise casing and trim punctuation stuck to the edges.</li>
+<li>Deduplicate, keeping a note of which row each address came from.</li>
+<li>Download the list and spot-check cells that held several addresses.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Pattern matching finds shapes, not truth. A filename like report@2x.png can look address-like, and obfuscated text such as ana [at] example.com will be missed unless you handle it deliberately.</p>
+<h2>A quick quality check</h2>
+<p>Count extracted addresses and compare with a rough manual count from a sample of rows. Then search the source for &#x27;@&#x27; occurrences; every one should be accounted for in the output or explained.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/email-validator.html?utm_source=seo&utm_medium=landing&utm_campaign=extract-emails-from-csv">Try the free tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Can one cell yield several emails?</h3>
+<p>Yes, extraction should return every match in the cell, not stop at the first.</p>
+<h3>Will duplicates be removed?</h3>
+<p>They should be, after lowercasing, while optionally keeping the source row for traceability.</p>
+<h3>Does extraction validate addresses?</h3>
+<p>It checks shape only. Existence and permission to mail are separate questions.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

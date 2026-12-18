@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove a column from CSV online | CSV Doctor</title>
+<meta name="description" content="Remove one or more columns from a CSV by header name, keeping every row and the remaining column order intact.">
+<link rel="canonical" href="https://csv.mybug.dev/remove-column-from-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I remove several columns at once?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, list them by header name and verify the remaining headers before downloading."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does row order change?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Removing columns never reorders or drops records."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if two columns share a name?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Rename one first, otherwise a name-based removal is ambiguous about which copy goes."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Remove a column from CSV online</h1>
+<p>Sometimes exactly one column has to go: the internal notes before a file goes to a partner, the duplicate email column an export insists on adding, the free-text field that breaks an importer with its embedded line breaks. Deleting it in a spreadsheet risks shifting data if you grab the wrong range.</p>
+<p>Removing by header name is precise. The tool drops the named columns, keeps every row, and preserves the order of what remains, with quoting recalculated for the survivors. Naming columns also makes the operation repeatable next month when the same export arrives with columns in a different order.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>Before: name,email,internal_notes,region
+After removing internal_notes: name,email,region — same rows, same order.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the file and identify columns by their exact header names.</li>
+<li>Mark the columns to remove and preview the remaining structure.</li>
+<li>Confirm no formula or key column depends on the removed data.</li>
+<li>Download the result and compare row counts with the original.</li>
+<li>Keep the original file until the recipient confirms the new shape.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Check whether the column you are removing is secretly a join key. Dropping customer_id because it looks ugly can make the file impossible to match back to your system later.</p>
+<h2>A quick quality check</h2>
+<p>Row count identical, header count reduced by exactly the number removed, and a spot-check that neighbouring columns did not swap places — that trio proves a clean removal.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=remove-column-from-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Can I remove several columns at once?</h3>
+<p>Yes, list them by header name and verify the remaining headers before downloading.</p>
+<h3>Does row order change?</h3>
+<p>No. Removing columns never reorders or drops records.</p>
+<h3>What if two columns share a name?</h3>
+<p>Rename one first, otherwise a name-based removal is ambiguous about which copy goes.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

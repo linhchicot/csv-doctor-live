@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove duplicate emails from CSV | CSV Doctor</title>
+<meta name="description" content="Remove duplicate emails from a CSV while keeping the newest row per address, so mailing lists stop double-sending.">
+<link rel="canonical" href="https://csv.mybug.dev/remove-duplicate-emails-from-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Keep the first or the last duplicate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep the most recent or most complete record; first-seen often preserves the stalest data."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does casing create duplicates?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes in naive tools. Lowercase before grouping so ANA@ and ana@ collide as they should."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about plus addressing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ana+news@ and ana@ reach the same inbox but may be intentional; only merge them if that suits your list."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Remove duplicate emails from CSV</h1>
+<p>Duplicate rows and duplicate emails are different problems. Two rows for the same person rarely match exactly — the name gained a middle initial, the city changed, one row has a phone number and the other does not — so whole-row deduplication leaves both copies and the person gets every campaign twice.</p>
+<p>Deduplicating on the email column alone treats the address as the identity. Normalise it first (trim, lowercase), group rows by that key, then keep one survivor by a rule you state out loud: the most recent row, the most complete row, or the first occurrence. The discarded rows belong in a report, not the bin, until you have eyeballed a few.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>ana@example.com, Ana, Hanoi, 2025-01-05
+ANA@example.com , Ana Nguyen, Hue, 2026-11-20
+Keeping the newest row leaves one Ana, in Hue.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Pick the email column and normalise it: trim spaces, lowercase.</li>
+<li>Group rows by the normalised address to find collisions.</li>
+<li>Choose the survivor rule: newest, most complete, or first seen.</li>
+<li>Export removed rows to a separate report for a sanity check.</li>
+<li>Download the deduplicated CSV and verify unique address count.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Shared inboxes break the one-person-one-address assumption. An address like sales@ a company may legitimately appear for several contacts; decide whether those are duplicates for your purpose before deleting.</p>
+<h2>A quick quality check</h2>
+<p>Unique normalised emails in the output should equal total output rows. Then sample a few removed rows and confirm each really is the same person as its survivor.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/duplicate-finder.html?utm_source=seo&utm_medium=landing&utm_campaign=remove-duplicate-emails-from-csv">Try the free tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Keep the first or the last duplicate?</h3>
+<p>Keep the most recent or most complete record; first-seen often preserves the stalest data.</p>
+<h3>Does casing create duplicates?</h3>
+<p>Yes in naive tools. Lowercase before grouping so ANA@ and ana@ collide as they should.</p>
+<h3>What about plus addressing?</h3>
+<p>ana+news@ and ana@ reach the same inbox but may be intentional; only merge them if that suits your list.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

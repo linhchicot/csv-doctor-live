@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get first 100 rows of a CSV | CSV Doctor</title>
+<meta name="description" content="Extract the first rows of a large CSV as a sample file with headers, for testing imports without the full dataset.">
+<link rel="canonical" href="https://csv.mybug.dev/extract-first-rows-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why not just take the first lines of the file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Quoted fields can contain line breaks, so lines and records are not the same count."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is 100 rows enough for a test?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually for mapping and format checks; add a tail sample if later data is messier."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the sample keep headers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, a sample without headers tests a different import than the real one."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Get first 100 rows of a CSV</h1>
+<p>Testing an import with the full production file is slow and, if the mapping is wrong, creates a large mess to clean up. A sample of the first hundred rows exercises the same headers, quoting, and value shapes in seconds, and a failed test deletes in one click.</p>
+<p>Extracting the head of a CSV sounds like taking the first lines, but quoted fields with embedded line breaks mean lines and records differ. A record-aware extractor counts parsed rows, keeps the header, and stops after exactly the number you asked for, so the sample is a valid CSV in its own right.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>orders.csv, 80,000 rows. Sample file: header plus rows 1-100,
+valid CSV that imports exactly like the full file, only smaller.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and confirm the header row is detected correctly.</li>
+<li>Choose the sample size your test actually needs, such as 100 rows.</li>
+<li>Extract by parsed records so quoted line breaks stay intact.</li>
+<li>Use the sample to test mapping, types, and quoting end to end.</li>
+<li>Run the full file only after the sample imports cleanly.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>The first rows are not always representative: early records may lack the messy values that appear later. If the file is sorted, consider also sampling from the middle or end before trusting the test.</p>
+<h2>A quick quality check</h2>
+<p>The sample should contain the header plus exactly the requested record count, and its last row should match the corresponding row in the original file when checked by a key column.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=extract-first-rows-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why not just take the first lines of the file?</h3>
+<p>Quoted fields can contain line breaks, so lines and records are not the same count.</p>
+<h3>Is 100 rows enough for a test?</h3>
+<p>Usually for mapping and format checks; add a tail sample if later data is messier.</p>
+<h3>Does the sample keep headers?</h3>
+<p>Yes, a sample without headers tests a different import than the real one.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

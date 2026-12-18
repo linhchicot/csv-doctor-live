@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to SQL INSERT generator | CSV Doctor</title>
+<meta name="description" content="Generate SQL INSERT statements from a CSV: map columns, quote strings safely, and batch rows for a database import.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-sql-insert.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How are apostrophes handled?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They are doubled inside quoted strings, the standard SQL escape, so O'Brien stays one value."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Empty cell: NULL or empty string?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your choice per column, but be deliberate; the two mean different things in queries."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why batch rows per INSERT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Fewer, larger statements import faster and are easier to review than one statement per row."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV to SQL INSERT generator</h1>
+<p>Loading a CSV into a database table by hand-written INSERTs is fine for five rows and misery for five hundred. The risks are quoting — an apostrophe in a name breaks the statement — and type guessing, where empty cells become the string &#x27;NULL&#x27; instead of an actual null.</p>
+<p>A generator maps CSV headers to table columns, quotes and escapes strings, leaves numbers unquoted, writes real NULL for empty cells when you choose, and batches rows into multi-value INSERT statements. The output is a script you can read before running, which is exactly the checkpoint a direct import skips.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,city
+Ana,Hanoi
+O&#x27;Brien,Hue
+Becomes INSERT INTO customers (name, city) VALUES (&#x27;Ana&#x27;,&#x27;Hanoi&#x27;), (&#x27;O&#x27;&#x27;Brien&#x27;,&#x27;Hue&#x27;);</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and name the target table and its columns.</li>
+<li>Map each CSV header to a table column, dropping extras.</li>
+<li>Decide empty-cell handling: NULL or empty string, per column.</li>
+<li>Choose a batch size so statements stay readable and runnable.</li>
+<li>Download the SQL, read it once, then run it on a test table first.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Never generate SQL from untrusted CSV and run it blind. Escaping must handle quotes correctly, and a value crafted as an injection attempt should arrive as inert text inside a quoted string.</p>
+<h2>A quick quality check</h2>
+<p>Count value tuples in the script against CSV data rows, then run it against a scratch table and compare the inserted row count before touching production data.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-sql-insert">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>How are apostrophes handled?</h3>
+<p>They are doubled inside quoted strings, the standard SQL escape, so O&#x27;Brien stays one value.</p>
+<h3>Empty cell: NULL or empty string?</h3>
+<p>Your choice per column, but be deliberate; the two mean different things in queries.</p>
+<h3>Why batch rows per INSERT?</h3>
+<p>Fewer, larger statements import faster and are easier to review than one statement per row.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

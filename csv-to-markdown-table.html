@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to Markdown table | CSV Doctor</title>
+<meta name="description" content="Convert CSV to a Markdown table for READMEs and docs, escaping pipes and aligning columns without hand-typing dashes.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-markdown-table.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What happens to pipes inside values?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They are escaped so the cell does not split into two columns when rendered."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I align numbers right?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, the separator row supports alignment markers per column."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many rows belong in a doc table?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Few enough to read at a glance. Link the full CSV for the complete data."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV to Markdown table</h1>
+<p>Documentation loves small tables and hates maintaining them. Typing a Markdown table by hand means counting dashes, aligning pipes, and redoing it all when one value changes. Starting from the CSV you already have keeps the doc and the data in sync with a single conversion.</p>
+<p>The converter writes the header row, the separator row, and one line per record, escaping any pipe characters inside values so the table does not shatter. Alignment markers can be set per column — numbers right, text left — and wide tables can be trimmed to the columns a reader actually needs.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,role
+Ana,Admin
+Becomes:
+| name | role |
+| --- | --- |
+| Ana | Admin |</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and choose the columns worth showing in docs.</li>
+<li>Set alignment per column if numbers should sit right.</li>
+<li>Check values containing pipes or line breaks are escaped or shortened.</li>
+<li>Copy the Markdown into your README or issue and preview it.</li>
+<li>Regenerate from the CSV when data changes instead of editing by hand.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Markdown tables are for reading, not for data exchange. A fifty-row, twelve-column table is unreadable in a README; summarise, link the CSV, and show the few rows that make the point.</p>
+<h2>A quick quality check</h2>
+<p>Render the preview and count columns in the widest row. If every row shows the same number of cells, escaping worked and the table will survive GitHub or your docs tool.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-markdown-table">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>What happens to pipes inside values?</h3>
+<p>They are escaped so the cell does not split into two columns when rendered.</p>
+<h3>Can I align numbers right?</h3>
+<p>Yes, the separator row supports alignment markers per column.</p>
+<h3>How many rows belong in a doc table?</h3>
+<p>Few enough to read at a glance. Link the full CSV for the complete data.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

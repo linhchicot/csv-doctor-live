@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select columns from CSV online | CSV Doctor</title>
+<meta name="description" content="Select only the columns you need from a wide CSV, reorder them, and download a slim file for sharing or importing.">
+<link rel="canonical" href="https://csv.mybug.dev/select-columns-from-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does selecting columns change row order?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, rows stay in their original sequence; only the column set and order change."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Select by name or position?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "By name. Positions shift between exports, names are the stable contract."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I rename while selecting?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, and it is the right moment — recipients get clear headers without a separate mapping step."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Select columns from CSV online</h1>
+<p>Wide exports carry everything the source system knows: internal IDs, audit timestamps, flags nobody reads. Sharing that file wholesale leaks clutter at best and sensitive fields at worst, while importing it forces the receiving tool to map forty columns when six matter.</p>
+<p>Column selection keeps a named subset, in the order you choose, and drops the rest. Doing it by header name rather than position protects you when the next export shuffles its layout. It is also the moment to rename cryptic headers into labels the recipient will understand without a data dictionary.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>Export columns: id,created_at,name,email,internal_score,region,...
+Selected: name,email,region — in that order, nothing else.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and review the full header list before choosing.</li>
+<li>Tick the columns to keep and drag them into the desired order.</li>
+<li>Rename headers if the recipient needs clearer labels.</li>
+<li>Preview a few rows to confirm nothing essential was dropped.</li>
+<li>Download the slim CSV; keep the wide original untouched.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Dropping columns is a privacy decision as much as a tidiness one. Internal notes, scores, and identifiers should leave the file before it is shared outside the team that produced it.</p>
+<h2>A quick quality check</h2>
+<p>Check the output header row against your selection list, then confirm the row count is unchanged. Column surgery must never add or lose records.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=select-columns-from-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Does selecting columns change row order?</h3>
+<p>No, rows stay in their original sequence; only the column set and order change.</p>
+<h3>Select by name or position?</h3>
+<p>By name. Positions shift between exports, names are the stable contract.</p>
+<h3>Can I rename while selecting?</h3>
+<p>Yes, and it is the right moment — recipients get clear headers without a separate mapping step.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

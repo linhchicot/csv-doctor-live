@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean email list online | CSV Doctor</title>
+<meta name="description" content="Clean an email list online: trim spaces, lowercase domains, drop blanks and obvious typos before importing to a mailing tool.">
+<link rel="canonical" href="https://csv.mybug.dev/clean-email-list-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does cleaning prove an address exists?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It checks shape and formatting only; mailbox existence needs a different, permission-based process."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I lowercase the whole address?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For deduplication yes; providers treat addresses case-insensitively in practice, so casing differences are duplicates."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What should happen to rejected rows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep them in a separate file with the failure reason so a person can fix real typos instead of losing contacts."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Clean email list online</h1>
+<p>Mailing tools charge by contacts and punish bounces, so importing a raw list is paying to be told what a five-minute clean would have shown. Typical dirt is mundane: spaces from copy-paste, capital letters, trailing semicolons, blank rows, the same address twice with different casing, and addresses missing an @ sign entirely.</p>
+<p>Cleaning an email list means normalising before judging. Trim whitespace, lowercase the whole address for comparison, strip stray punctuation at the edges, then validate the shape and separate the rejects into their own file with a reason. That rejected-rows report matters: it lets a human rescue a real customer whose address was merely mistyped instead of silently deleting them.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre> Ana@Example.COM ;
+ana@example.com
+not-an-email
+Cleaned: ana@example.com once; not-an-email goes to the rejects file with a reason.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the list or CSV and pick the email column if there are several.</li>
+<li>Trim spaces, lowercase, and strip trailing punctuation from each address.</li>
+<li>Validate the shape and split results into accepted and rejected rows.</li>
+<li>Remove exact duplicates after normalising, keeping the first occurrence.</li>
+<li>Download both files; review rejects before importing the clean list.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Normalising is not verifying. A perfectly shaped address can still belong to nobody, and aggressive &#x27;corrections&#x27; like rewriting a domain can mail the wrong person. Fix formatting, flag suspicion, and let a human decide on guesses.</p>
+<h2>A quick quality check</h2>
+<p>Reconcile the counts: accepted plus rejected plus duplicates removed should equal the original row count. If the arithmetic does not close, rows vanished without a reason and the clean cannot be trusted.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/email-validator.html?utm_source=seo&utm_medium=landing&utm_campaign=clean-email-list-online">Try the free tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Does cleaning prove an address exists?</h3>
+<p>No. It checks shape and formatting only; mailbox existence needs a different, permission-based process.</p>
+<h3>Should I lowercase the whole address?</h3>
+<p>For deduplication yes; providers treat addresses case-insensitively in practice, so casing differences are duplicates.</p>
+<h3>What should happen to rejected rows?</h3>
+<p>Keep them in a separate file with the failure reason so a person can fix real typos instead of losing contacts.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

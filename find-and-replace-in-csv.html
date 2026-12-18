@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find and replace in CSV online | CSV Doctor</title>
+<meta name="description" content="Find and replace values in a CSV within one column, with exact-match control so partial matches do not corrupt other data.">
+<link rel="canonical" href="https://csv.mybug.dev/find-and-replace-in-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Exact match or substring?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Exact for category clean-up; substring only for typos inside longer text, always with a preview."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can replacement run on all columns?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It can, but scoping to one column prevents rewriting names and notes that share the same characters."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I undo a bad replace?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep the original file. Replacement is destructive, so the untouched copy is your undo button."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Find and replace in CSV online</h1>
+<p>Status values drift: &#x27;VN&#x27;, &#x27;Vietnam&#x27;, and &#x27;Viet Nam&#x27; end up meaning one country, and every report splits it three ways. Find-and-replace is the obvious fix, and the dangerous one, because a naive text replacement also rewrites the same characters inside names, notes, and email addresses.</p>
+<p>Column-scoped replacement limits the blast radius. You pick the column, choose exact-cell matching or substring matching deliberately, and preview how many cells will change before committing. Exact matching is right for standardising categories; substring matching is for fixing a typo inside longer text, and it deserves a preview every time.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>country column: VN, Vietnam, Viet Nam, VN
+Exact replace VN -&gt; Vietnam and Viet Nam -&gt; Vietnam leaves one spelling.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Choose the single column the replacement is allowed to touch.</li>
+<li>Enter the find and replace values; prefer exact-cell matching.</li>
+<li>Preview the match count and a sample of affected cells.</li>
+<li>Apply, then repeat for the next variant spelling if needed.</li>
+<li>Download and group by the column to confirm one spelling remains.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Case sensitivity cuts both ways. A case-insensitive replace of &#x27;us&#x27; can mangle &#x27;USA&#x27; under substring matching; exact-cell mode with a preview keeps that class of accident visible before it happens.</p>
+<h2>A quick quality check</h2>
+<p>The preview count plus a post-change grouping of the column tells the story: matches replaced, variants gone, and no unexpected new values appearing in the distinct list.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=find-and-replace-in-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Exact match or substring?</h3>
+<p>Exact for category clean-up; substring only for typos inside longer text, always with a preview.</p>
+<h3>Can replacement run on all columns?</h3>
+<p>It can, but scoping to one column prevents rewriting names and notes that share the same characters.</p>
+<h3>How do I undo a bad replace?</h3>
+<p>Keep the original file. Replacement is destructive, so the untouched copy is your undo button.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

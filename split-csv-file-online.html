@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split CSV file online | CSV Doctor</title>
+<meta name="description" content="Split a large CSV file online into smaller chunks by row count, keeping the header in every part for import limits.">
+<link rel="canonical" href="https://csv.mybug.dev/split-csv-file-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does each part need the header?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, if each part is imported separately. Without it the first data row is often mistaken for headers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Split by rows or by file size?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use whichever limit your importer enforces; if both, respect the stricter one and leave margin."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can parts be rejoined later?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes: stack them in order and drop the repeated headers from parts after the first."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Split CSV file online</h1>
+<p>Import tools love row limits: five thousand rows here, ten megabytes there, a timeout everywhere else. When a single export exceeds the limit, the fix is not to open it in a spreadsheet and copy blocks by hand — that is how headers get lost and the middle chunk quietly starts at the wrong row.</p>
+<p>Splitting by row count cuts the file into sequential parts, each repeating the header row so every part imports on its own. Naming the parts in order (part-001, part-002) preserves the sequence, and choosing a chunk size slightly under the limit leaves headroom for quoted fields that make some rows longer than average.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>orders.csv with 23,000 data rows, limit 5,000 per import:
+part-001.csv … part-005.csv, each starting with the same header row.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and note the total data-row count, excluding the header.</li>
+<li>Set the chunk size below your import limit, with a small safety margin.</li>
+<li>Confirm every part repeats the header row exactly once.</li>
+<li>Download the parts and keep the numbered names so order is obvious.</li>
+<li>Import the first part as a test before sending the rest through.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Never split by raw line count in a text editor. A quoted field can contain a line break, so one record may span two physical lines; cutting there corrupts both neighbouring parts. Split on parsed records, not lines.</p>
+<h2>A quick quality check</h2>
+<p>Add the data rows across all parts and compare with the original count, then check the last row of part one and the first row of part two are consecutive records, not a repeat or a gap.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=split-csv-file-online">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Does each part need the header?</h3>
+<p>Yes, if each part is imported separately. Without it the first data row is often mistaken for headers.</p>
+<h3>Split by rows or by file size?</h3>
+<p>Use whichever limit your importer enforces; if both, respect the stricter one and leave margin.</p>
+<h3>Can parts be rejoined later?</h3>
+<p>Yes: stack them in order and drop the repeated headers from parts after the first.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

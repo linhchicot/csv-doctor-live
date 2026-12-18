@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combine Excel files into one CSV | CSV Doctor</title>
+<meta name="description" content="Combine multiple Excel files into one CSV: stack monthly sheets with matching columns and a source-file column for traceability.">
+<link rel="canonical" href="https://csv.mybug.dev/combine-excel-files-into-one-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What if column order differs between files?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Align by header name, not position, and fill genuinely missing columns with empty cells."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should formulas be kept?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A CSV holds values only, so formulas are evaluated to their results; keep the workbooks if formulas matter."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why add a source column?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It makes every row traceable to its file, which is how you debug a strange month later."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Combine Excel files into one CSV</h1>
+<p>Twelve monthly workbooks, one analysis. Combining Excel files sounds trivial until each month turns out to have a slightly different column order, an extra notes column in March, and headers that drifted from &#x27;Qty&#x27; to &#x27;Quantity&#x27;. Stacking them blindly produces a file where numbers sit under the wrong labels.</p>
+<p>The reliable approach converts each sheet to rows, aligns columns by header name rather than position, and adds a source column recording which file each row came from. That traceability column feels optional until someone asks why June looks odd and you need to isolate exactly those rows again.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>sales-jan.xlsx, sales-feb.xlsx … each with date,product,qty
+Combined CSV adds source_file so every row remembers its month.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>List the files and confirm each has the same sheet structure and headers.</li>
+<li>Align columns by header name; decide what to do with extra columns.</li>
+<li>Add a source_file column before stacking so rows stay traceable.</li>
+<li>Stack the rows, keeping one header row at the top of the output.</li>
+<li>Download the combined CSV and check row counts per source file.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Watch for title rows and totals rows inside each workbook. A merged title cell above the headers or a &#x27;Total&#x27; row at the bottom will be stacked as data unless you exclude them per file before combining.</p>
+<h2>A quick quality check</h2>
+<p>Group the combined file by the source column and compare each count with the original workbook&#x27;s data rows. Matching counts per file prove nothing was dropped or double-counted during the stack.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/merge-csv.html?utm_source=seo&utm_medium=landing&utm_campaign=combine-excel-files-into-one-csv">Try the free tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>What if column order differs between files?</h3>
+<p>Align by header name, not position, and fill genuinely missing columns with empty cells.</p>
+<h3>Should formulas be kept?</h3>
+<p>A CSV holds values only, so formulas are evaluated to their results; keep the workbooks if formulas matter.</p>
+<h3>Why add a source column?</h3>
+<p>It makes every row traceable to its file, which is how you debug a strange month later.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

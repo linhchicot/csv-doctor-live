@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to JSON online | CSV Doctor</title>
+<meta name="description" content="Convert CSV to JSON online: headers become keys, quoted commas survive, and numbers stay readable for APIs and scripts.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-json-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should numbers be typed in the JSON?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only if the receiving system expects numbers. Codes with leading zeros must stay strings, so decide column by column."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to empty cells?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They can become empty strings or null. Pick one rule and stay consistent so downstream code has a single case to handle."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can nested JSON be produced from flat CSV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not reliably. Flat CSV maps to a flat array of objects; nesting needs a schema decision a converter should not guess."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV to JSON online</h1>
+<p>Turning a spreadsheet export into JSON is usually the last step before data enters an API, a seed file, or a small web app. Done by hand, the job invites exactly the errors JSON parsers punish: a comma inside a quoted address splits a field, an empty cell becomes a missing key, and every value arrives as a string even when it is clearly a price or a quantity.</p>
+<p>A careful converter reads the header row first and uses those names as object keys, so the output is self-describing. It respects quoted fields, keeps empty cells as empty strings or null by a rule you choose, and lets you decide whether obvious numbers and true/false values should be typed or left as text for the receiving system to interpret.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,city,orders
+Ana,&quot;District 1, Ho Chi Minh City&quot;,3
+Ben,Hanoi,0
+Becomes: [{&quot;name&quot;:&quot;Ana&quot;,&quot;city&quot;:&quot;District 1, Ho Chi Minh City&quot;,&quot;orders&quot;:3}, ...]</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and confirm the detected delimiter and header row.</li>
+<li>Check the preview: one JSON object per data row, keys from the headers.</li>
+<li>Choose typing for numbers and booleans, and how empty cells are represented.</li>
+<li>Rename any header that is not a valid or sensible key before exporting.</li>
+<li>Download the JSON and run it through a parser once before wiring it into code.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Duplicate or blank headers are the silent killer here. Two columns both called &#x27;email&#x27; collapse into one key, so rename duplicates first and give every column a short, stable name without spaces if the consumer is strict.</p>
+<h2>A quick quality check</h2>
+<p>Count objects in the JSON and compare with data rows in the CSV; they must match exactly. Then spot-check one row containing a quoted comma and one row with an empty cell, because those two cases reveal most converter mistakes.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-json-online">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should numbers be typed in the JSON?</h3>
+<p>Only if the receiving system expects numbers. Codes with leading zeros must stay strings, so decide column by column.</p>
+<h3>What happens to empty cells?</h3>
+<p>They can become empty strings or null. Pick one rule and stay consistent so downstream code has a single case to handle.</p>
+<h3>Can nested JSON be produced from flat CSV?</h3>
+<p>Not reliably. Flat CSV maps to a flat array of objects; nesting needs a schema decision a converter should not guess.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

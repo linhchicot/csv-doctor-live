@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV delimiter converter | CSV Doctor</title>
+<meta name="description" content="CSV delimiter converter: change commas, semicolons, tabs or pipes safely, respecting quoted fields that contain the delimiter.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-delimiter-converter.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why not just replace characters in a text editor?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Because delimiters inside quoted fields would be replaced too, corrupting addresses and notes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which delimiter should I choose?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The one the receiving tool documents; comma for most systems, semicolon for European Excel locales."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about decimal commas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Convert them to decimal points in the same pass if the target expects comma delimiters, or numbers will split."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV delimiter converter</h1>
+<p>A delimiter is a small character with outsized consequences. European Excel writes semicolons because commas are decimal marks; log exports prefer pipes; database dumps arrive tab-separated. The receiving tool expects one specific separator, and handing it another produces the classic one-giant-column file.</p>
+<p>Converting delimiters is not find-and-replace. A field like &quot;District 1, Ho Chi Minh City&quot; contains a comma that must survive, while the commas between fields change. A real converter parses the file with the source delimiter, honouring quotes, then writes it back with the target delimiter and re-quotes any field that now needs protection.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name;city;note
+Ana;Hanoi;&quot;likes tea; coffee&quot;
+Converted to commas, the quoted semicolon inside the note stays untouched.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the file and confirm the detected source delimiter from the preview.</li>
+<li>Choose the target delimiter the receiving tool expects.</li>
+<li>Check fields containing the old or new delimiter are quoted correctly.</li>
+<li>Decide whether decimal commas in numbers also need converting.</li>
+<li>Download and reopen the result to confirm columns split as expected.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Numbers are the trap in semicolon-to-comma conversions: 12,50 meaning twelve-fifty becomes two fields if you only swap delimiters. Decide explicitly whether decimal commas become decimal points in the same pass.</p>
+<h2>A quick quality check</h2>
+<p>Count columns in the first, a middle, and the last row before and after conversion. Identical counts, plus one quoted field surviving intact, show the parse-and-rewrite approach did its job.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-delimiter-converter">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why not just replace characters in a text editor?</h3>
+<p>Because delimiters inside quoted fields would be replaced too, corrupting addresses and notes.</p>
+<h3>Which delimiter should I choose?</h3>
+<p>The one the receiving tool documents; comma for most systems, semicolon for European Excel locales.</p>
+<h3>What about decimal commas?</h3>
+<p>Convert them to decimal points in the same pass if the target expects comma delimiters, or numbers will split.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

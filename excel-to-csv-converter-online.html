@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel to CSV converter online | CSV Doctor</title>
+<meta name="description" content="Convert Excel to CSV online: export one sheet as clean CSV, keep values not formulas, and protect leading zeros and dates.">
+<link rel="canonical" href="https://csv.mybug.dev/excel-to-csv-converter-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where did my other sheets go?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CSV stores a single table. Export each needed sheet separately or combine them deliberately first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why did dates change format?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Excel writes dates in locale format; choose ISO yyyy-mm-dd so other tools parse them unambiguously."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are formulas preserved?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, only their calculated values. Keep the workbook as the editable master."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Excel to CSV converter online</h1>
+<p>Saving a workbook as CSV from Excel is one menu click, yet the result regularly surprises people: only the active sheet is exported, dates reformat themselves, long numbers turn into scientific notation, and product codes lose their leading zeros because Excel already stored them as numbers.</p>
+<p>A deliberate conversion makes those choices visible. You pick the sheet, decide how dates are written (ISO format travels best), and check identifier columns before export. Remember a CSV carries values only — formatting, formulas, merged cells, and multiple sheets have no home in it, so the workbook remains the master copy.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>Workbook with sheets Orders, Returns, Notes:
+CSV export contains Orders only, dates as 2026-12-19, code 00123 kept as text.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Choose the exact sheet to export; CSV holds one table, not a workbook.</li>
+<li>Check date and number columns for formats that will survive as text.</li>
+<li>Mark identifier columns as text so leading zeros are preserved.</li>
+<li>Remove title rows above the headers and totals rows below the data.</li>
+<li>Download the CSV and reopen it to verify columns and values.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>If leading zeros are already gone in Excel, no converter can invent them back. Fix the source column format to text and re-enter or re-import the codes, then export again.</p>
+<h2>A quick quality check</h2>
+<p>Compare the CSV row count with the sheet&#x27;s data rows and eyeball the longest identifier and the earliest date. Those two cells expose most export damage immediately.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=excel-to-csv-converter-online">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Where did my other sheets go?</h3>
+<p>CSV stores a single table. Export each needed sheet separately or combine them deliberately first.</p>
+<h3>Why did dates change format?</h3>
+<p>Excel writes dates in locale format; choose ISO yyyy-mm-dd so other tools parse them unambiguously.</p>
+<h3>Are formulas preserved?</h3>
+<p>No, only their calculated values. Keep the workbook as the editable master.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>
