@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV VLOOKUP online | CSV Doctor</title>
+<meta name="description" content="Join two CSV files on a shared ID, VLOOKUP-style, in your browser — no formula, no upload.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-vlookup-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why #N/A in Excel but blank here?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A left join keeps the row with blank lookup columns and counts it, instead of an error value that breaks downstream formulas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which file goes on the left?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The one whose rows you want to keep — usually orders or transactions. The right file is the reference list."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV VLOOKUP online</h1>
+<p>VLOOKUP across two CSV files usually means importing both into a spreadsheet, writing a formula, and decoding #N/A errors. A direct join on the shared ID column does the same job and reports exactly how many rows matched.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>orders: order_id,customer_id,total
+1001,C-01,120
+customers: customer_id,name
+C-01,Anna Example
+joined: 1001,C-01,120,Anna Example</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Paste the main CSV and the lookup CSV.</li>
+<li>Pick the shared ID column in each.</li>
+<li>Choose left join to keep unmatched rows visible, then download.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Keys that look identical but differ — 00123 vs 123, or a trailing space — will not match. Trim and case-fold first; never silently coerce IDs to numbers.</p>
+<h2>A quick quality check</h2>
+<p>Matched + unmatched equals the left row count, and a few joined rows agree with the lookup file by eye.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-vlookup-join.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-vlookup-online">Join two CSVs by ID</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why #N/A in Excel but blank here?</h3>
+<p>A left join keeps the row with blank lookup columns and counts it, instead of an error value that breaks downstream formulas.</p>
+<h3>Which file goes on the left?</h3>
+<p>The one whose rows you want to keep — usually orders or transactions. The right file is the reference list.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

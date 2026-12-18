@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a percentage or tax column to a CSV | CSV Doctor</title>
+<meta name="description" content="Apply a tax rate, discount or markup to a CSV column with a constant multiplier.">
+<link rel="canonical" href="https://csv.mybug.dev/add-percentage-column-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Discount and tax together?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Run it twice — each pass appends one clearly named column."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Rounding?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Set decimals explicitly for money; auto mode trims float noise."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Add a percentage or tax column to a CSV</h1>
+<p>Tax at 10%, a 15% discount, a 30% markup — all are one column times a constant. Adding that as a new column keeps the original amounts intact for audit.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>sku,price
+A-100,100
+with price_incl_tax (×1.1):
+A-100,100,110.00</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Paste the CSV and pick the amount column.</li>
+<li>Tick “use constant”, enter 1.1 for +10% or 0.85 for −15%.</li>
+<li>Fix decimals to 2 and download.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Decide whether the constant replaces or adds: ×0.1 is the tax amount, ×1.1 is the tax-inclusive price. Naming the column clearly prevents the classic mix-up.</p>
+<h2>A quick quality check</h2>
+<p>One row checked by hand; column name states inclusive vs amount.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-calculated-column.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=add-percentage-column-csv">Apply a constant to a column</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Discount and tax together?</h3>
+<p>Run it twice — each pass appends one clearly named column.</p>
+<h3>Rounding?</h3>
+<p>Set decimals explicitly for money; auto mode trims float noise.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

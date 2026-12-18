@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a Calculated Column to a CSV Online — Price × Qty, No Upload</title>
+<meta name="description" content="Add a calculated column to a CSV in your browser: multiply, add, subtract or divide two columns, or apply a constant like a tax rate. No upload.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csv.mybug.dev/tools/csv-calculated-column.html">
+<meta property="og:title" content="Add a Calculated Column to a CSV Online — Price × Qty, No Upload">
+<meta property="og:description" content="Add a calculated column to a CSV in your browser: multiply, add, subtract or divide two columns, or apply a constant like a tax rate. No upload.">
+<meta property="og:url" content="https://csv.mybug.dev/tools/csv-calculated-column.html">
+<meta property="og:type" content="website">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12} header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:640px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff} #dropBtn{background:var(--card);color:var(--navy);border-style:dashed} #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)} .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  textarea{width:100%;min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+  textarea[readonly]{background:#fbf9f5} .opts{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;font-size:14px;align-items:center}
+  select,input[type=text],input[type=number]{font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+  #result{display:none;margin-top:26px} .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--navy)} .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)} h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)} th{background:#f1ece2;color:var(--navy)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+  .card h2{margin-top:0} .card ol,.card p{line-height:1.65} details{border-top:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy)} details p{color:var(--muted)}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0} .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Add a calculated column,<br><span class="hl">price × qty in one click.</span></h1>
+  <p>Line totals, tax, discounts, margins — pick two numeric columns (or one column and a constant) and append the result as a new column. Non-numeric cells stay blank instead of silently becoming zero.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Up to 5,000 rows / 2 MB</span></div>
+</header>
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn" type="button">▶ Try the sample CSV
+      <small>Fictional data — see the result instantly</small></button>
+    <button class="big" id="dropBtn" type="button">Drop your CSV here
+      <small>or click to choose · comma, semicolon or tab separated · up to 5,000 rows / 2 MB · nothing is uploaded</small></button>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+  <p class="hint">…or paste CSV below. Free limit: <b>5,000 data rows / 2 MB</b>. The first row is the header.</p>
+  <textarea id="inputText" placeholder="id,email&#10;1,anna@example.com&#10;2,ben@example.com" aria-label="CSV input"></textarea>
+
+  <div class="opts"><label>Column A <select id="colA"></select></label><label>Operator <select id="op"><option value="*">× multiply</option><option value="+">+ add</option><option value="-">− subtract</option><option value="/">÷ divide</option></select></label><label>Column B <select id="colB"></select></label><label><input type="checkbox" id="useConst"> use constant</label><label>Constant <input type="text" id="constant" size="7" placeholder="1.1"></label><label>New column <input type="text" id="newCol" size="12" placeholder="line_total"></label><label>Decimals <input type="number" id="decimals" min="0" max="10" size="4" placeholder="auto"></label></div>
+  <button id="runBtn" type="button">Run it</button>
+  <div id="error" role="alert"></div>
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2>Result CSV</h2>
+    <textarea id="outputText" readonly aria-label="Output"></textarea>
+    <div class="tablewrap" id="previewWrap" style="display:none"><table id="preview"></table></div>
+    <div class="row" id="dlRow">
+      <button id="dlBtn" type="button">⬇ Download result.csv</button>
+      <button class="alt" id="copyBtn" type="button">Copy output</button>
+    </div>
+    <p class="hint" id="copyNote"></p>
+  </section>
+  <section class="card">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Paste or drop your CSV; currency symbols and thousands separators in numbers are understood.</li>
+      <li>Pick column A, the operator, and column B — or tick “use constant” for things like × 1.1 tax or × 0.9 discount.</li>
+      <li>Name the new column, optionally fix decimals, run, and download. Blank or text inputs produce a blank result, counted in the stats.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>FAQ</h2>
+      <details><summary>Is my CSV uploaded?</summary><p>No. The calculation runs entirely in your browser tab.</p></details>
+      <details><summary>What happens to blank or text cells?</summary><p>The result cell stays blank and the row is counted as skipped. Treating missing data as zero would corrupt totals, so this tool never does that.</p></details>
+      <details><summary>Division by zero?</summary><p>Blank result, counted separately in the stats — no Infinity or error strings in your file.</p></details>
+      <details><summary>Can a cell starting with = hurt me in Excel?</summary><p>The download prefixes formula-like cells (=, +, -, @) with an apostrophe, so opening it in a spreadsheet cannot execute them.</p></details>
+  </section>
+  <div class="cta">
+    <h2>Calculating the same columns every week?</h2>
+    <p>The full <b>CSV Doctor</b> demo also fixes broken emails, duplicates, mixed dates and amounts. The <b>CSV Cleanup Toolkit</b> runs the same rules offline, in batch, with no row limit. The <b>Automation Recipes Pack</b> has 30 copy-and-adapt Python recipes for weekly file chores.</p>
+    <div class="row2">
+      <a href="https://csv.mybug.dev/?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=csv_calculated_column">Try the full CSV Doctor demo</a>
+      <a class="alt" href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=csv_calculated_column">Get the Toolkit — $19 on Gumroad</a>
+      <a class="alt" href="https://chicotlinh.gumroad.com/l/automation-recipes-complete?utm_source=tool&amp;utm_medium=tool&amp;utm_campaign=csv_calculated_column">Automation Recipes — $39</a>
+    </div>
+  </div>
+</main>
+<footer>This tool stores nothing and sends nothing — processing runs 100% in your browser. Sample data is fictional. Always keep a copy of your original file until the result is verified.</footer>
+<script>
+'use strict';
+/*PURE-START*/
+
+var MicroCsvCalc = (function () {
+
+  var MAX_ROWS = 5000;
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) { c = firstLine[i];
+      if (c === '"') { if (inQuotes && firstLine[i+1] === '"') i++; else inQuotes = !inQuotes; }
+      else if (!inQuotes && c in counts) counts[c]++; }
+    var best = ',', bestCount = 0;
+    [',',';','\t','|'].forEach(function(d){ if (counts[d] > bestCount) { best = d; bestCount = counts[d]; } });
+    return best;
+  }
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) { if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; } else field += c; }
+      else if (c === '"') inQuotes = true;
+      else if (c === delimiter) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(field); field=''; rows.push(row); row=[]; }
+      else field += c; }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    if (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    return rows;
+  }
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    var plain = /^[+\-]?\d+(\.\d+)?$/.test(v) || /^\+\d[\d\s().-]*$/.test(v);
+    if (/^[=@\t\r|]/.test(v) || /^\s+[=+\-@]/.test(v) || (/^[+\-]/.test(v) && !plain)) v = "'" + v;
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+  }
+  function rowsToCsv(rows) { return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n') + '\n'; }
+  function uniqueHeaders(raw) {
+    var seen = {}, out = [];
+    raw.forEach(function(h,i){ var base = String(h==null?'':h).trim() || ('column_'+(i+1));
+      var name = base, n = 2;
+      while (Object.prototype.hasOwnProperty.call(seen,name)) { name = base+'_'+n; n++; }
+      seen[name]=true; out.push(name); });
+    return out;
+  }
+  function parseTable(text) {
+    var delimiter = detectDelimiter(text), rows = parseCsv(text, delimiter);
+    if (rows.length < 2) return { error: 'That input has no data rows under a header. Try the sample to see the format.' };
+    var data = rows.slice(1);
+    if (data.length > MAX_ROWS) return { error: 'This free tool handles up to ' + MAX_ROWS.toLocaleString('en-US') + ' data rows (yours has ' + data.length.toLocaleString('en-US') + '). The $19 Toolkit runs offline with no row limit.' };
+    var width = rows[0].length;
+    data.forEach(function(r){ if (r.length > width) width = r.length; });
+    var raw = rows[0].slice(); while (raw.length < width) raw.push('');
+    var headers = uniqueHeaders(raw);
+    data = data.map(function(r){ var o=r.slice(); while(o.length<width)o.push(''); return o; });
+    return { headers: headers, rows: data, delimiter: delimiter };
+  }
+  function findColumn(headers, column) {
+    if (typeof column === 'number') return (column >= 0 && column < headers.length) ? column : -1;
+    var want = String(column == null ? '' : column).trim().toLowerCase();
+    for (var i = 0; i < headers.length; i++) if (headers[i].toLowerCase() === want) return i;
+    return -1;
+  }
+
+  function parseNum(v) {
+    var s = String(v).trim().replace(/[$€£,\s]/g, '');
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    var n = Number(s); return isFinite(n) ? n : null;
+  }
+  
+  function fmtNum(n, decimals) {
+    if (decimals == null || decimals === '' || isNaN(+decimals)) {
+      var s = String(Math.round(n * 1e10) / 1e10); return s;
+    }
+    var d = Math.max(0, Math.min(10, Math.floor(+decimals)));
+    return n.toFixed(d);
+  }
+  // Add a calculated column: A op B, or A op constant.
+  function calcCsv(text, options) {
+    options = options || {};
+    var t = parseTable(text); if (t.error) return t;
+    var ai = findColumn(t.headers, options.columnA);
+    if (ai < 0) return { error: 'Column "' + options.columnA + '" not found. Available: ' + t.headers.join(', ') + '.' };
+    var op = ['+','-','*','/'].indexOf(options.operator) >= 0 ? options.operator : '*';
+    var useConst = !!options.useConstant, bi = -1, constant = null;
+    if (useConst) { constant = parseNum(options.constant);
+      if (constant === null) return { error: 'Constant "' + options.constant + '" is not a number.' }; }
+    else { bi = findColumn(t.headers, options.columnB);
+      if (bi < 0) return { error: 'Column "' + options.columnB + '" not found. Available: ' + t.headers.join(', ') + '.' }; }
+    var name = String(options.newColumn || '').trim() || 'result';
+    var headers = t.headers.slice(), base = name, n = 2;
+    while (headers.some(function(h){ return h.toLowerCase() === name.toLowerCase(); })) { name = base + '_' + n; n++; }
+    headers.push(name);
+    var computed = 0, skipped = 0, divZero = 0;
+    var rows = t.rows.map(function(r){
+      var a = parseNum(r[ai]), b = useConst ? constant : parseNum(r[bi]);
+      var out = '';
+      if (a === null || b === null) skipped++;
+      else if (op === '/' && b === 0) { divZero++; skipped++; }
+      else { var v = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+             out = fmtNum(v, options.decimals); computed++; }
+      return r.concat([out]);
+    });
+    return { headers: headers, rows: rows, csv: rowsToCsv([headers].concat(rows)),
+             rowCount: rows.length, computed: computed, skipped: skipped, divZero: divZero,
+             newColumn: name, operator: op };
+  }
+
+  return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter, parseTable: parseTable, csvCell: csvCell, rowsToCsv: rowsToCsv, parseNum: parseNum, calcCsv: calcCsv, fmtNum: fmtNum };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = MicroCsvCalc;
+
+if (typeof document !== 'undefined') (function () {
+  var errorBox=document.getElementById('error');
+  function showError(m){errorBox.textContent=m;errorBox.style.display='block';}
+  function hideError(){errorBox.style.display='none';}
+  function statCards(items){var el=document.getElementById('stats');el.textContent='';items.forEach(function(s){
+    var d=document.createElement('div');d.className='stat '+(s[2]||'');
+    var b=document.createElement('b');b.textContent=s[0];
+    var sp=document.createElement('span');sp.textContent=s[1];
+    d.appendChild(b);d.appendChild(sp);el.appendChild(d);});}
+  function renderTable(rows,limit){var tbl=document.getElementById('preview');tbl.textContent='';
+    rows.slice(0,limit).forEach(function(r,ri){var tr=document.createElement('tr');
+      r.forEach(function(v){var c=document.createElement(ri===0?'th':'td');c.textContent=v==null?'':String(v);tr.appendChild(c);});
+      tbl.appendChild(tr);});}
+  function download(name,text){var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+  var last=null,lastName='output.csv';
+  function showResult(r,stats,note,name){hideError();last=r;lastName=name;
+    statCards(stats);document.getElementById('outputText').value=r.csv;
+    renderTable([r.headers].concat(r.rows),50);
+    document.getElementById('previewWrap').style.display='block';
+    document.getElementById('copyNote').textContent=note;
+    var res=document.getElementById('result');res.style.display='block';
+    res.scrollIntoView({behavior:'smooth',block:'start'});}
+  function fail(r){showError(r.error);document.getElementById('result').style.display='none';last=null;}
+  function fillCols(mod,taId,selId,preferred,extra){
+    var sel=document.getElementById(selId);if(!sel)return;
+    var t=mod.parseTable(document.getElementById(taId).value);
+    var cur=sel.value;sel.textContent='';
+    if(extra){var o=document.createElement('option');o.value=extra[0];o.textContent=extra[1];sel.appendChild(o);}
+    if(t.error){var o2=document.createElement('option');o2.value='';o2.textContent='(paste a CSV first)';sel.appendChild(o2);return;}
+    t.headers.forEach(function(h){var o=document.createElement('option');o.value=h;o.textContent=h;sel.appendChild(o);});
+    if(cur&&t.headers.indexOf(cur)>=0)sel.value=cur;
+    else if(preferred&&t.headers.indexOf(preferred)>=0)sel.value=preferred;}
+  function wireFile(onText){var dropBtn=document.getElementById('dropBtn'),fileInput=document.getElementById('fileInput');
+    dropBtn.addEventListener('click',function(){fileInput.click();});
+    fileInput.addEventListener('change',function(){if(fileInput.files[0])readFile(fileInput.files[0]);});
+    ['dragover','dragleave','drop'].forEach(function(ev){dropBtn.addEventListener(ev,function(e){
+      e.preventDefault();dropBtn.classList.toggle('over',ev==='dragover');
+      if(ev==='drop'&&e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);});});
+    function readFile(file){if(file.size>2*1024*1024){showError('That file is over the 2 MB free limit. The $19 Toolkit runs offline with no size limit.');return;}
+      var reader=new FileReader();
+      reader.onload=function(){onText(String(reader.result));};
+      reader.onerror=function(){showError('Could not read that file. Try saving it as UTF-8 text.');};
+      reader.readAsText(file);}}
+  document.getElementById('dlBtn').addEventListener('click',function(){if(last)download(lastName,last.csv);});
+  document.getElementById('copyBtn').addEventListener('click',function(){if(!last)return;
+    var note=document.getElementById('copyNote');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(last.csv).then(function(){note.textContent='Copied to clipboard.';},
+      function(){note.textContent='Clipboard blocked — select the output and copy manually.';});
+    }else{document.getElementById('outputText').select();note.textContent='Output selected — press Ctrl/Cmd+C.';}});
+
+  var SAMPLE=['sku,price,qty','A-100,12.50,4','B-200,"$1,200",2','C-300,9.99,'].join('\n');
+  function refresh(){fillCols(MicroCsvCalc,'inputText','colA','price');
+                     fillCols(MicroCsvCalc,'inputText','colB','qty');}
+  function run(){refresh();
+    var useConst=document.getElementById('useConst').checked;
+    var r=MicroCsvCalc.calcCsv(document.getElementById('inputText').value,
+      {columnA:document.getElementById('colA').value,operator:document.getElementById('op').value,
+       columnB:document.getElementById('colB').value,useConstant:useConst,
+       constant:document.getElementById('constant').value,
+       newColumn:document.getElementById('newCol').value,
+       decimals:document.getElementById('decimals').value});
+    if(r.error){fail(r);return;}
+    showResult(r,[[r.computed,'rows computed','good'],[r.skipped,'blank (non-numeric / ÷0)','bad'],
+      [r.rowCount,'rows total','']],
+      'New column "'+r.newColumn+'" appended. Non-numeric inputs stay blank — never treated as zero.','calculated.csv');}
+  document.getElementById('sampleBtn').addEventListener('click',function(){
+    document.getElementById('inputText').value=SAMPLE;refresh();
+    document.getElementById('newCol').value='line_total';run();});
+  document.getElementById('runBtn').addEventListener('click',run);
+  document.getElementById('inputText').addEventListener('input',refresh);
+  wireFile(function(text){document.getElementById('inputText').value=text;refresh();});
+
+})();
+
+</script>
+</body>
+</html>
