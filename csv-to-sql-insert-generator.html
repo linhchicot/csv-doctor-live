@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to SQL INSERT generator | CSV Doctor</title>
+<meta name="description" content="Convert CSV rows to batched SQL INSERT statements with escaped strings, NULL for blanks and quoted identifiers.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-sql-insert-generator.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Blank cell: NULL or empty string?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "NULL means \"no value\", which is what a blank export cell usually means. Empty string is a real value and behaves differently in queries."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many rows per INSERT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Batches of 100 are a safe default; very large single statements can hit packet or parser limits."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are numbers quoted?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Plain numbers and TRUE/FALSE are left unquoted so they land in numeric and boolean columns without casting surprises."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV to SQL INSERT generator</h1>
+<p>Loading a CSV into a database table often comes down to generating INSERT statements — and hand-writing them is where unescaped apostrophes in names like O’Neil break the whole script.</p>
+<p>A correct generator quotes identifiers, doubles single quotes inside strings, turns blank cells into NULL rather than empty strings, leaves plain numbers and booleans unquoted, and batches rows into statements of a sane size instead of one giant INSERT or thousands of single-row ones.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>id,name,amount
+1,Anna A,1200.50
+2,Ben O&#x27;Neil,
+Becomes:
+INSERT INTO &quot;orders&quot; (&quot;id&quot;, &quot;name&quot;, &quot;amount&quot;) VALUES
+  (1, &#x27;Anna A&#x27;, 1200.50),
+  (2, &#x27;Ben O&#x27;&#x27;Neil&#x27;, NULL);</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Name the target table, with a schema prefix if your database needs one.</li>
+<li>Pick a batch size your database accepts comfortably.</li>
+<li>Review the first statement against your table definition: column order, types, constraints.</li>
+<li>Run it inside a transaction so a failure rolls back cleanly.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Dialects differ: double-quoted identifiers suit Postgres and SQLite, while MySQL defaults to backticks. Generated SQL is a draft to review, not a button to press blindly on production.</p>
+<h2>A quick quality check</h2>
+<p>Statement count times batch size covers every row, blanks are NULL, and a name containing an apostrophe survives escaped.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-to-sql.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-to-sql-insert-generator">Generate SQL INSERTs from a CSV</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Blank cell: NULL or empty string?</h3>
+<p>NULL means &quot;no value&quot;, which is what a blank export cell usually means. Empty string is a real value and behaves differently in queries.</p>
+<h3>How many rows per INSERT?</h3>
+<p>Batches of 100 are a safe default; very large single statements can hit packet or parser limits.</p>
+<h3>Are numbers quoted?</h3>
+<p>Plain numbers and TRUE/FALSE are left unquoted so they land in numeric and boolean columns without casting surprises.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

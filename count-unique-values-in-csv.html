@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count unique values in a CSV column | CSV Doctor</title>
+<meta name="description" content="Count distinct values in a CSV column, with blanks handled explicitly, to sanity-check categories, statuses and IDs.">
+<link rel="canonical" href="https://csv.mybug.dev/count-unique-values-in-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do blanks count as a unique value?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Report them separately. Folding blanks into the distinct count hides missing data inside a tidy number."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Hanoi the same as hanoi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For category columns, usually yes — normalise case and trim spaces before counting, and say so in your notes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does a huge unique count tell me?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Either the column is an identifier, or a category field has been polluted with free text and typos."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Count unique values in a CSV column</h1>
+<p>&quot;How many distinct cities, statuses or customer IDs are in this file?&quot; is a five-second question that prevents hour-long mistakes — like importing a category column with 400 values that should have had 6.</p>
+<p>Counting uniques is only trustworthy with rules stated up front: are blanks a value or ignored, is Hanoi the same as hanoi, and do trailing spaces make a new category? Decide, then count, then look at the long tail of values that appear once — that is where typos live.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>city
+Hanoi
+Hue
+Hanoi
+Da Nang
+
+Unique cities (blanks ignored): 3
+Hanoi ×2, Hue ×1, Da Nang ×1, blank ×1</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Pick the column and state the rules: blanks, case, trimming.</li>
+<li>Count distinct values and their frequencies.</li>
+<li>Inspect values occurring once — typos and one-off categories hide there.</li>
+<li>Compare the distinct count with what the business expects.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>A distinct count close to the row count in a category column usually means free text crept in. In an ID column, the opposite — fewer uniques than rows — means duplicates.</p>
+<h2>A quick quality check</h2>
+<p>Frequencies sum to the row count, blanks are reported separately, and singleton values have been eyeballed.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=count-unique-values-in-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Do blanks count as a unique value?</h3>
+<p>Report them separately. Folding blanks into the distinct count hides missing data inside a tidy number.</p>
+<h3>Is Hanoi the same as hanoi?</h3>
+<p>For category columns, usually yes — normalise case and trim spaces before counting, and say so in your notes.</p>
+<h3>What does a huge unique count tell me?</h3>
+<p>Either the column is an identifier, or a category field has been polluted with free text and typos.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

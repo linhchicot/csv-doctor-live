@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split a full name column in a CSV | CSV Doctor</title>
+<meta name="description" content="Split a full-name column into first and last name, with honest handling of single names, middle names and extra spaces.">
+<link rel="canonical" href="https://csv.mybug.dev/split-full-name-in-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where do middle names go?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "With the last name, unless the destination system has a middle-name field."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about titles like Dr. or Mr.?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Strip known titles into their own column first, or they become somebody’s first name."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Single name only — what then?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Leave last name blank and flag it. Inventing a surname creates worse problems than a blank."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Split a full name column in a CSV</h1>
+<p>Mailing tools want first name for the greeting; your export has one full-name column. Splitting sounds like &quot;cut at the first space&quot; — until real names arrive.</p>
+<p>A defensible rule: trim and collapse extra spaces, first token is the first name, everything after it is the last name, and a single-token name leaves last name blank rather than duplicating. Middle names stay with the last name unless your destination has a field for them.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>full_name
+Anna Van Nguyen
+Ben
+  Chi   Le 
+Split:
+first,last
+Anna,Van Nguyen
+Ben,
+Chi,Le</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Trim each name and collapse repeated spaces.</li>
+<li>First token → first name; remainder → last name.</li>
+<li>Single-token names: last name blank, flagged for review.</li>
+<li>Keep the original full-name column until the split is verified.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Name order is cultural: in Vietnamese names the family name comes first, so &quot;Nguyen Van Anna&quot; splits differently than a Western assumption expects. Know whose names you are splitting before choosing the rule.</p>
+<h2>A quick quality check</h2>
+<p>Rejoining first and last with a space reproduces the cleaned original for every row, and single-token names are listed, not guessed.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=split-full-name-in-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Where do middle names go?</h3>
+<p>With the last name, unless the destination system has a middle-name field.</p>
+<h3>What about titles like Dr. or Mr.?</h3>
+<p>Strip known titles into their own column first, or they become somebody’s first name.</p>
+<h3>Single name only — what then?</h3>
+<p>Leave last name blank and flag it. Inventing a surname creates worse problems than a blank.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

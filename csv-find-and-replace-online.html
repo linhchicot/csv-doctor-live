@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find and replace in a CSV online | CSV Doctor</title>
+<meta name="description" content="Replace text inside a CSV in one column or everywhere, with literal matching and an exact replacement count before you download.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-find-and-replace-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should headers be searched too?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Almost never. Renaming a header by accident breaks every downstream tool that looks columns up by name."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does an empty replacement do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It deletes the found text, which is how you strip a prefix or a stray character from a column."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Case-sensitive or not?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Case-insensitive catches Pending and PENDING in one pass; case-sensitive is right when case carries meaning, like product codes."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Find and replace in a CSV online</h1>
+<p>Renaming a status from pending to paid, fixing a misspelled city in four hundred rows, swapping an old email domain — find and replace is the workhorse edit, and the easiest one to do damage with.</p>
+<p>Two safeguards matter. First, scope: replacing in one named column cannot touch IDs, notes or headers that happen to contain the same text. Second, counting: knowing exactly how many replacements were made, and in how many cells, lets you sanity-check the edit before it replaces your original.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>id,status,city
+1,pending,Hanoi
+2,Pending,Hue
+Replace pending → paid in status only:
+1,paid,Hanoi
+2,paid,Hue  (case-insensitive)</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Choose the scope: one column, or all columns if you really mean it.</li>
+<li>Decide case sensitivity before running, not after seeing the count.</li>
+<li>Compare the replacement count with what you expected.</li>
+<li>Preview changed rows, then download — headers stay untouched.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Literal matching is safer than regex for data edits: a search for example.com should not match exampleXcom. If your tool treats the search as a pattern, escape dots and brackets or switch to literal mode.</p>
+<h2>A quick quality check</h2>
+<p>Replacement count matches your expectation, headers are unchanged, and a search for the old text in the result returns zero.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-find-and-replace.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-find-and-replace-online">Find and replace in a CSV</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should headers be searched too?</h3>
+<p>Almost never. Renaming a header by accident breaks every downstream tool that looks columns up by name.</p>
+<h3>What does an empty replacement do?</h3>
+<p>It deletes the found text, which is how you strip a prefix or a stray character from a column.</p>
+<h3>Case-sensitive or not?</h3>
+<p>Case-insensitive catches Pending and PENDING in one pass; case-sensitive is right when case carries meaning, like product codes.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

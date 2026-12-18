@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge two columns in a CSV | CSV Doctor</title>
+<meta name="description" content="Combine two CSV columns into one with a separator, handling blanks so you do not end up with stray commas and double spaces.">
+<link rel="canonical" href="https://csv.mybug.dev/merge-two-columns-in-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which separator should I use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A space for names, comma-space for place names, and a dash or underscore for codes and slugs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if both columns are blank?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The merged cell stays blank — never emit a lone separator."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Merge more than two columns?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, the same skip-empty rule applies across any number of parts."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Merge two columns in a CSV</h1>
+<p>First name plus last name, city plus country, street plus district — exports split what your destination wants joined.</p>
+<p>The merge itself is concatenation with a separator; the craft is in the blanks. When one side is empty, a naive join leaves a trailing comma or a double space that looks broken in every email merge and label it touches.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>first,last
+Anna,Nguyen
+Ben,
+Merged with a space:
+full_name
+Anna Nguyen
+Ben</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Pick the two columns and the separator (space, comma-space, dash).</li>
+<li>Skip empty parts instead of joining around them.</li>
+<li>Name the new column clearly and decide whether to keep the originals.</li>
+<li>Spot-check rows where one side was blank.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Keep the original columns until the merged result is verified. Deleting sources first turns a small separator mistake into data loss.</p>
+<h2>A quick quality check</h2>
+<p>No leading/trailing separators, no double spaces, and merged row count equals the source row count.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=merge-two-columns-in-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Which separator should I use?</h3>
+<p>A space for names, comma-space for place names, and a dash or underscore for codes and slugs.</p>
+<h3>What if both columns are blank?</h3>
+<p>The merged cell stays blank — never emit a lone separator.</p>
+<h3>Merge more than two columns?</h3>
+<p>Yes, the same skip-empty rule applies across any number of parts.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

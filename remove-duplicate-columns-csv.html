@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove duplicate columns from a CSV | CSV Doctor</title>
+<meta name="description" content="Drop repeated columns from a CSV export: detect exact duplicate headers and identical column contents before deleting anything.">
+<link rel="canonical" href="https://csv.mybug.dev/remove-duplicate-columns-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Keep the first or the last duplicate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Whichever is more complete and more recent — compare blank counts and differing rows before deciding."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about near-duplicate headers like Email vs email?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Treat case and surrounding spaces as the same name; most importers do, even if your spreadsheet shows them as different."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can duplicate columns hide different data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. That is exactly why content comparison comes before deletion."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Remove duplicate columns from a CSV</h1>
+<p>Merged exports love to repeat themselves: two email columns, the same status column twice, a notes column copied under a slightly different name. Duplicate columns break imports that map by header name.</p>
+<p>There are two kinds to hunt. Duplicate headers are easy to spot. Duplicate contents under different headers need a comparison of the actual values, row by row — and a decision about which copy is the source of truth when they disagree in a few rows.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>id,email,email,status
+1,anna@example.com,anna@example.com,paid
+Keep the first email, drop the second:
+id,email,status
+1,anna@example.com,paid</pre>
+<h2>Step by step</h2>
+<ol>
+<li>List the headers and flag exact repeats.</li>
+<li>Compare same-named columns cell by cell; note any rows where they differ.</li>
+<li>Keep the first (or the more complete) copy and drop the rest.</li>
+<li>Re-check that imports mapping by header now see each name once.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Two columns with the same header are not always identical — a second export may have appended fresher values. Dropping blindly can delete the newer data; compare before you cut.</p>
+<h2>A quick quality check</h2>
+<p>Every header appears once, row count is unchanged, and any rows where duplicates disagreed were resolved deliberately, not by accident.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=remove-duplicate-columns-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Keep the first or the last duplicate?</h3>
+<p>Whichever is more complete and more recent — compare blank counts and differing rows before deciding.</p>
+<h3>What about near-duplicate headers like Email vs email?</h3>
+<p>Treat case and surrounding spaces as the same name; most importers do, even if your spreadsheet shows them as different.</p>
+<h3>Can duplicate columns hide different data?</h3>
+<p>Yes. That is exactly why content comparison comes before deletion.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>
