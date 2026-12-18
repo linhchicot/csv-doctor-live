@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extract unique values from a CSV column | CSV Doctor</title>
+<meta name="description" content="List the distinct values in one CSV column — every city, status or category exactly once — to audit what an export really contains.">
+<link rel="canonical" href="https://csv.mybug.dev/extract-unique-values-from-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is this different from removing duplicate rows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Unique-value extraction looks at one column only and returns the distinct vocabulary; row dedupe keeps whole records."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should \"Hanoi\" and \"hanoi\" count as one?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For reporting, usually yes \u2014 normalise case first. For codes where case is meaningful, keep them separate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What do I do with the list?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use it as a mapping table: every variant on the left, the one canonical value on the right, then apply it to the full file."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Extract unique values from a CSV column</h1>
+<p>Before you build a pivot, a filter or a mapping table, you need to know what values a column actually holds. Exports hide surprises: &quot;Hanoi&quot;, &quot;hanoi&quot; and &quot;Hanoi &quot; with a trailing space are three different values to a computer.</p>
+<p>Extracting the unique values of a column gives you the true vocabulary of the data. Count them, sort them, and the typos, casing variants and stray blanks stand out immediately.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>city
+Hanoi
+hanoi
+Hue
+Hanoi
+Unique values (case-sensitive):
+Hanoi, hanoi, Hue
+→ casing needs normalising before grouping</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Pick the column to audit.</li>
+<li>Extract distinct values, deciding whether case matters.</li>
+<li>Sort the list so near-duplicates sit next to each other.</li>
+<li>Note blanks and placeholder values like &quot;N/A&quot; or &quot;-&quot;.</li>
+<li>Fix variants at the source or map them before aggregating.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Trailing spaces are invisible in a spreadsheet but create separate groups in every tool. Trim values before extracting uniques, or the list will contain phantom duplicates.</p>
+<h2>A quick quality check</h2>
+<p>The unique count plus duplicates removed must reconcile with the row count, and summing per-value counts must return the total rows.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-dedupe-by-column.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=extract-unique-values-from-csv">Try the free dedupe-by-column tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>How is this different from removing duplicate rows?</h3>
+<p>Unique-value extraction looks at one column only and returns the distinct vocabulary; row dedupe keeps whole records.</p>
+<h3>Should &quot;Hanoi&quot; and &quot;hanoi&quot; count as one?</h3>
+<p>For reporting, usually yes — normalise case first. For codes where case is meaningful, keep them separate.</p>
+<h3>What do I do with the list?</h3>
+<p>Use it as a mapping table: every variant on the left, the one canonical value on the right, then apply it to the full file.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

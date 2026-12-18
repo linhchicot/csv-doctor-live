@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a prefix or suffix to a CSV column | CSV Doctor</title>
+<meta name="description" content="Prepend a country code, SKU prefix or URL base to every value in one CSV column — skipping blanks instead of corrupting them.">
+<link rel="canonical" href="https://csv.mybug.dev/add-prefix-to-csv-column.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I add both a prefix and a suffix?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes \u2014 for example wrapping SKUs as WH1-12345-A. Apply both in one pass so blanks are skipped once, consistently."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about values that already have the prefix?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They should be detected and left alone; otherwise re-running the transform keeps stacking prefixes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will leading zeros survive?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They survive in the CSV text. The risk is a spreadsheet reinterpreting the column on open \u2014 import as text to be safe."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Add a prefix or suffix to a CSV column</h1>
+<p>Phone numbers missing the country code, SKUs missing their warehouse prefix, image filenames missing the CDN path — whole columns that are one constant string away from being usable.</p>
+<p>Adding a prefix or suffix column-wide is trivial until the edge cases: blank cells that should stay blank, values that already have the prefix, and numbers a spreadsheet will reinterpret. Handling those three cases is the difference between a clean transform and a new mess.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>phone
+901234567
+
++84987654321
+Add prefix +84, skip blanks and already-prefixed:
+phone
++84901234567
+
++84987654321</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Pick the column and the exact prefix or suffix text.</li>
+<li>Skip blank cells — a prefix alone is not data.</li>
+<li>Skip values that already start with the prefix to avoid doubling.</li>
+<li>Apply, then scan a few transformed and skipped rows.</li>
+<li>Download as text so leading + signs survive spreadsheet opening.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>A value like +84901234567 opened in Excel can be read as a formula or a number and mangled. Formula-guarded downloads and text formatting prevent that.</p>
+<h2>A quick quality check</h2>
+<p>Transformed + skipped-blank + already-prefixed must equal the row count, and no value should contain the prefix twice.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=add-prefix-to-csv-column">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Can I add both a prefix and a suffix?</h3>
+<p>Yes — for example wrapping SKUs as WH1-12345-A. Apply both in one pass so blanks are skipped once, consistently.</p>
+<h3>What about values that already have the prefix?</h3>
+<p>They should be detected and left alone; otherwise re-running the transform keeps stacking prefixes.</p>
+<h3>Will leading zeros survive?</h3>
+<p>They survive in the CSV text. The risk is a spreadsheet reinterpreting the column on open — import as text to be safe.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

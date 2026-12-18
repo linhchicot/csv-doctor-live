@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV date format converter online | CSV Doctor</title>
+<meta name="description" content="Convert a whole date column between ISO, DD/MM/YYYY, MM/DD/YYYY and DD Mon YYYY — with ambiguous slash dates flagged instead of guessed.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-date-format-converter-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why is ISO YYYY-MM-DD the best target?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It sorts correctly as plain text, every database parses it, and it is never ambiguous about day vs month."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "My file is all DD/MM/YYYY. What do I pick?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "State DD/MM/YYYY as the input format; then even 03/04/2026 converts confidently to 2026-04-03."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are times kept?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, a trailing time such as 09:30 is preserved after the converted date."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV date format converter online</h1>
+<p>One export writes 2026-01-05, the next writes 05/01/2026, and a colleague adds 05 Jan 2026 by hand. Sorted as text, that column is chaos; imported into a database, half the dates silently land in the wrong month.</p>
+<p>Converting the column to a single format — ISO YYYY-MM-DD is the safest target because it sorts correctly as text — fixes sorting and imports at once. The catch is ambiguous slash dates: 03/04/2026 means different days in different countries, so a trustworthy converter flags them instead of guessing.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>id,signup_date
+1,2026-01-05
+2,05 Mar 2026
+3,03/04/2026   ← ambiguous, flagged
+Converted to ISO:
+1,2026-01-05
+2,2026-03-05
+3,03/04/2026   ← unchanged until you state the input format</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Pick the date column and state the input format if you know it.</li>
+<li>Or use Auto, which converts only unambiguous shapes and flags the rest.</li>
+<li>Choose the output format — ISO unless a downstream tool demands otherwise.</li>
+<li>Review the ambiguous and invalid counts; fix those cells at the source.</li>
+<li>Download and spot-check a known date against the original.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Invalid dates like 2026-02-30 must be reported, not rolled into March. Silent rollover is how February reports quietly gain March data.</p>
+<h2>A quick quality check</h2>
+<p>Converted + ambiguous + invalid + empty must equal the row count. Then sort the converted column: ISO dates should read in true chronological order.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-date-format-converter.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-date-format-converter-online">Open the free date format converter</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why is ISO YYYY-MM-DD the best target?</h3>
+<p>It sorts correctly as plain text, every database parses it, and it is never ambiguous about day vs month.</p>
+<h3>My file is all DD/MM/YYYY. What do I pick?</h3>
+<p>State DD/MM/YYYY as the input format; then even 03/04/2026 converts confidently to 2026-04-03.</p>
+<h3>Are times kept?</h3>
+<p>Yes, a trailing time such as 09:30 is preserved after the converted date.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

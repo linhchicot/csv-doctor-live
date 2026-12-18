@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove duplicates by column in a CSV | CSV Doctor</title>
+<meta name="description" content="Keep one row per email, ID or phone value: dedupe a CSV by a single key column, keeping the first or last occurrence.">
+<link rel="canonical" href="https://csv.mybug.dev/remove-duplicates-by-column-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Email case: is ANNA@x.com a duplicate of anna@x.com?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For deduping purposes yes \u2014 mail systems treat the domain case-insensitively and providers treat the local part the same way in practice. Ignore-case matching is the safe default for lists."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I keep the first or last row?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep last when rows are chronological updates; keep first when the list was already curated and later rows are accidental re-imports."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about duplicate names with different emails?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They are kept \u2014 the key column decides identity. If name-plus-phone is your real key, combine them into a helper column first."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Remove duplicates by column in a CSV</h1>
+<p>Whole-row duplicate removal almost never catches real duplicates. The same customer appears twice with a different name spelling, a new city, or an updated phone — the rows differ, so they survive, and your mailing list mails them twice.</p>
+<p>Deduping by a key column fixes the actual problem: pick email, customer ID or phone, and keep exactly one row per value. Keeping the last occurrence preserves the freshest record when the file is sorted oldest to newest.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>email,name
+anna@example.com,Anna
+ANNA@example.com,Anna N.
+ben@example.com,Ben
+Dedupe by email, keep first:
+anna@example.com,Anna
+ben@example.com,Ben</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Choose the key column that truly identifies a record — email or ID, not name.</li>
+<li>Decide first vs last: last wins for append-only exports, first for curated lists.</li>
+<li>Ignore case for emails; keep case for codes where A1 and a1 differ.</li>
+<li>Check how many rows were removed and eyeball a few removed examples.</li>
+<li>Download and keep the original until the cleaned list is verified.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Rows with a blank key must not dedupe against each other. Two contacts with no email are not the same person; a tool that deletes one is destroying data.</p>
+<h2>A quick quality check</h2>
+<p>Kept rows + removed rows must equal the original count, and the number of unique key values should match kept rows minus blank-key rows.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-dedupe-by-column.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=remove-duplicates-by-column-csv">Open the free dedupe-by-column tool</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Email case: is ANNA@x.com a duplicate of anna@x.com?</h3>
+<p>For deduping purposes yes — mail systems treat the domain case-insensitively and providers treat the local part the same way in practice. Ignore-case matching is the safe default for lists.</p>
+<h3>Should I keep the first or last row?</h3>
+<p>Keep last when rows are chronological updates; keep first when the list was already curated and later rows are accidental re-imports.</p>
+<h3>What about duplicate names with different emails?</h3>
+<p>They are kept — the key column decides identity. If name-plus-phone is your real key, combine them into a helper column first.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

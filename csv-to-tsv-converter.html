@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to TSV converter | CSV Doctor</title>
+<meta name="description" content="Convert comma-separated data to tab-separated TSV for tools that choke on commas inside text fields.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-tsv-converter.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When is TSV better than CSV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When values contain many commas and the receiving tool supports tabs \u2014 many data pipelines and spreadsheet pastes prefer TSV for exactly this reason."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I still need quoting in TSV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only for values containing a tab, a quote or a line break, which is rare in practice."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will Excel open a TSV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes \u2014 Excel and Google Sheets both detect tab-separated files, and pasting TSV into a sheet splits into columns cleanly."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV to TSV converter</h1>
+<p>Text fields are full of commas — addresses, product names, notes. Every comma inside a value forces quoting, and every downstream parser that handles quoting badly corrupts a row. Tab-separated values sidestep the problem: tabs almost never appear inside real text.</p>
+<p>Converting CSV to TSV is a delimiter change, not a find-and-replace. The file must be parsed properly first, so quoted commas survive as data, then re-emitted with tabs between fields and quotes only where a value truly needs them.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>name,city
+&quot;Anna, A.&quot;,Hanoi
+Ben,Hue
+Becomes (tab between fields):
+name	city
+Anna, A.	Hanoi
+Ben	Hue</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Parse the CSV with its real delimiter — do not just replace commas.</li>
+<li>Emit fields joined by tab characters.</li>
+<li>Quote only values containing a tab, quote or line break.</li>
+<li>Save with a .tsv extension so tools detect the format.</li>
+<li>Re-import once and compare row and column counts.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>A naive comma-to-tab replace also converts commas inside quoted text, shifting every column after them. Parsing first is the whole point.</p>
+<h2>A quick quality check</h2>
+<p>Row count and column count must be identical before and after, and a value that contained a comma should still sit in one cell.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-to-tsv-converter">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>When is TSV better than CSV?</h3>
+<p>When values contain many commas and the receiving tool supports tabs — many data pipelines and spreadsheet pastes prefer TSV for exactly this reason.</p>
+<h3>Do I still need quoting in TSV?</h3>
+<p>Only for values containing a tab, a quote or a line break, which is rare in practice.</p>
+<h3>Will Excel open a TSV?</h3>
+<p>Yes — Excel and Google Sheets both detect tab-separated files, and pasting TSV into a sheet splits into columns cleanly.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>

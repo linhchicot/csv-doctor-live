@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV splitter online | CSV Doctor</title>
+<meta name="description" content="Split a large CSV into smaller files of N rows each, with the header repeated in every part, entirely in your browser.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-splitter-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does every part include the header?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Each part repeats the header row so it imports standalone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many rows per file should I choose?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Match the limit of the tool you feed: if it accepts 1,000 rows, split at 1,000. Smaller parts also upload more reliably on slow connections."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the file uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The splitter runs in your browser; nothing is sent or stored."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>CSV splitter online</h1>
+<p>Import tools love limits: 1,000 rows here, 2 MB there, a form that times out at 5,000. Splitting by hand in a spreadsheet is slow and error-prone — one missed row or a forgotten header and a whole chunk fails to import.</p>
+<p>A proper splitter cuts only on row boundaries, repeats the header in every part, and respects quoted cells that contain commas or line breaks. Each part is then a standalone CSV that imports on its own, in order.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
+<pre>id,email
+1,anna@example.com
+2,ben@example.com
+3,chi@example.com
+Split at 2 rows per file:
+part-001.csv → header + rows 1-2
+part-002.csv → header + row 3</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Load the CSV and note the total data-row count.</li>
+<li>Choose rows per file from the limit you are hitting (rows or, roughly, file size).</li>
+<li>Split and download each part in order: part-001, part-002, …</li>
+<li>Import the parts in sequence so IDs and timestamps stay ordered.</li>
+<li>Keep the original untouched until every part has imported cleanly.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Splitting on raw line count breaks quoted cells that contain line breaks — a multi-line address becomes two broken rows. Split on parsed CSV rows, never on lines.</p>
+<h2>A quick quality check</h2>
+<p>Add up the data rows across all parts; the total must equal the original row count. Then open the first and last part and confirm both start with the same header.</p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-splitter.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-splitter-online">Open the free CSV splitter</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Does every part include the header?</h3>
+<p>Yes. Each part repeats the header row so it imports standalone.</p>
+<h3>How many rows per file should I choose?</h3>
+<p>Match the limit of the tool you feed: if it accepts 1,000 rows, split at 1,000. Smaller parts also upload more reliably on slow connections.</p>
+<h3>Is the file uploaded anywhere?</h3>
+<p>No. The splitter runs in your browser; nothing is sent or stored.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
+</main>
+</body>
+</html>
