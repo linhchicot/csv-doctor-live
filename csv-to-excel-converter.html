@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Csv to excel converter | CSV Doctor</title>
+<meta name="description" content="Convert CSV to a proper Excel workbook online, preserving leading zeros, long numbers, and dates that Excel usually mangles.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-to-excel-converter.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why not just open the CSV in Excel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Because Excel guesses types and can destroy leading zeros and long numbers on open."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will formulas in the CSV run?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A converter should treat cells as values; check any cell starting with an equals sign."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the workbook have filters and frozen headers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, a good conversion adds an autofilter and freezes the header row."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Csv to excel converter</h1>
+<p>Opening a CSV directly in Excel is a gamble: phone numbers lose leading zeros, long ID numbers turn into scientific notation, and dates flip between day-first and month-first depending on locale. The file was fine; Excel&#x27;s guesses were not.</p>
+<p>Converting to a real .xlsx workbook lets each column carry a type. Text columns stay text, so codes like 00123 survive; numbers stay numeric for formulas; dates are stored as dates with an unambiguous display format.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>code,phone,joined
+00123,0901234567,2026-02-04
+As a workbook, the code keeps its zeros, the phone stays intact, and the date cannot be misread.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load your CSV file.</li>
+<li>Review detected column types and correct any misjudged columns.</li>
+<li>Mark ID, phone, and code columns explicitly as text.</li>
+<li>Convert and download the Excel workbook.</li>
+<li>Open it and verify zeros, long numbers, and dates survived.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Credit-card-like numbers and national IDs should almost always be text: Excel keeps only fifteen significant digits, silently rounding the rest.</p>
+<h2>A quick quality check</h2>
+<p>After conversion, filter a text column and confirm codes still display their leading zeros in the formula bar, not just on screen. Then check one long identifier digit by digit. Those two spots are where spreadsheet type guessing does its quiet, irreversible damage to reference data.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-excel-converter">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why not just open the CSV in Excel?</h3>
+<p>Because Excel guesses types and can destroy leading zeros and long numbers on open.</p>
+<h3>Will formulas in the CSV run?</h3>
+<p>A converter should treat cells as values; check any cell starting with an equals sign.</p>
+<h3>Can the workbook have filters and frozen headers?</h3>
+<p>Yes, a good conversion adds an autofilter and freezes the header row.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

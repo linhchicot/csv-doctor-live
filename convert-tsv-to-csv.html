@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert tsv to csv | CSV Doctor</title>
+<meta name="description" content="Convert TSV to CSV online correctly, quoting fields that contain commas or line breaks so the result parses cleanly anywhere.">
+<link rel="canonical" href="https://csv.mybug.dev/convert-tsv-to-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is TSV just CSV with tabs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Almost, but quoting rules differ, which is why parsing matters."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will commas in my text break the CSV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, those fields get quoted so parsers keep them whole."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I convert back to TSV later?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, the same parsing approach works in reverse."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Convert tsv to csv</h1>
+<p>Tab-separated files come from spreadsheets, databases, and logs, and they look deceptively simple. The conversion trap is that TSV fields freely contain commas, quotes, and sometimes line breaks, all of which need proper quoting once commas become the separator.</p>
+<p>A real parser reads the tabs, then writes CSV with quoting only where needed. Swapping tabs for commas in a text editor produces a file that falls apart the moment a note field contains a comma, shifting every later column.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>name	note	city
+Ana	likes tea, coffee	Hanoi
+Converted with quoting: Ana,&quot;likes tea, coffee&quot;,Hanoi — the comma stays inside the note.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the tab-separated file.</li>
+<li>Confirm tabs are detected as the delimiter.</li>
+<li>Preview fields containing commas, quotes, or line breaks.</li>
+<li>Convert to comma-delimited CSV with standard quoting.</li>
+<li>Download and open the result to verify column alignment.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Watch for fields that contain actual tab characters inside quotes; a parser handles them, while a character swap would split the field.</p>
+<h2>A quick quality check</h2>
+<p>Open the converted file in a spreadsheet and check the widest text fields, especially notes with commas. If every row still aligns under the headers at the bottom of the file, quoting worked throughout, not just in the first rows you happened to preview.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=convert-tsv-to-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Is TSV just CSV with tabs?</h3>
+<p>Almost, but quoting rules differ, which is why parsing matters.</p>
+<h3>Will commas in my text break the CSV?</h3>
+<p>No, those fields get quoted so parsers keep them whole.</p>
+<h3>Can I convert back to TSV later?</h3>
+<p>Yes, the same parsing approach works in reverse.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

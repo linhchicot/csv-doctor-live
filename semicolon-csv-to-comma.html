@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semicolon csv to comma | CSV Doctor</title>
+<meta name="description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption.">
+<link rel="canonical" href="https://csv.mybug.dev/semicolon-csv-to-comma.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do some CSVs use semicolons?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Because commas are decimal marks in many locales, semicolons take over as the field separator."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to semicolons inside text?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They stay, protected by quotes, instead of being mistaken for separators."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should decimal commas change?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Change them if the receiving system expects decimal points; otherwise keep them quoted."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Semicolon csv to comma</h1>
+<p>European exports often separate fields with semicolons because commas already serve as decimal marks: a price written 12,50 cannot also be the field separator. The trouble starts when that file reaches software expecting comma-delimited data.</p>
+<p>Converting safely means parsing the file, not swapping characters. Quoted fields may contain semicolons that belong to the text, and decimal commas inside numbers need a decision: keep them quoted, or rewrite them as decimal points for the receiving system.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>product;price;note
+Pen;12,50;blue; fine tip
+Parsed correctly, the note keeps its semicolon and the price can become 12.50, giving: Pen,12.50,&quot;blue; fine tip&quot;.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the semicolon-delimited file.</li>
+<li>Confirm the detected delimiter and preview the parsed columns.</li>
+<li>Choose whether decimal commas become decimal points.</li>
+<li>Download the comma-delimited version with quoting preserved.</li>
+<li>Open the result and spot-check prices and notes with punctuation.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Check numbers after conversion: 1.234,56 in European format means one thousand two hundred thirty-four point five six, and naive handling can shrink it a thousandfold.</p>
+<h2>A quick quality check</h2>
+<p>Verify the converted file by opening it in the tool that originally complained, then inspect the largest and smallest prices. Decimal handling errors hide in extremes, and a value that changed magnitude will stand out there long before it quietly distorts a monthly total or an invoice run.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=semicolon-csv-to-comma">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why do some CSVs use semicolons?</h3>
+<p>Because commas are decimal marks in many locales, semicolons take over as the field separator.</p>
+<h3>What happens to semicolons inside text?</h3>
+<p>They stay, protected by quotes, instead of being mistaken for separators.</p>
+<h3>Should decimal commas change?</h3>
+<p>Change them if the receiving system expects decimal points; otherwise keep them quoted.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV Duplicate Finder — See Duplicate Groups Before You Delete Anything</title>
+<meta name="description" content="Upload a CSV, pick the key column(s), and see every duplicate group with row numbers before downloading a deduped file. 100% in your browser — nothing is uploaded.">
+<link rel="canonical" href="https://csv.mybug.dev/tools/duplicate-finder.html">
+<meta name="robots" content="index,follow">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12}
+  header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:640px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.actions{grid-template-columns:1fr}}
+  button.big{font:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:22px 16px;cursor:pointer;border:2px solid var(--orange)}
+  #sampleBtn{background:var(--orange);color:#fff}
+  #dropBtn{background:var(--card);color:var(--navy);border-style:dashed}
+  #dropBtn.over{background:#fff3e6}
+  button.big small{display:block;font-weight:400;font-size:13px;margin-top:5px;opacity:.85}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)}
+  .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  #picker{display:none;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  #picker h2{margin-top:0}
+  .cols{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .cols label{border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px;background:var(--bg)}
+  .opts{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 16px;font-size:14px}
+  #result{display:none;margin-top:26px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--navy)}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)}
+  h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#f1ece2;color:var(--navy)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0}
+  .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Duplicates, shown.<br><span class="hl">Nothing deleted in secret.</span></h1>
+  <p>Upload a CSV, pick the key column(s), and see every duplicate group with its row
+     numbers — then download the deduped file. Your file never leaves your computer.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Up to 5,000 rows / 2 MB</span></div>
+</header>
+
+<main>
+  <div class="actions">
+    <button class="big" id="sampleBtn" type="button">▶ Try the messy sample
+      <small>Fictional customers — spot the repeat sign-ups</small></button>
+    <button class="big" id="dropBtn" type="button">Drop your CSV here
+      <small>or click to choose · comma, semicolon or tab separated · up to 5,000 rows / 2 MB · nothing is uploaded</small></button>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+  <p class="hint">Free limit: <b>5,000 data rows / 2 MB</b>. The first occurrence of each key is kept.
+     Rows whose key is completely blank are <b>never</b> treated as duplicates of each other.</p>
+  <div id="error" role="alert"></div>
+
+  <section id="picker">
+    <h2>Which column(s) define a duplicate?</h2>
+    <p class="hint" id="fileInfo"></p>
+    <div class="cols" id="colPicker"></div>
+    <div class="opts">
+      <label><input type="checkbox" id="optTrim" checked> Ignore surrounding spaces</label>
+      <label><input type="checkbox" id="optCase" checked> Ignore letter case</label>
+    </div>
+    <button id="runBtn" type="button">Find duplicates</button>
+  </section>
+
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2>Duplicate groups</h2>
+    <div class="tablewrap"><table id="groupTable"></table></div>
+    <p class="hint" id="groupNote"></p>
+    <div class="row">
+      <button id="dlDeduped" type="button">⬇ Download deduped.csv</button>
+    </div>
+
+    <div class="cta">
+      <h2>Deduping every week?</h2>
+      <p>The full <b>CSV Doctor</b> demo also fixes broken emails, mixed dates and amounts.
+         The <b>CSV Cleanup Toolkit</b> runs the same rules offline, in batch, with no row limit.</p>
+      <div class="row2">
+        <a href="https://csv.mybug.dev/?utm_source=microtool&amp;utm_medium=tool&amp;utm_campaign=duplicate_finder">Try the full CSV Doctor demo</a>
+        <a class="alt" href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=microtool&amp;utm_medium=tool&amp;utm_campaign=duplicate_finder">Get the Toolkit — $19 on Gumroad</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  This tool stores nothing and sends nothing. Exported cells that could execute as spreadsheet
+  formulas (starting with =, +, -, @) are neutralised with a leading apostrophe.
+</footer>
+
+<script>
+'use strict';
+/*PURE-START*/
+var MicroDup = (function () {
+  var MAX_ROWS = 5000;
+
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) {
+      c = firstLine[i];
+      if (c === '"') {
+        if (inQuotes && firstLine[i + 1] === '"') i++;
+        else inQuotes = !inQuotes;
+      } else if (!inQuotes && c in counts) counts[c]++;
+    }
+    var best = ',', bestCount = 0;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      if (counts[d] > bestCount) { best = d; bestCount = counts[d]; }
+    });
+    return best;
+  }
+
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === delimiter) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = ''; rows.push(row); row = [];
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    // Drop a single trailing empty line produced by a final newline.
+    if (rows.length && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') rows.pop();
+    return rows;
+  }
+
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    var plainNumberOrPhone = /^[+\-]?\d+(\.\d+)?$/.test(v) || /^\+\d[\d\s().-]*$/.test(v);
+    if (/^[=@\t\r|]/.test(v) || /^\s+[=+\-@]/.test(v) || (/^[+\-]/.test(v) && !plainNumberOrPhone)) v = "'" + v;
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function toCsv(headers, rows) {
+    return [headers.map(csvCell).join(',')]
+      .concat(rows.map(function (r) { return headers.map(function (_, i) { return csvCell(r[i]); }).join(','); }))
+      .join('\n') + '\n';
+  }
+
+  function parseTable(text) {
+    var rows = parseCsv(text);
+    if (rows.length < 2) return { error: 'That file has no data rows under a header. Try the messy sample to see the format.' };
+    var headers = rows[0].map(function (h, i) { return String(h).trim() || ('column_' + (i + 1)); });
+    var data = rows.slice(1);
+    if (data.length > MAX_ROWS) {
+      return { error: 'This free tool handles up to ' + MAX_ROWS.toLocaleString('en-US') +
+        ' data rows (yours has ' + data.length.toLocaleString('en-US') +
+        '). The $19 Toolkit runs offline with no row limit.' };
+    }
+    // Pad short rows, keep long rows as-is (extra cells survive export via headers widening).
+    var width = headers.length;
+    data.forEach(function (r) { if (r.length > width) width = r.length; });
+    while (headers.length < width) headers.push('column_' + (headers.length + 1));
+    data = data.map(function (r) {
+      var out = r.slice();
+      while (out.length < width) out.push('');
+      return out;
+    });
+    return { headers: headers, rows: data };
+  }
+
+  // keyIdx: array of column indexes. opts: {trim:true, ignoreCase:true}
+  // Rows with an all-blank key are always kept and never grouped.
+  function findDuplicates(headers, rows, keyIdx, opts) {
+    opts = opts || {};
+    if (!keyIdx || !keyIdx.length) return { error: 'Pick at least one key column first.' };
+    var groupsByKey = {}, order = [], kept = [], removed = [], blankKeyRows = 0;
+    rows.forEach(function (row, i) {
+      var parts = keyIdx.map(function (idx) {
+        var v = String(row[idx] == null ? '' : row[idx]);
+        if (opts.trim !== false) v = v.trim();
+        if (opts.ignoreCase !== false) v = v.toLowerCase();
+        return v;
+      });
+      if (parts.every(function (p) { return p === ''; })) {
+        blankKeyRows++;
+        kept.push(row);
+        return;
+      }
+      var key = parts.join('\u0001');
+      if (!groupsByKey[key]) {
+        groupsByKey[key] = {
+          keyParts: keyIdx.map(function (idx) { return String(row[idx] == null ? '' : row[idx]).trim(); }),
+          lines: [], keptLine: i + 2
+        };
+        order.push(key);
+        kept.push(row);
+      } else {
+        removed.push({ line: i + 2, row: row });
+      }
+      groupsByKey[key].lines.push(i + 2);
+    });
+    var groups = order
+      .map(function (k) { return groupsByKey[k]; })
+      .filter(function (g) { return g.lines.length > 1; })
+      .sort(function (a, b) { return b.lines.length - a.lines.length || a.keptLine - b.keptLine; });
+    return {
+      input: rows.length, kept: kept, removed: removed, groups: groups,
+      blankKeyRows: blankKeyRows,
+      keyNames: keyIdx.map(function (idx) { return headers[idx]; })
+    };
+  }
+
+  return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter,
+           parseTable: parseTable, findDuplicates: findDuplicates, toCsv: toCsv, csvCell: csvCell };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = MicroDup;
+
+if (typeof document !== 'undefined') (function () {
+  var SAMPLE = [
+    'customer_id,full_name,email,city',
+    'C01,Anna Smith,anna@example.com,Springfield',
+    'C02,Ben Carter,ben@example.com,Riverton',
+    'C03,Chen Wei,chen@example.com,Lakeside',
+    'C02,Ben Carter,BEN@example.com,Riverton',
+    'C04,Dina Haddad,dina@example.com,Springfield',
+    'C05,Erik Lund,erik@example.com,Fairview',
+    'C03,Chen Wei,chen@example.com,Lakeside',
+    'C06,,ghost@example.com,Nowhere',
+    'C07,,phantom@example.com,Nowhere'
+  ].join('\n');
+  var table = null, last = null, fileName = '';
+  var errorBox = document.getElementById('error');
+  var picker = document.getElementById('picker');
+  var result = document.getElementById('result');
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = 'block';
+  }
+  function load(text, name) {
+    var t = MicroDup.parseTable(text);
+    if (t.error) { showError(t.error); picker.style.display = 'none'; result.style.display = 'none'; table = null; return; }
+    errorBox.style.display = 'none';
+    table = t; last = null; fileName = name;
+    document.getElementById('fileInfo').textContent =
+      name + ' — ' + t.rows.length.toLocaleString('en-US') + ' data rows, ' + t.headers.length + ' columns.';
+    var cp = document.getElementById('colPicker');
+    cp.textContent = '';
+    t.headers.forEach(function (h, idx) {
+      var label = document.createElement('label');
+      var box = document.createElement('input');
+      box.type = 'checkbox'; box.value = idx;
+      if (idx === 0) box.checked = true;
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(' ' + h)); // text node: header can never inject markup
+      cp.appendChild(label);
+    });
+    picker.style.display = 'block';
+    result.style.display = 'none';
+    picker.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function render() {
+    if (!table) return;
+    var keyIdx = Array.prototype.slice
+      .call(document.querySelectorAll('#colPicker input:checked'))
+      .map(function (b) { return Number(b.value); });
+    var r = MicroDup.findDuplicates(table.headers, table.rows, keyIdx, {
+      trim: document.getElementById('optTrim').checked,
+      ignoreCase: document.getElementById('optCase').checked
+    });
+    if (r.error) { showError(r.error); return; }
+    errorBox.style.display = 'none';
+    last = r;
+    var stats = document.getElementById('stats');
+    stats.textContent = '';
+    [[r.input, 'rows in', ''], [r.kept.length, 'rows kept', 'good'],
+     [r.removed.length, 'duplicate rows removed', 'bad'], [r.groups.length, 'duplicate groups', '']]
+      .forEach(function (s) {
+        var d = document.createElement('div');
+        d.className = 'stat ' + s[2];
+        var b = document.createElement('b'); b.textContent = s[0];
+        var span = document.createElement('span'); span.textContent = s[1];
+        d.appendChild(b); d.appendChild(span); stats.appendChild(d);
+      });
+    var tbl = document.getElementById('groupTable');
+    tbl.textContent = '';
+    var head = document.createElement('tr');
+    ['Key (' + r.keyNames.join(' + ') + ')', 'Times seen', 'Row numbers (header = row 1)', 'Kept']
+      .forEach(function (h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
+    tbl.appendChild(head);
+    var shown = r.groups.slice(0, 200);
+    if (!shown.length) {
+      var tr = document.createElement('tr');
+      var td = document.createElement('td');
+      td.colSpan = 4;
+      td.textContent = 'No duplicates on that key. Suspiciously tidy file.';
+      tr.appendChild(td); tbl.appendChild(tr);
+    }
+    shown.forEach(function (g) {
+      var tr = document.createElement('tr');
+      [g.keyParts.join(' + '), String(g.lines.length), g.lines.join(', '), 'row ' + g.keptLine]
+        .forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tbl.appendChild(tr);
+    });
+    var notes = [];
+    if (r.groups.length > 200) notes.push('Showing the 200 largest groups of ' + r.groups.length + '.');
+    if (r.blankKeyRows) notes.push(r.blankKeyRows + ' row(s) had a blank key and were kept untouched — blank keys are never merged.');
+    document.getElementById('groupNote').textContent = notes.join(' ');
+    result.style.display = 'block';
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function readFile(file) {
+    if (file.size > 2 * 1024 * 1024) {
+      showError('That file is over the 2 MB free limit. The $19 Toolkit runs offline with no size limit.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { load(String(reader.result), file.name); };
+    reader.onerror = function () { showError('Could not read that file in the browser. Try saving it as CSV (UTF-8).'); };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('sampleBtn').addEventListener('click', function () { load(SAMPLE, 'sample-customers.csv'); });
+  var dropBtn = document.getElementById('dropBtn');
+  var fileInput = document.getElementById('fileInput');
+  dropBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+  ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
+    dropBtn.addEventListener(ev, function (e) {
+      e.preventDefault();
+      dropBtn.classList.toggle('over', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+  });
+  document.getElementById('runBtn').addEventListener('click', render);
+  document.getElementById('dlDeduped').addEventListener('click', function () {
+    if (!last || !table) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([MicroDup.toCsv(table.headers, last.kept)], { type: 'text/csv' }));
+    a.download = 'deduped.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>

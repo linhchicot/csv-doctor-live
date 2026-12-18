@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort csv by column online | CSV Doctor</title>
+<meta name="description" content="Sort a CSV by any column online, numerically or alphabetically, with stable ordering and the header row kept in place.">
+<link rel="canonical" href="https://csv.mybug.dev/sort-csv-by-column-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why did 100 sort before 20?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The column was compared as text; switch to numeric comparison."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does sorting break rows apart?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, whole rows move together; only their order changes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I sort by two columns?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sort by the secondary column first, then the primary, with a stable sort."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Sort csv by column online</h1>
+<p>Sorting sounds trivial until numbers sort as text and 100 lands before 20, dates in mixed formats scramble, and the header row ends up buried in the middle. A spreadsheet sort that forgets to expand the selection is worse: it shuffles one column and destroys every record.</p>
+<p>Sorting a CSV properly keeps each row intact, pins the header, and compares values by type: numbers numerically, dates chronologically, text alphabetically with case handled sensibly. A stable sort also preserves the original order of equal rows, which matters for secondary ordering.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>name,score
+Ana,100
+Ben,20
+Cara,9
+Sorted numerically descending: Ana, Ben, Cara. Sorted as text, 9 would wrongly come first.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the CSV to sort.</li>
+<li>Choose the column and direction, ascending or descending.</li>
+<li>Confirm whether values compare as numbers, dates, or text.</li>
+<li>Preview the new order, especially ties and blank values.</li>
+<li>Download the sorted CSV with its header intact.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Decide where blanks belong before sorting; different tools put them first or last, and reports can look broken either way if unexpected.</p>
+<h2>A quick quality check</h2>
+<p>Check the boundary rows where values tie, and confirm blanks landed where you intended. Ties reveal whether a secondary order is needed for a readable report, while misplaced blanks are the detail readers notice first and use to judge whether the whole table is trustworthy.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=sort-csv-by-column-online">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why did 100 sort before 20?</h3>
+<p>The column was compared as text; switch to numeric comparison.</p>
+<h3>Does sorting break rows apart?</h3>
+<p>No, whole rows move together; only their order changes.</p>
+<h3>Can I sort by two columns?</h3>
+<p>Sort by the secondary column first, then the primary, with a stable sort.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

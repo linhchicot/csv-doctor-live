@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Csv formula injection checker | CSV Doctor</title>
+<meta name="description" content="Check a CSV for formula injection online: find cells starting with =, +, -, or @ that could execute when opened in a spreadsheet.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-formula-injection-checker.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which characters are risky?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Equals, plus, minus, and at-sign at the start of a cell, even after whitespace."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are negative numbers flagged?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They can be; review them, since a plain -5 is data, not an attack."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this affect Google Sheets too?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Sheets also evaluates formula-like cells from imported CSVs."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Csv formula injection checker</h1>
+<p>CSV injection is an underrated attack: a cell beginning with an equals sign becomes a live formula when the file opens in Excel or Sheets. A malicious signup name or comment can smuggle in formulas that exfiltrate data or trigger external requests.</p>
+<p>Checking means scanning every cell for risky leading characters, including after spaces or tabs that spreadsheets strip. Legitimate negative numbers and phone numbers starting with plus need distinguishing from attacks, so flagged cells should be reviewed, then neutralised by prefixing an apostrophe or tab.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>name,comment
+Ana,=2+5
+Ben,@SUM(1+1)
+Cara,normal feedback
+The first two comments would execute as formulas in a spreadsheet; Cara&#x27;s is harmless text.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the CSV you plan to share or import.</li>
+<li>Scan all cells for formula-like leading characters.</li>
+<li>Review flagged cells and separate attacks from real numbers.</li>
+<li>Neutralise risky cells with a leading apostrophe.</li>
+<li>Download the sanitised CSV for safe opening.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Exporting user-generated content is the danger zone: names, comments, and support tickets are exactly where injected formulas hide.</p>
+<h2>A quick quality check</h2>
+<p>Treat sanitising as part of every export of user-generated content, not a one-off cleanup. New signups and comments arrive daily, and a single crafted entry is enough. Building the check into the export routine protects colleagues who open the file without thinking twice.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-formula-injection-checker">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Which characters are risky?</h3>
+<p>Equals, plus, minus, and at-sign at the start of a cell, even after whitespace.</p>
+<h3>Are negative numbers flagged?</h3>
+<p>They can be; review them, since a plain -5 is data, not an attack.</p>
+<h3>Does this affect Google Sheets too?</h3>
+<p>Yes, Sheets also evaluates formula-like cells from imported CSVs.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

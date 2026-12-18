@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email List Cleaner — Valid, Invalid &amp; Duplicate Emails, In Your Browser</title>
+<meta name="description" content="Paste or drop an email list and split it into valid, invalid and duplicate addresses. Syntax check only, 100% in your browser — nothing is uploaded. Download clean.csv and a report.">
+<link rel="canonical" href="https://csv.mybug.dev/tools/email-validator.html">
+<meta name="robots" content="index,follow">
+<style>
+  :root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--good:#177245;--line:#e3ddd2}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12}
+  header h1 .hl{color:var(--orange)}
+  header p{margin:0 auto;max-width:640px;color:#cfd9ea;font-size:17px;line-height:1.5}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+  main{max-width:920px;margin:0 auto;padding:26px 16px 60px}
+  textarea{width:100%;min-height:170px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border:2px dashed var(--orange);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);resize:vertical}
+  textarea.over{background:#fff3e6}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  button.alt{background:var(--card);color:var(--navy)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .hint{color:var(--muted);font-size:14px;line-height:1.6}
+  #error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+  #result{display:none;margin-top:26px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--navy)}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat.good b{color:var(--good)} .stat.bad b{color:var(--bad)}
+  h2{color:var(--navy);margin:30px 0 10px;font-size:21px}
+  ul.list{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 36px;margin:0;line-height:1.7;word-break:break-all}
+  .cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+  .cta h2{color:#fff;margin-top:0}
+  .cta p{color:#cfd9ea;line-height:1.6}
+  .cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+  .cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Which emails on your list<br><span class="hl">are actually usable?</span></h1>
+  <p>Paste or drop a list. Get back the valid addresses, the broken ones with reasons,
+     and the duplicates — cleaned in your browser. Nothing is uploaded.</p>
+  <div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Up to 5,000 lines / 2 MB</span></div>
+</header>
+
+<main>
+  <label for="input"><b>Your email list</b> — one per line, or a CSV/TXT file dropped onto the box</label>
+  <textarea id="input" placeholder="alex@example.com&#10;MARCO@example.com&#10;not-an-email&#10;alex@example.com" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="runBtn">Check my list</button>
+    <button id="sampleBtn" class="alt" type="button">Try a messy sample</button>
+    <button id="fileBtn" class="alt" type="button">Choose a .txt / .csv file</button>
+    <input type="file" id="fileInput" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden>
+  </div>
+  <p class="hint">Free limit: <b>5,000 lines / 2 MB</b> per check. This is a <b>syntax + duplicate</b>
+     check only — it does not ping mail servers, so a syntactically valid address can still bounce
+     if the mailbox does not exist. Duplicates are matched case-insensitively; the first occurrence wins.</p>
+  <div id="error" role="alert"></div>
+
+  <section id="result">
+    <div class="stats" id="stats"></div>
+    <h2>Invalid — and exactly why</h2>
+    <ul class="list" id="invalidList"></ul>
+    <h2>Duplicates removed</h2>
+    <ul class="list" id="dupList"></ul>
+    <div class="row">
+      <button id="dlClean">⬇ Download clean.csv</button>
+      <button id="dlReport" class="alt">⬇ Download report.md</button>
+    </div>
+
+    <div class="cta">
+      <h2>Cleaning lists every week?</h2>
+      <p>The full <b>CSV Doctor</b> demo fixes duplicates, broken emails, mixed dates and amounts
+         in whole CSV files. The <b>CSV Cleanup Toolkit</b> runs the same rules offline, in batch,
+         with no row limit — your data stays on your machine.</p>
+      <div class="row2">
+        <a href="https://csv.mybug.dev/?utm_source=microtool&amp;utm_medium=tool&amp;utm_campaign=email_validator">Try the full CSV Doctor demo</a>
+        <a class="alt" href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=microtool&amp;utm_medium=tool&amp;utm_campaign=email_validator">Get the Toolkit — $19 on Gumroad</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  This tool stores nothing and sends nothing: your list is processed locally and gone when you close
+  the tab. Invalid and duplicate addresses are excluded from clean.csv, never silently repaired.
+</footer>
+
+<script>
+'use strict';
+/*PURE-START*/
+var MicroEmail = (function () {
+  var MAX_LINES = 5000;
+
+  // Formula-injection guard for spreadsheet export: a cell starting with
+  // = + - @ (or tab/CR, or spaces then one of those) can execute as a formula
+  // in Excel/Sheets, so prefix it with a single quote. Pure numbers stay intact.
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    var plainNumberOrPhone = /^[+\-]?\d+(\.\d+)?$/.test(v) || /^\+\d[\d\s().-]*$/.test(v);
+    if (/^[=@\t\r|]/.test(v) || /^\s+[=+\-@]/.test(v) || (/^[+\-]/.test(v) && !plainNumberOrPhone)) v = "'" + v;
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function toCsv(headers, rows) {
+    return [headers.map(csvCell).join(',')]
+      .concat(rows.map(function (r) { return r.map(csvCell).join(','); }))
+      .join('\n') + '\n';
+  }
+
+  function validateEmail(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return 'empty';
+    if (v.length > 254) return 'longer than 254 characters';
+    if (/\s/.test(v)) return 'contains spaces';
+    var parts = v.split('@');
+    if (parts.length !== 2) return 'must contain exactly one @';
+    var local = parts[0], domain = parts[1];
+    if (!local) return 'missing part before @';
+    if (local.length > 64) return 'part before @ longer than 64 characters';
+    if (/^\.|\.$|\.\./.test(local)) return 'dots at the start/end or doubled in the part before @';
+    if (!/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~.-]+$/.test(local)) return 'invalid characters before @';
+    if (!domain || domain.indexOf('.') < 0) return 'domain has no dot (e.g. name@company)';
+    if (/^\.|\.$|\.\./.test(domain)) return 'dots at the start/end or doubled in the domain';
+    var labels = domain.split('.');
+    for (var i = 0; i < labels.length; i++) {
+      if (!/^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$/.test(labels[i]))
+        return 'invalid domain label "' + labels[i] + '"';
+    }
+    if (!/^[A-Za-z]{2,}$/.test(labels[labels.length - 1])) return 'top-level domain must be at least 2 letters';
+    return null; // valid
+  }
+
+  // One candidate per line. If a line looks like a CSV row (name,email,...),
+  // the field containing @ is taken; a bare "email" header line is skipped.
+  function candidateFromLine(line) {
+    var t = line.trim().replace(/^["']|["']$/g, '');
+    if (/^(e-?mail|mail|email_address)$/i.test(t)) return null;
+    if (/[,;\t]/.test(t)) {
+      var fields = t.split(/[,;\t]/).map(function (f) { return f.trim().replace(/^["']|["']$/g, ''); });
+      var withAt = fields.filter(function (f) { return f.indexOf('@') >= 0; });
+      if (withAt.length) t = withAt[0];
+      else if (fields.length > 1 && /^(e-?mail|mail)$/i.test(fields[0])) return null;
+    }
+    var angle = t.match(/<([^<>]+)>/); // "Alex <alex@example.com>"
+    if (angle) t = angle[1].trim();
+    return t;
+  }
+
+  function classifyEmails(text) {
+    var lines = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
+    var nonEmpty = lines.filter(function (l) { return l.trim() !== ''; });
+    if (!nonEmpty.length) return { error: 'Nothing to check yet — paste a list or try the messy sample.' };
+    if (nonEmpty.length > MAX_LINES) {
+      return { error: 'This free tool checks up to ' + MAX_LINES.toLocaleString('en-US') +
+        ' lines at a time (yours has ' + nonEmpty.length.toLocaleString('en-US') +
+        '). The $19 Toolkit runs offline with no line limit.' };
+    }
+    var valid = [], invalid = [], duplicates = [], seen = {};
+    lines.forEach(function (line, idx) {
+      if (!line.trim()) return;
+      var cand = candidateFromLine(line);
+      if (cand === null) return; // header line
+      var reason = validateEmail(cand);
+      if (reason) { invalid.push({ value: cand, reason: reason, line: idx + 1 }); return; }
+      var norm = cand.toLowerCase();
+      if (seen[norm]) { duplicates.push({ value: norm, line: idx + 1, firstLine: seen[norm] }); return; }
+      seen[norm] = idx + 1;
+      valid.push(norm);
+    });
+    return {
+      input: valid.length + invalid.length + duplicates.length,
+      valid: valid, invalid: invalid, duplicates: duplicates
+    };
+  }
+
+  function cleanCsv(result) {
+    return toCsv(['email'], result.valid.map(function (e) { return [e]; }));
+  }
+
+  function report(result) {
+    var lines = ['# Email list report', '',
+      '- Checked: ' + result.input,
+      '- Valid (unique): ' + result.valid.length,
+      '- Invalid: ' + result.invalid.length,
+      '- Duplicates removed: ' + result.duplicates.length,
+      '', '## Invalid', ''];
+    lines = lines.concat(result.invalid.length
+      ? result.invalid.map(function (x) { return '- line ' + x.line + ': ' + x.value + ' — ' + x.reason; })
+      : ['- (none)']);
+    lines.push('', '## Duplicates removed', '');
+    lines = lines.concat(result.duplicates.length
+      ? result.duplicates.map(function (x) { return '- line ' + x.line + ': ' + x.value + ' (first seen on line ' + x.firstLine + ')'; })
+      : ['- (none)']);
+    lines.push('', 'Syntax + duplicate check only; mailboxes were not pinged. Invalid and duplicate addresses were excluded, not repaired.');
+    return lines.join('\n') + '\n';
+  }
+
+  return { MAX_LINES: MAX_LINES, validateEmail: validateEmail, classifyEmails: classifyEmails,
+           cleanCsv: cleanCsv, report: report, csvCell: csvCell };
+})();
+/*PURE-END*/
+if (typeof module === 'object' && module.exports) module.exports = MicroEmail;
+
+if (typeof document !== 'undefined') (function () {
+  var SAMPLE = ['email', '  Alex@Example.COM ', 'marco@example.com', 'not-an-email',
+    'alex@example.com', 'aisha@example', 'yuki+shop@example.co.jp', 'tom@exam ple.com',
+    'elena@example.com', 'ELENA@example.com', 'omar@-bad-.com', 'sofia@example.com'].join('\n');
+  var last = null;
+  var input = document.getElementById('input');
+  var errorBox = document.getElementById('error');
+  var result = document.getElementById('result');
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = 'block';
+    result.style.display = 'none';
+    last = null;
+  }
+  function fillList(id, items, emptyText) {
+    var ul = document.getElementById(id);
+    ul.textContent = '';
+    var shown = items.slice(0, 200);
+    if (!shown.length) shown = [emptyText];
+    shown.forEach(function (text) {
+      var li = document.createElement('li');
+      li.textContent = text; // textContent only: user data can never become markup
+      ul.appendChild(li);
+    });
+    if (items.length > 200) {
+      var li = document.createElement('li');
+      li.textContent = '…and ' + (items.length - 200) + ' more — see report.md for the full list.';
+      ul.appendChild(li);
+    }
+  }
+  function render() {
+    var r = MicroEmail.classifyEmails(input.value);
+    if (r.error) { showError(r.error); return; }
+    errorBox.style.display = 'none';
+    last = r;
+    var stats = document.getElementById('stats');
+    stats.textContent = '';
+    [[r.input, 'checked', ''], [r.valid.length, 'valid & unique', 'good'],
+     [r.invalid.length, 'invalid', 'bad'], [r.duplicates.length, 'duplicates removed', '']]
+      .forEach(function (s) {
+        var d = document.createElement('div');
+        d.className = 'stat ' + s[2];
+        var b = document.createElement('b'); b.textContent = s[0];
+        var span = document.createElement('span'); span.textContent = s[1];
+        d.appendChild(b); d.appendChild(span); stats.appendChild(d);
+      });
+    fillList('invalidList',
+      r.invalid.map(function (x) { return 'line ' + x.line + ': ' + x.value + ' — ' + x.reason; }),
+      'None. Suspiciously tidy list.');
+    fillList('dupList',
+      r.duplicates.map(function (x) { return 'line ' + x.line + ': ' + x.value + ' (first seen on line ' + x.firstLine + ')'; }),
+      'No duplicates found.');
+    result.style.display = 'block';
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function download(name, content, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: type }));
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function readFile(file) {
+    if (file.size > 2 * 1024 * 1024) {
+      showError('That file is over the 2 MB free limit. The $19 Toolkit runs offline with no size limit.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result); render(); };
+    reader.onerror = function () { showError('Could not read that file in the browser. Try a plain .txt or .csv (UTF-8).'); };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('runBtn').addEventListener('click', render);
+  document.getElementById('sampleBtn').addEventListener('click', function () { input.value = SAMPLE; render(); });
+  var fileInput = document.getElementById('fileInput');
+  document.getElementById('fileBtn').addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+  ['dragover', 'dragleave', 'drop'].forEach(function (ev) {
+    input.addEventListener(ev, function (e) {
+      e.preventDefault();
+      input.classList.toggle('over', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+  });
+  document.getElementById('dlClean').addEventListener('click', function () {
+    if (last) download('clean.csv', MicroEmail.cleanCsv(last), 'text/csv');
+  });
+  document.getElementById('dlReport').addEventListener('click', function () {
+    if (last) download('report.md', MicroEmail.report(last), 'text/markdown');
+  });
+})();
+</script>
+</body>
+</html>

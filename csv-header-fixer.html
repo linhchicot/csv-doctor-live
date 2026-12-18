@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Csv header fixer | CSV Doctor</title>
+<meta name="description" content="Fix broken CSV headers online: rename duplicates, fill blanks, strip spaces and BOM marks, and make names import-safe.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-header-fixer.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do duplicate headers break imports?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Many tools key columns by name, so duplicates overwrite or confuse each other."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the invisible character in my first header?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually a byte order mark from a UTF-8 export; it should be stripped."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should headers have spaces?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They can, but underscores travel better across databases and scripts."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Csv header fixer</h1>
+<p>Headers are the contract every other tool relies on, and they break in predictable ways: two columns both called &#x27;name&#x27;, a blank header from a trailing comma, spaces and capitals that differ between exports, or an invisible BOM glued to the first name.</p>
+<p>Fixing headers means making each one unique, non-empty, and consistent, ideally in a predictable style like lowercase with underscores. Renaming should be recorded, because downstream scripts may reference the old names and need updating too.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre> Name ,name,,email
+Ana,Tran,,ana@example.com
+Fixed headers could read first_name,last_name,notes,email, with the blank column given a real name.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the CSV with header problems.</li>
+<li>Review duplicates, blanks, and stray characters in header names.</li>
+<li>Rename columns and choose a consistent naming style.</li>
+<li>Preview the new header row against the data beneath it.</li>
+<li>Download the file and update any scripts using old names.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Avoid renaming headers to reserved words or names starting with digits if the file feeds a database; some importers reject them outright.</p>
+<h2>A quick quality check</h2>
+<p>Write down the old-to-new header mapping and share it with anyone importing the file. A renamed column that surprises a downstream script causes the same class of failure you just fixed, only later and with less obvious symptoms, so the mapping note is part of the repair.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-header-fixer">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Why do duplicate headers break imports?</h3>
+<p>Many tools key columns by name, so duplicates overwrite or confuse each other.</p>
+<h3>What is the invisible character in my first header?</h3>
+<p>Usually a byte order mark from a UTF-8 export; it should be stripped.</p>
+<h3>Should headers have spaces?</h3>
+<p>They can, but underscores travel better across databases and scripts.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

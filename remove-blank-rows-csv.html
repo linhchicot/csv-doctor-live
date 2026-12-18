@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove blank rows csv | CSV Doctor</title>
+<meta name="description" content="Remove blank and empty rows from a CSV online, including rows that only contain commas, spaces, or empty quoted fields.">
+<link rel="canonical" href="https://csv.mybug.dev/remove-blank-rows-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Are rows of commas considered blank?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, if every field is empty, the row carries no information."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about blank rows at the end of the file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They are the most common kind and are safe to remove."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Could blank rows be intentional separators?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In data files, almost never; separators belong in reports, not datasets."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Remove blank rows csv</h1>
+<p>Blank rows sneak in from spreadsheet exports with formatted empty areas, copy-paste gaps, and systems that pad files to a fixed length. They break imports that expect every row to hold a record, and they skew averages that count them as zeros.</p>
+<p>Not every blank-looking row is truly empty. Some contain only commas, some hold spaces, and some have a single stray value in a far column. Deciding which of those count as blank is the whole job, and previewing them prevents deleting a row that mattered.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>id,name,score
+1,Ana,9
+,,
+2,Ben,7
+   
+The comma-only row and the spaces-only row are both blank in practice and can be removed safely.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the CSV with gaps in it.</li>
+<li>Preview rows detected as blank, including comma-only rows.</li>
+<li>Decide whether rows with one stray value should stay.</li>
+<li>Remove the confirmed blank rows.</li>
+<li>Download the result and check the new row count.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>A row with an ID but no other data is not blank; it may signal a failed record worth investigating rather than deleting quietly.</p>
+<h2>A quick quality check</h2>
+<p>Compare counts before and after, and glance at where the removed rows sat. Blanks clustered at the end are harmless export padding, while blanks scattered mid-file can indicate a source system dropping records, which is worth reporting upstream instead of silently cleaning every week.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=remove-blank-rows-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Are rows of commas considered blank?</h3>
+<p>Yes, if every field is empty, the row carries no information.</p>
+<h3>What about blank rows at the end of the file?</h3>
+<p>They are the most common kind and are safe to remove.</p>
+<h3>Could blank rows be intentional separators?</h3>
+<p>In data files, almost never; separators belong in reports, not datasets.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

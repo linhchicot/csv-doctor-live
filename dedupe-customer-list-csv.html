@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dedupe customer list csv | CSV Doctor</title>
+<meta name="description" content="Dedupe a customer list CSV online by email or phone, merge the best fields from each copy, and keep one record per person.">
+<link rel="canonical" href="https://csv.mybug.dev/dedupe-customer-list-csv.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Should I match on email or phone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Email is usually stabler; phone formats vary and numbers get recycled."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if duplicates have conflicting cities?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Prefer the most recently updated record, and keep a note of the conflict."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will deduping lose order history?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep history in its own table keyed by customer ID rather than inside the list."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Dedupe customer list csv</h1>
+<p>Customer lists accumulate duplicates from every direction: a web signup, a trade-show spreadsheet, an old CRM export. The same person appears three times with slightly different details, and marketing mails them three times while support sees a fragmented history.</p>
+<p>Good deduping matches on a stable identifier, usually normalised email or phone, then merges fields deliberately: the newest address, the longest name, the most recent order date. Simply deleting extra rows throws away whichever copy happened to be most current.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>name,email,phone,city
+Ana Tran,ANA@example.com,,Hanoi
+Ana,ana@example.com,0901234567,
+Merged, one Ana remains with her full name, phone, and city combined from both rows.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load your customer CSV.</li>
+<li>Choose the matching key, such as normalised email or phone.</li>
+<li>Preview matched groups and how their fields differ.</li>
+<li>Set merge rules: newest value wins, or longest non-empty value.</li>
+<li>Download one clean record per customer.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Shared family or company emails can merge different people into one; review groups where names differ sharply before accepting the merge.</p>
+<h2>A quick quality check</h2>
+<p>Keep a record of merged groups, at least for the first run, so a colleague who recognises a customer can confirm the merge was right. That audit trail also lets you undo a bad match precisely instead of rebuilding the list from scattered exports again.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=dedupe-customer-list-csv">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Should I match on email or phone?</h3>
+<p>Email is usually stabler; phone formats vary and numbers get recycled.</p>
+<h3>What if duplicates have conflicting cities?</h3>
+<p>Prefer the most recently updated record, and keep a note of the conflict.</p>
+<h3>Will deduping lose order history?</h3>
+<p>Keep history in its own table keyed by customer ID rather than inside the list.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

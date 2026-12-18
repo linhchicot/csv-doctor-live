@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Csv email validator | CSV Doctor</title>
+<meta name="description" content="Validate email addresses in a CSV online: flag malformed addresses, duplicates, and risky entries before your next send.">
+<link rel="canonical" href="https://csv.mybug.dev/csv-email-validator.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does validation guarantee delivery?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It removes malformed and duplicate addresses; only sending confirms a mailbox accepts mail."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about plus addressing like ana+news@example.com?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "That is valid syntax and should not be flagged as an error."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I delete invalid rows or mark them?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Mark them first, so you can see how many you lost and recover any false alarms."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Csv email validator</h1>
+<p>Mailing a list full of broken addresses wastes money and hurts sender reputation, because bounces signal to mailbox providers that you do not maintain your data. Most damage comes from simple typos: missing @ signs, doubled dots, or domains like gmial.com.</p>
+<p>Validation separates three problems. Syntax checks catch addresses that cannot exist, duplicate checks stop double sends, and domain checks flag misspellings of common providers. None of this proves a mailbox is active, but it removes the addresses guaranteed to fail.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>email
+ana@example.com
+ben@@example.com
+cara@gmial.com
+ana@example.com
+One address is valid; the rest show a doubled @, a likely domain typo, and a duplicate.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load the CSV containing your email column.</li>
+<li>Select the column that holds the addresses.</li>
+<li>Review flagged rows grouped by problem type.</li>
+<li>Fix obvious domain typos and remove true duplicates.</li>
+<li>Download the validated list with a status column for your records.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Role addresses such as info@ or sales@ are syntactically fine but often unmonitored; decide deliberately whether they belong in a marketing send.</p>
+<h2>A quick quality check</h2>
+<p>Keep the validation report with the campaign records. Knowing how many addresses were removed, and why, explains list shrinkage to colleagues and shows whether a particular signup source produces worse data than others, which is often the more valuable long-term insight from the exercise.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=csv-email-validator">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Does validation guarantee delivery?</h3>
+<p>No. It removes malformed and duplicate addresses; only sending confirms a mailbox accepts mail.</p>
+<h3>What about plus addressing like ana+news@example.com?</h3>
+<p>That is valid syntax and should not be flagged as an error.</p>
+<h3>Should I delete invalid rows or mark them?</h3>
+<p>Mark them first, so you can see how many you lost and recover any false alarms.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>

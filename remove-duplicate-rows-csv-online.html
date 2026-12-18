@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove duplicate rows csv online | CSV Doctor</title>
+<meta name="description" content="Remove exact or key-based duplicate rows from a CSV online, preview what will be dropped, and download a clean file.">
+<link rel="canonical" href="https://csv.mybug.dev/remove-duplicate-rows-csv-online.html">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will this delete rows that only share an email?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only if you choose email as the key column. Exact-row mode keeps rows whenever any other column differs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I keep the first or last copy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep the last when later exports contain corrections; keep the first when the original record is the authoritative one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does deduplication change my other columns?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Whole rows are kept or removed; the values inside surviving rows stay untouched."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
+<h1>Remove duplicate rows csv online</h1>
+<p>Duplicate rows quietly inflate revenue totals, send the same email twice, and make a simple row count impossible to trust. They usually creep in when exports overlap: a report run on Monday and again on Tuesday, then pasted together, repeats every record from the shared period.</p>
+<p>The important choice is what counts as a duplicate. An exact match compares every column, while a key-based match compares only fields such as order ID or email. Key-based removal is stronger, so preview the groups before deleting anything.</p>
+<h2>A fictional example</h2>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<pre>order_id,email,total
+A-101,ana@example.com,42
+A-101,ana@example.com,42
+A-102,ben@example.com,18
+Here the second A-101 line is an exact repeat and can be dropped, leaving two genuine orders instead of three.</pre>
+<h2>Step by step</h2>
+<ol>
+<li>Open the demo and load your CSV, or paste a few rows to test the behaviour first.</li>
+<li>Choose exact-row matching, or pick the key columns that should be unique.</li>
+<li>Preview the duplicate groups and check the count that would be removed.</li>
+<li>Decide whether to keep the first or the last occurrence of each group.</li>
+<li>Download the cleaned CSV and compare its row count with the original.</li>
+</ol>
+<h2>Watch out for this</h2>
+<p>Rows that look identical may differ by a trailing space or letter case, so trim and normalise key fields first. Conversely, never deduplicate on a name alone: two different customers can share one.</p>
+<h2>A quick quality check</h2>
+<p>Before downloading, reconcile the arithmetic: original rows minus removed duplicates should equal the surviving count, and a revenue or quantity total should drop by exactly the duplicated amounts. If either check disagrees, a key column was probably too broad, so widen the key and preview again rather than forcing the result through.</p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=remove-duplicate-rows-csv-online">Try the live demo</a></p>
+<h2>Frequently asked questions</h2>
+<h3>Will this delete rows that only share an email?</h3>
+<p>Only if you choose email as the key column. Exact-row mode keeps rows whenever any other column differs.</p>
+<h3>Should I keep the first or last copy?</h3>
+<p>Keep the last when later exports contain corrections; keep the first when the original record is the authoritative one.</p>
+<h3>Does deduplication change my other columns?</h3>
+<p>No. Whole rows are kept or removed; the values inside surviving rows stay untouched.</p>
+<footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
+</main>
+</body>
+</html>
