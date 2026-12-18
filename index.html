@@ -68,12 +68,12 @@
     <button class="big" id="sampleBtn">▶ Try the messy sample
       <small>Fictional orders — 10 rows in, watch what survives</small></button>
     <button class="big" id="dropBtn">Drop your CSV here
-      <small>or click to choose a file · orders, customers or any CSV · up to 1,000 rows / 2 MB · nothing is uploaded</small></button>
+      <small>or click to choose a file · comma, semicolon or tab separated · up to 1,000 rows / 2 MB · nothing is uploaded</small></button>
   </div>
   <p style="text-align:center;color:var(--muted);margin:14px 0 0">More fictional samples:
     <button id="sampleCustomers" type="button">Customers</button>
     <button id="sampleGeneric" type="button">Any CSV</button></p>
-  <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+  <input type="file" id="fileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
   <div id="error" role="alert"></div>
 
   <section id="result">

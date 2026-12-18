@@ -7,8 +7,28 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  function parseCsv(text) {
+  // Excel in many locales exports ';'-separated CSV, Sheets paste is tab-separated.
+  // Pick the delimiter used most in the header line (outside quotes); comma wins ties.
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) {
+      c = firstLine[i];
+      if (c === '"') {
+        if (inQuotes && firstLine[i + 1] === '"') i++;
+        else inQuotes = !inQuotes;
+      } else if (!inQuotes && c in counts) counts[c]++;
+    }
+    var best = ',', bestCount = 0;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      if (counts[d] > bestCount) { best = d; bestCount = counts[d]; }
+    });
+    return best;
+  }
+
+  function parseCsv(text, delimiter) {
     var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
     text = String(text || '').replace(/^\uFEFF/, '');
     for (i = 0; i < text.length; i++) {
       c = text[i];
@@ -18,7 +38,7 @@
           else inQuotes = false;
         } else field += c;
       } else if (c === '"') inQuotes = true;
-      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === delimiter) { row.push(field); field = ''; }
       else if (c === '\n' || c === '\r') {
         if (c === '\r' && text[i + 1] === '\n') i++;
         row.push(field); field = ''; rows.push(row); row = [];
@@ -201,7 +221,8 @@
   }
 
   function clean(text) {
-    var rows = parseCsv(text).filter(function (r, i, a) {
+    var delimiter = detectDelimiter(text);
+    var rows = parseCsv(text, delimiter).filter(function (r, i, a) {
       return !(i === a.length - 1 && r.length === 1 && r[0] === '');
     });
     if (rows.length < 2) return { error: 'That file has no data rows under a header. Try the messy sample to see the format.' };
@@ -220,6 +241,7 @@
       : looksCustomers ? cleanCustomers(headers, data)
       : cleanGeneric(headers, data);
     if (!result.error) {
+      result.delimiter = delimiter;
       result.beforeHeaders = headers;
       result.before = data.map(function (r) {
         var obj = {};
@@ -250,5 +272,5 @@
     return lines.join('\n') + '\n';
   }
 
-  return { parseCsv: parseCsv, toCsv: toCsv, clean: clean, report: report, parseDate: parseDate, parseAmount: parseAmount, MAX_ROWS: MAX_ROWS };
+  return { parseCsv: parseCsv, detectDelimiter: detectDelimiter, toCsv: toCsv, clean: clean, report: report, parseDate: parseDate, parseAmount: parseAmount, MAX_ROWS: MAX_ROWS };
 });

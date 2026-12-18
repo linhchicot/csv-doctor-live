@@ -87,4 +87,23 @@ check('report lists rejection reasons + paid total', () => {
   assert.ok(repC.includes('Warnings (row kept)'));
 });
 
-console.log(`\n${passed}/10 PASS — ALL TESTS PASSED`);
+
+check('semicolon CSV (European Excel) parsed as orders, quoted ; kept', () => {
+  const r = CsvDoctor.clean('order_id;customer;email;order_date;amount;status\nA1;"Nguyen; Alex";a@example.com;2026-12-01;10;paid\nA1;Dup;dup@example.com;2026-12-01;5;paid');
+  assert.strictEqual(r.delimiter, ';');
+  assert.strictEqual(r.mode, 'orders');
+  assert.strictEqual(r.clean.length, 1);
+  assert.strictEqual(r.clean[0].customer, 'Nguyen; Alex');
+  assert.strictEqual(r.rejected.length, 1);
+});
+
+check('tab-separated paste parsed, comma still default', () => {
+  const r = CsvDoctor.clean('name\tqty\nWidget\t3\nWidget\t3');
+  assert.strictEqual(r.delimiter, '\t');
+  assert.strictEqual(r.clean.length, 1);
+  assert.strictEqual(r.rejected.length, 1);
+  assert.strictEqual(CsvDoctor.detectDelimiter('a,b,c'), ',');
+  assert.strictEqual(CsvDoctor.detectDelimiter('"a;b",c,d'), ',');
+});
+
+console.log(`\n${passed}/12 PASS — ALL TESTS PASSED`);
