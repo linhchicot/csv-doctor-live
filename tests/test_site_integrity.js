@@ -45,6 +45,28 @@ for (const f of htmlFiles) {
   check('html file in sitemap: ' + f, sitemapFiles.has(f));
 }
 
+// --- unique titles / meta descriptions (duplicate titles split ranking) ---
+{
+  const seenTitle = new Map(), seenDesc = new Map();
+  for (const f of htmlFiles) {
+    const html = fs.readFileSync(path.join(root, f), 'utf8');
+    const t = (html.match(/<title>([^<]*)<\/title>/i) || [])[1];
+    const d = (html.match(/name="description" content="([^"]*)"/i) || [])[1];
+    check('title present: ' + f, !!t);
+    check('meta description present: ' + f, !!d);
+    if (t) {
+      check('title unique: ' + f, !seenTitle.has(t),
+        'duplicates ' + seenTitle.get(t));
+      seenTitle.set(t, f);
+    }
+    if (d) {
+      check('meta description unique: ' + f, !seenDesc.has(d),
+        'duplicates ' + seenDesc.get(d));
+      seenDesc.set(d, f);
+    }
+  }
+}
+
 // --- per-page checks ---
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const f of htmlFiles) {
