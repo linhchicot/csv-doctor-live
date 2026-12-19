@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pipe delimited to csv | CSV Doctor</title>
-<meta name="description" content="Convert pipe-delimited files to CSV online, handling quoted pipes and commas in text without shifting your columns.">
+<meta name="description" content="Free in-browser pipe-delimited to CSV converter: convert pipe-delimited files to CSV online, handling quoted pipes and commas in text without shifting your columns.">
 <link rel="canonical" href="https://csv.mybug.dev/pipe-delimited-to-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pipe delimited to csv | CSV Doctor">
-<meta property="og:description" content="Convert pipe-delimited files to CSV online, handling quoted pipes and commas in text without shifting your columns.">
+<meta property="og:description" content="Free in-browser pipe-delimited to CSV converter: convert pipe-delimited files to CSV online, handling quoted pipes and commas in text without shifting your columns.">
 <meta property="og:url" content="https://csv.mybug.dev/pipe-delimited-to-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pipe delimited to csv | CSV Doctor">
-<meta name="twitter:description" content="Convert pipe-delimited files to CSV online, handling quoted pipes and commas in text without shifting your columns.">
+<meta name="twitter:description" content="Free in-browser pipe-delimited to CSV converter: convert pipe-delimited files to CSV online, handling quoted pipes and commas in text without shifting your columns.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,19 @@
 <h1>Pipe delimited to csv</h1>
 <p>Pipe-delimited files, separated by the | character, are common in banking, telecom, and legacy system extracts because pipes rarely appear in ordinary text. The receiving tools, however, usually expect commas, and that is where conversions go wrong.</p>
 <p>Text fields in pipe files often contain commas, so the CSV output must quote them. Occasionally a field contains a literal pipe inside quotes, which a parser respects and a find-and-replace destroys. Checking both cases before converting saves a corrupted import.</p>
+
+<section data-delimiter-converter aria-label="Convert CSV delimiter right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert it right here — free, in your browser</h2>
+<p style="color:#5a6472;font-size:.92rem">Proper parsing, not find-and-replace: quoted fields keep their pipes, commas and line breaks, and fields that need quoting in the new delimiter get quoted automatically. Nothing is uploaded; the file never leaves this tab.</p>
+<p><label>From <select data-from><option value="auto">Auto-detect</option><option value="|" selected>Pipe (|)</option><option value=",">Comma (,)</option><option value=";">Semicolon (;)</option><option value="tab">Tab</option></select></label>
+<label>To <select data-to><option value="," selected>Comma (,)</option><option value="|" selected>Pipe (|)</option><option value=";">Semicolon (;)</option><option value="tab">Tab</option></select></label></p>
+<label>Input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="id|name|note&#10;7|Ana|paid, in full&#10;8|Ben|uses a | b testing"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,.tsv,text/csv"></p>
+<p><label><input type="checkbox" data-drop-trailing checked> Drop a trailing empty column (legacy extracts ending every line with the delimiter)</label></p>
+<label>Converted output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download style="background:#b3540a;color:#fff;padding:12px 20px;border:0;border-radius:8px;font-weight:600;cursor:pointer">Download converted .csv</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p style="color:#5a6472;font-size:.92rem" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
 <pre>id|name|note
@@ -89,5 +102,104 @@ Converted, Ana&#x27;s note is quoted for its comma and Ben&#x27;s pipe stays ins
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_pipe_delimited_to_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li><li><a href="add-prefix-to-csv-column.html">Add a prefix or suffix to a CSV column</a></li></ul></nav>
+
+<script>
+/* DELIMITER-CONVERTER-START */
+function delimParseRows(text, delim) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, started = false, i = 0;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === delim) { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = ''; rows.push(row); row = []; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+}
+function delimDetect(text) {
+  var first = '';
+  var lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
+  for (var k = 0; k < lines.length; k++) { if (lines[k] !== '') { first = lines[k]; break; } }
+  var candidates = ['|', ',', ';', '\t'], best = ',', bestCount = 0;
+  candidates.forEach(function (d) {
+    var count = 0, inQ = false;
+    for (var i = 0; i < first.length; i++) {
+      var c = first[i];
+      if (c === '"') { if (inQ && first[i + 1] === '"') i++; else inQ = !inQ; }
+      else if (c === d && !inQ) count++;
+    }
+    if (count > bestCount) { bestCount = count; best = d; }
+  });
+  return best;
+}
+function delimConvert(text, from, to, dropTrailing) {
+  var src = from === 'auto' ? delimDetect(text) : from;
+  var rows = delimParseRows(text, src);
+  var dropped = false;
+  if (dropTrailing && rows.length && rows[0].length > 1 &&
+      rows.every(function (r) { return r.length === rows[0].length && r[r.length - 1] === ''; })) {
+    rows = rows.map(function (r) { return r.slice(0, -1); });
+    dropped = true;
+  }
+  var width = rows.length ? rows[0].length : 0, ragged = 0, singleCol = 0;
+  rows.forEach(function (r) {
+    if (r.length !== width) ragged++;
+    if (r.length === 1 && width > 1) singleCol++;
+  });
+  var out = rows.map(function (r) {
+    return r.map(function (f) {
+      return (f.indexOf(to) !== -1 || f.indexOf('"') !== -1 || /[\r\n]/.test(f))
+        ? '"' + f.replace(/"/g, '""') + '"' : f;
+    }).join(to);
+  }).join('\n');
+  if (out) out += '\n';
+  return { output: out, rows: rows.length, from: src, ragged: ragged, singleCol: singleCol, droppedTrailing: dropped };
+}
+/* DELIMITER-CONVERTER-END */
+(function () {
+  var sec = document.querySelector('[data-delimiter-converter]');
+  if (!sec) return;
+  var inp = sec.querySelector('[data-in]'), out = sec.querySelector('[data-out]'),
+      from = sec.querySelector('[data-from]'), to = sec.querySelector('[data-to]'),
+      drop = sec.querySelector('[data-drop-trailing]'), status = sec.querySelector('[data-status]');
+  function delimOf(v) { return v === 'tab' ? '\t' : v; }
+  function nameOf(d) { return d === '\t' ? 'tab' : d === '|' ? 'pipe' : d === ';' ? 'semicolon' : 'comma'; }
+  function run() {
+    if (!inp.value.trim()) { out.value = ''; status.textContent = ''; return; }
+    try {
+      var r = delimConvert(inp.value, from.value === 'auto' ? 'auto' : delimOf(from.value), delimOf(to.value), drop.checked);
+      out.value = r.output;
+      var msg = r.rows + ' row(s) converted from ' + nameOf(r.from) + ' to ' + nameOf(delimOf(to.value)) + '.';
+      if (r.droppedTrailing) msg += ' Trailing empty column dropped.';
+      if (r.ragged) msg += ' Warning: ' + r.ragged + ' row(s) have a different column count than the first row — kept as-is, check them.';
+      status.textContent = msg;
+    } catch (e) { out.value = ''; status.textContent = e.message; }
+  }
+  [inp, from, to, drop].forEach(function (el) { el.addEventListener('input', run); el.addEventListener('change', run); });
+  sec.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { inp.value = t; run(); });
+  });
+  sec.querySelector('[data-download]').addEventListener('click', function () {
+    if (!out.value) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.value], { type: 'text/csv' }));
+    a.download = 'converted.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  sec.querySelector('[data-copy]').addEventListener('click', function () {
+    if (out.value) navigator.clipboard.writeText(out.value);
+  });
+})();
+</script>
 </body>
 </html>
