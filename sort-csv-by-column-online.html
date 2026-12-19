@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort csv by column online | CSV Doctor</title>
-<meta name="description" content="Sort a CSV by any column online, numerically or alphabetically, with stable ordering and the header row kept in place.">
+<meta name="description" content="Sort a CSV by one or two columns free in your browser — numeric, date or natural text order, blanks first or last, stable ties, header pinned, nothing uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/sort-csv-by-column-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sort csv by column online | CSV Doctor">
-<meta property="og:description" content="Sort a CSV by any column online, numerically or alphabetically, with stable ordering and the header row kept in place.">
+<meta property="og:description" content="Sort a CSV by one or two columns free in your browser — numeric, date or natural text order, blanks first or last, stable ties, header pinned, nothing uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/sort-csv-by-column-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sort csv by column online | CSV Doctor">
-<meta name="twitter:description" content="Sort a CSV by any column online, numerically or alphabetically, with stable ordering and the header row kept in place.">
+<meta name="twitter:description" content="Sort a CSV by one or two columns free in your browser — numeric, date or natural text order, blanks first or last, stable ties, header pinned, nothing uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -45,7 +45,15 @@
       "name": "Can I sort by two columns?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sort by the secondary column first, then the primary, with a stable sort."
+        "text": "Yes. The tool on this page takes a primary and a secondary column, each with its own direction; ties on the primary fall through to the secondary, and full ties keep their original order."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my file uploaded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The sorter on this page runs entirely in your browser tab; your CSV is never sent to a server."
       }
     }
   ]
@@ -58,8 +66,28 @@
 <h1>Sort csv by column online</h1>
 <p>Sorting sounds trivial until numbers sort as text and 100 lands before 20, dates in mixed formats scramble, and the header row ends up buried in the middle. A spreadsheet sort that forgets to expand the selection is worse: it shuffles one column and destroys every record.</p>
 <p>Sorting a CSV properly keeps each row intact, pins the header, and compares values by type: numbers numerically, dates chronologically, text alphabetically with case handled sensibly. A stable sort also preserves the original order of equal rows, which matters for secondary ordering.</p>
+<section data-sorter aria-label="Sort CSV right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Sort your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file, name the column to sort by (or <code>#2</code> for the second column), then click <strong>Sort</strong>. Whole rows move together and the header stays pinned. <strong>Auto</strong> compares a column numerically when every value is a number (so <code>100</code> lands after <code>20</code>, and <code>$1,200</code> / <code>45%</code> count as numbers), chronologically when every value is an ISO date (<code>2026-12-19</code>), and otherwise as natural text (<code>item2</code> before <code>item10</code>, case-insensitive). Add a secondary column for ties. Blanks go last unless you choose first, whichever direction you sort. Ties keep their original order (stable sort), exact text survives (<code>00123</code> stays <code>00123</code>), the delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is detected and kept, and nothing is uploaded — everything runs in this tab.</p>
+<textarea data-so-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="name,score&#10;Ana,100&#10;Ben,20&#10;Cara,9" aria-label="CSV input"></textarea>
+<p class="note"><label>Sort by <input data-so-col type="text" placeholder="column name or #2 (blank = first)" style="min-width:190px"></label>
+<label><select data-so-dir aria-label="Primary direction"><option value="asc">ascending</option><option value="desc">descending</option></select></label>
+<label>then by <input data-so-col2 type="text" placeholder="optional second column" style="min-width:170px"></label>
+<label><select data-so-dir2 aria-label="Secondary direction"><option value="asc">ascending</option><option value="desc">descending</option></select></label></p>
+<p class="note"><label>Compare as <select data-so-type aria-label="Comparison type"><option value="auto">auto (number / ISO date / text)</option><option value="number">number</option><option value="date">ISO date</option><option value="text">text (natural)</option></select></label>
+<label>Blanks <select data-so-blanks aria-label="Blank placement"><option value="last">last</option><option value="first">first</option></select></label>
+<label><input data-so-header type="checkbox" checked> First row is a header (keep it pinned)</label></p>
+<p><button data-so-run type="button" class="cta" style="border:0;cursor:pointer">Sort</button>
+<button data-so-cols type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Show columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-so-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label><input data-so-guard type="checkbox" checked> Guard formula-like cells with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<textarea data-so-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Sorted CSV" placeholder="Sorted result will appear here"></textarea>
+<p><button data-so-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download sorted.csv</button>
+<button data-so-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-so-status class="note" role="status"></p>
+</section>
 <h2>A fictional example</h2>
-<p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
+<p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,score
 Ana,100
 Ben,20
@@ -67,28 +95,296 @@ Cara,9
 Sorted numerically descending: Ana, Ben, Cara. Sorted as text, 9 would wrongly come first.</pre>
 <h2>Step by step</h2>
 <ol>
-<li>Open the demo and load the CSV to sort.</li>
-<li>Choose the column and direction, ascending or descending.</li>
-<li>Confirm whether values compare as numbers, dates, or text.</li>
-<li>Preview the new order, especially ties and blank values.</li>
+<li>Paste the CSV into the sorter above, or choose the file — it never leaves your browser.</li>
+<li>Name the column to sort by (or use <code>#2</code> for the second column) and pick a direction; add a secondary column if ties need their own order.</li>
+<li>Leave comparison on auto, or force number, ISO date, or text; decide whether blanks go first or last.</li>
+<li>Check the report line: it states how the column was compared and counts blanks and non-numeric values.</li>
 <li>Download the sorted CSV with its header intact.</li>
 </ol>
 <h2>Watch out for this</h2>
 <p>Decide where blanks belong before sorting; different tools put them first or last, and reports can look broken either way if unexpected.</p>
 <h2>A quick quality check</h2>
 <p>Check the boundary rows where values tie, and confirm blanks landed where you intended. Ties reveal whether a secondary order is needed for a readable report, while misplaced blanks are the detail readers notice first and use to judge whether the whole table is trustworthy.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=sort-csv-by-column-online">Try the live demo</a></p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-sort-by-column.html?utm_source=seo&utm_medium=landing&utm_campaign=sort-csv-by-column-online">Open the free CSV sorter tool</a></p>
 <h2>Frequently asked questions</h2>
 <h3>Why did 100 sort before 20?</h3>
 <p>The column was compared as text; switch to numeric comparison.</p>
 <h3>Does sorting break rows apart?</h3>
 <p>No, whole rows move together; only their order changes.</p>
 <h3>Can I sort by two columns?</h3>
-<p>Sort by the secondary column first, then the primary, with a stable sort.</p>
+<p>Yes. The tool on this page takes a primary and a secondary column, each with its own direction; ties on the primary fall through to the secondary, and full ties keep their original order.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_sort_csv_by_column_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="remove-duplicates-by-column-csv.html">Remove duplicates by column in a CSV</a></li><li><a href="split-csv-by-column-value.html">Split csv by column value</a></li><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li></ul></nav>
+<script>
+/* SORT-START */
+var MicroCsvSort = (function () {
+  function detectDelimiter(text) {
+    var cands = [',', ';', '\t', '|'], best = ',', bestScore = -1;
+    var lines = text.split(/\r\n|\r|\n/).filter(function (l) { return l.trim() !== ''; }).slice(0, 5);
+    cands.forEach(function (d) {
+      var counts = lines.map(function (l) {
+        var n = 0, q = false;
+        for (var i = 0; i < l.length; i++) {
+          if (l[i] === '"') { if (q && l[i + 1] === '"') i++; else q = !q; }
+          else if (!q && l[i] === d) n++;
+        }
+        return n;
+      });
+      var min = counts.length ? Math.min.apply(null, counts) : 0;
+      var score = min > 0 ? min * 100 - (Math.max.apply(null, counts) - min) : 0;
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\r' || c === '\n') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: q };
+  }
+  function esc(v, delim) {
+    return (v.indexOf(delim) >= 0 || /["\r\n]/.test(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  var NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  var MONEY = /^[+-]?[$€£¥]\s?\d{1,3}(,\d{3})*(\.\d+)?$|^[+-]?[$€£¥]\s?\d+(\.\d+)?$/;
+  var GROUPED = /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/;
+  var PCT = /^[+-]?(\d+\.?\d*|\.\d+)%$/;
+  var ISO = /^(\d{4})-(\d{2})-(\d{2})([T ](\d{2}):(\d{2})(:(\d{2}))?)?$/;
+  function numValue(v) {
+    var t = String(v).trim();
+    if (NUM.test(t)) return t;
+    if (MONEY.test(t)) return t.replace(/[$€£¥,\s]/g, '');
+    if (GROUPED.test(t)) return t.replace(/,/g, '');
+    if (PCT.test(t)) return t.slice(0, -1);
+    return null;
+  }
+  function cmpNum(a, b) { // a, b are numeric strings from numValue
+    var ai = /^[+-]?\d+$/.test(a), bi = /^[+-]?\d+$/.test(b);
+    if (ai && bi && (a.replace(/^[+-]/, '').length > 15 || b.replace(/^[+-]/, '').length > 15)) {
+      var x = BigInt(a), y = BigInt(b);
+      return x < y ? -1 : x > y ? 1 : 0;
+    }
+    var d = Number(a) - Number(b);
+    return d < 0 ? -1 : d > 0 ? 1 : 0;
+  }
+  function dateValue(v) {
+    var m = ISO.exec(String(v).trim());
+    if (!m) return null;
+    var mo = +m[2], da = +m[3];
+    if (mo < 1 || mo > 12 || da < 1 || da > 31) return null;
+    return m[1] + m[2] + m[3] + (m[5] || '00') + (m[6] || '00') + (m[8] || '00');
+  }
+  function naturalCmp(a, b) {
+    var ax = String(a).toLowerCase().match(/\d+|\D+/g) || [], bx = String(b).toLowerCase().match(/\d+|\D+/g) || [];
+    for (var i = 0; i < Math.min(ax.length, bx.length); i++) {
+      var x = ax[i], y = bx[i];
+      if (/^\d+$/.test(x) && /^\d+$/.test(y)) {
+        var xs = x.replace(/^0+/, ''), ys = y.replace(/^0+/, '');
+        if (xs.length !== ys.length) return xs.length - ys.length;
+        if (xs !== ys) return xs < ys ? -1 : 1;
+      } else if (x !== y) return x < y ? -1 : 1;
+    }
+    return ax.length - bx.length;
+  }
+  function resolveColumn(spec, header, cols) {
+    spec = String(spec == null ? '' : spec).trim();
+    if (spec === '') return 0;
+    var m = /^#(\d+)$/.exec(spec);
+    if (m) { var n = +m[1]; return (n >= 1 && n <= cols) ? n - 1 : -1; }
+    if (header) {
+      for (var i = 0; i < header.length; i++) if (header[i] === spec) return i;
+      var low = spec.toLowerCase();
+      for (var j = 0; j < header.length; j++) if (String(header[j]).trim().toLowerCase() === low) return j;
+    }
+    if (/^\d+$/.test(spec)) { var k = +spec; return (k >= 1 && k <= cols) ? k - 1 : -1; }
+    return -1;
+  }
+  function sortCsv(text, opts) {
+    opts = opts || {};
+    var warnings = [];
+    var stats = { rowsSorted: 0, cols: 0, delimiter: ',', typeUsed: '', typeUsed2: '', columnName: '', columnName2: '', blankKeys: 0, invalidKeys: 0, guarded: 0, raggedRows: 0, blankRows: 0 };
+    if (text == null || String(text).trim() === '') {
+      warnings.push('Paste some CSV first — the input is empty.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    text = String(text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text);
+    stats.delimiter = delim;
+    var parsed = parse(text, delim);
+    var rows = parsed.rows;
+    while (rows.length && rows[rows.length - 1].every(function (v) { return v === ''; })) rows.pop();
+    if (!rows.length) {
+      warnings.push('No CSV rows found in the input.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed — check for a missing closing quote; the rest of the file was read as one cell.');
+    var cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    stats.cols = cols;
+    rows.forEach(function (r) {
+      if (r.length < cols) { stats.raggedRows++; while (r.length < cols) r.push(''); }
+    });
+    if (stats.raggedRows) warnings.push(stats.raggedRows + ' ragged row(s) were shorter than ' + cols + ' columns and were padded with empty cells so nothing shifts position.');
+    var hasHeader = opts.hasHeader !== false;
+    var header = hasHeader ? rows[0] : null;
+    var body = hasHeader ? rows.slice(1) : rows.slice();
+    var blankRows = body.filter(function (r) { return r.every(function (v) { return v === ''; }); });
+    body = body.filter(function (r) { return !r.every(function (v) { return v === ''; }); });
+    stats.blankRows = blankRows.length;
+    if (blankRows.length) warnings.push(blankRows.length + ' fully blank row(s) moved to the end, unsorted.');
+    var colIdx = resolveColumn(opts.column, header, cols);
+    if (colIdx < 0) {
+      warnings.push('Column "' + opts.column + '" not found. Use a header name exactly as written, or #1, #2, … for position. Available: ' + (header ? header.join(', ') : cols + ' columns'));
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    var col2Idx = -1;
+    if (String(opts.column2 == null ? '' : opts.column2).trim() !== '') {
+      col2Idx = resolveColumn(opts.column2, header, cols);
+      if (col2Idx < 0) {
+        warnings.push('Second column "' + opts.column2 + '" not found. Available: ' + (header ? header.join(', ') : cols + ' columns'));
+        return { output: '', stats: stats, warnings: warnings };
+      }
+    }
+    stats.columnName = header ? header[colIdx] : '#' + (colIdx + 1);
+    stats.columnName2 = col2Idx >= 0 ? (header ? header[col2Idx] : '#' + (col2Idx + 1)) : '';
+    function pickType(idx) {
+      var want = opts.type || 'auto';
+      if (want !== 'auto') return want;
+      var vals = body.map(function (r) { return r[idx]; }).filter(function (v) { return String(v).trim() !== ''; });
+      if (vals.length && vals.every(function (v) { return numValue(v) !== null; })) return 'number';
+      if (vals.length && vals.every(function (v) { return dateValue(v) !== null; })) return 'date';
+      return 'text';
+    }
+    var type1 = pickType(colIdx), type2 = col2Idx >= 0 ? pickType(col2Idx) : '';
+    stats.typeUsed = type1; stats.typeUsed2 = type2;
+    if ((opts.type || 'auto') === 'auto' && type1 === 'text') {
+      var numish = body.filter(function (r) { return numValue(r[colIdx]) !== null; }).length;
+      var nonBlank = body.filter(function (r) { return String(r[colIdx]).trim() !== ''; }).length;
+      if (numish > 0 && numish < nonBlank) warnings.push('Column "' + stats.columnName + '" mixes numbers with text (' + numish + ' of ' + nonBlank + ' values look numeric), so auto compared it as natural text. Force "number" to push the non-numeric values after the numbers instead.');
+    }
+    var blanksFirst = opts.blanks === 'first';
+    function keyCmp(av, bv, type, dir) {
+      var aBlank = String(av).trim() === '', bBlank = String(bv).trim() === '';
+      if (aBlank && bBlank) return 0;
+      if (aBlank) return blanksFirst ? -1 : 1;
+      if (bBlank) return blanksFirst ? 1 : -1;
+      var c;
+      if (type === 'number') {
+        var an = numValue(av), bn = numValue(bv);
+        if (an === null && bn === null) return naturalCmp(av, bv);
+        if (an === null) return 1;  // non-numeric always after numbers, either direction
+        if (bn === null) return -1;
+        c = cmpNum(an, bn);
+      } else if (type === 'date') {
+        var ad = dateValue(av), bd = dateValue(bv);
+        if (ad === null && bd === null) return naturalCmp(av, bv);
+        if (ad === null) return 1;
+        if (bd === null) return -1;
+        c = ad < bd ? -1 : ad > bd ? 1 : 0;
+      } else c = naturalCmp(av, bv);
+      return dir === 'desc' ? -c : c;
+    }
+    body.forEach(function (r) {
+      if (String(r[colIdx]).trim() === '') stats.blankKeys++;
+      else if (type1 === 'number' && numValue(r[colIdx]) === null) stats.invalidKeys++;
+      else if (type1 === 'date' && dateValue(r[colIdx]) === null) stats.invalidKeys++;
+    });
+    if (stats.blankKeys) warnings.push(stats.blankKeys + ' blank value(s) in "' + stats.columnName + '" placed ' + (blanksFirst ? 'first' : 'last') + ', whichever direction you sort.');
+    if (stats.invalidKeys) warnings.push(stats.invalidKeys + ' value(s) in "' + stats.columnName + '" are not valid ' + (type1 === 'date' ? 'ISO dates' : 'numbers') + ' and were placed after the valid ones, in natural text order among themselves.');
+    var decorated = body.map(function (r, i) { return { r: r, i: i }; });
+    decorated.sort(function (a, b) {
+      var c = keyCmp(a.r[colIdx], b.r[colIdx], type1, opts.direction);
+      if (c !== 0) return c;
+      if (col2Idx >= 0) {
+        c = keyCmp(a.r[col2Idx], b.r[col2Idx], type2, opts.direction2);
+        if (c !== 0) return c;
+      }
+      return a.i - b.i; // stable: full ties keep original order
+    });
+    stats.rowsSorted = body.length;
+    var guard = opts.guardFormulas !== false;
+    var outRows = (header ? [header] : []).concat(decorated.map(function (d) { return d.r; })).concat(blankRows);
+    var out = outRows.map(function (r) {
+      return r.map(function (v) {
+        if (guard && /^[=+\-@]/.test(v) && !NUM.test(v)) { stats.guarded++; return esc("'" + v, delim); }
+        return esc(v, delim);
+      }).join(delim);
+    });
+    if (stats.guarded) warnings.push(stats.guarded + ' formula-like cell(s) guarded with a leading apostrophe so a spreadsheet cannot execute them. Untick the guard box for the exact original text.');
+    return { output: out.join('\n') + '\n', stats: stats, warnings: warnings };
+  }
+  function listColumns(text, hasHeader) {
+    if (text == null || String(text).trim() === '') return [];
+    text = String(text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text);
+    var rows = parse(text, delim).rows;
+    if (!rows.length) return [];
+    return rows[0].map(function (h, i) { return hasHeader === false ? '#' + (i + 1) : '#' + (i + 1) + ' ' + h; });
+  }
+  return { sortCsv: sortCsv, detectDelimiter: detectDelimiter, listColumns: listColumns };
+})();
+/* SORT-END */
+(function () {
+  var root = document.querySelector('[data-sorter]');
+  if (!root) return;
+  var input = root.querySelector('[data-so-input]'), output = root.querySelector('[data-so-output]');
+  var status = root.querySelector('[data-so-status]');
+  function opts() {
+    return {
+      column: root.querySelector('[data-so-col]').value,
+      column2: root.querySelector('[data-so-col2]').value,
+      direction: root.querySelector('[data-so-dir]').value,
+      direction2: root.querySelector('[data-so-dir2]').value,
+      type: root.querySelector('[data-so-type]').value,
+      blanks: root.querySelector('[data-so-blanks]').value,
+      hasHeader: root.querySelector('[data-so-header]').checked,
+      guardFormulas: root.querySelector('[data-so-guard]').checked
+    };
+  }
+  function run() {
+    var r = MicroCsvSort.sortCsv(input.value, opts());
+    output.value = r.output;
+    if (!r.output) { status.textContent = r.warnings.join(' '); return; }
+    var d = r.stats.delimiter === '\t' ? 'tab' : '"' + r.stats.delimiter + '"';
+    var how = 'Sorted ' + r.stats.rowsSorted + ' row(s) by "' + r.stats.columnName + '" as ' + r.stats.typeUsed +
+      (r.stats.columnName2 ? ', then "' + r.stats.columnName2 + '" as ' + r.stats.typeUsed2 : '') +
+      ' (delimiter ' + d + ', kept; ties keep original order). ';
+    status.textContent = how + (r.warnings.length ? r.warnings.join(' ') : 'No problems found.');
+  }
+  root.querySelector('[data-so-run]').addEventListener('click', run);
+  root.querySelector('[data-so-cols]').addEventListener('click', function () {
+    var cols = MicroCsvSort.listColumns(input.value, root.querySelector('[data-so-header]').checked);
+    status.textContent = cols.length ? 'Columns: ' + cols.join(' · ') : 'Paste some CSV first — the input is empty.';
+  });
+  root.querySelector('[data-so-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over 5 MB — split it first, or use the offline toolkit for batch files.'; return; }
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  root.querySelector('[data-so-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Sort something first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'sorted.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  });
+  root.querySelector('[data-so-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Sort something first, then copy.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied the sorted CSV to your clipboard.'; });
+  });
+})();
+</script>
 </body>
 </html>
