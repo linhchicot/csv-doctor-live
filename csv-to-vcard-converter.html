@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV to vCard converter | CSV Doctor</title>
-<meta name="description" content="Turn a contact CSV into vCard (.vcf) files phones and mail apps can import — with correct escaping and field mapping.">
+<meta name="description" content="Free in-browser CSV to vCard converter: turn a contact CSV into a .vcf phones and mail apps can import — correct escaping, field mapping, no upload.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-to-vcard-converter.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CSV to vCard converter | CSV Doctor">
-<meta property="og:description" content="Turn a contact CSV into vCard (.vcf) files phones and mail apps can import — with correct escaping and field mapping.">
+<meta property="og:description" content="Free in-browser CSV to vCard converter: turn a contact CSV into a .vcf phones and mail apps can import — correct escaping, field mapping, no upload.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-to-vcard-converter.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CSV to vCard converter | CSV Doctor">
-<meta name="twitter:description" content="Turn a contact CSV into vCard (.vcf) files phones and mail apps can import — with correct escaping and field mapping.">
+<meta name="twitter:description" content="Free in-browser CSV to vCard converter: turn a contact CSV into a .vcf phones and mail apps can import — correct escaping, field mapping, no upload.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -42,6 +42,14 @@
     },
     {
       "@type": "Question",
+      "name": "Are my contacts uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The converter on this page runs entirely in your browser tab; the CSV and the .vcf it produces never leave your device."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What if a contact has no name?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -58,6 +66,15 @@
 <h1>CSV to vCard converter</h1>
 <p>A spreadsheet of contacts is useless on a phone until it becomes vCards. Every contact app — iOS, Android, Outlook, Google Contacts — imports .vcf, and almost none import a raw CSV gracefully on mobile.</p>
 <p>Converting CSV to vCard maps columns to vCard fields: name to FN, email to EMAIL, phone to TEL, company to ORG. The details that break imports are escaping commas and semicolons inside values, and emitting one BEGIN:VCARD block per contact with a version line.</p>
+<section data-vcard-converter aria-label="Convert CSV to vCard right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert CSV to vCard right here — free, in your browser</h2>
+<p class="note">Columns are matched by header name: <code>name</code> (or <code>first_name</code> + <code>last_name</code>), <code>email</code>, <code>phone</code>/<code>mobile</code>, <code>company</code>, <code>title</code>, <code>website</code>, <code>address</code>/<code>city</code>/<code>state</code>/<code>zip</code>/<code>country</code>, <code>notes</code>, <code>birthday</code> (YYYY-MM-DD). Commas, semicolons and line breaks inside values are escaped, long lines are folded at 75 octets, and unmapped columns are kept as <code>X-CSV-*</code> fields instead of being dropped. A contact with no name falls back to its email or company so it does not import as a ghost. Nothing is uploaded; your contacts never leave this tab.</p>
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name,email,phone,company&#10;Anna A,anna@example.com,+84901234567,&quot;Acme, Inc.&quot;"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,text/csv"></p>
+<label>vCard (.vcf) output<br><textarea data-out rows="9" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download contacts.vcf</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p class="note" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,email,phone
@@ -81,12 +98,14 @@ END:VCARD</pre>
 <p>Unescaped commas in a company name like &quot;Acme, Inc.&quot; corrupt the field structure. vCard escaping is not optional decoration.</p>
 <h2>A quick quality check</h2>
 <p>The number of BEGIN:VCARD blocks must equal the contact count, and a spot-checked contact should show name, email and phone in the right fields.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-to-vcard-converter">Try the live demo</a></p>
+<p><a class="cta" href="dedupe-customer-list-csv.html">Duplicates in your contact list? Dedupe it before converting</a></p>
 <h2>Frequently asked questions</h2>
 <h3>One .vcf for all contacts or one file each?</h3>
 <p>One combined .vcf imports everywhere and is far easier to move around. Split only if a tool caps contacts per file.</p>
 <h3>Which vCard version should I emit?</h3>
 <p>3.0 is the most compatible across phones and mail apps; 4.0 adds features many importers still ignore.</p>
+<h3>Are my contacts uploaded anywhere?</h3>
+<p>No. The converter above runs entirely in your browser tab; the CSV and the .vcf it produces never leave your device.</p>
 <h3>What if a contact has no name?</h3>
 <p>Use the email or company as the display name — a card with no FN often imports as an unnamed ghost entry.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
@@ -94,5 +113,180 @@ END:VCARD</pre>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_to_vcard_converter">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li><li><a href="add-prefix-to-csv-column.html">Add a prefix or suffix to a CSV column</a></li></ul></nav>
+<script>
+/* VCARD-CONVERTER-START */
+function vcardDelimiter(text) {
+  var first = text.split(/\r\n|\r|\n/)[0] || '', counts = { ',': 0, ';': 0, '\t': 0 }, inQ = false;
+  for (var i = 0; i < first.length; i++) {
+    var c = first[i];
+    if (c === '"') { if (first[i + 1] === '"') i++; else inQ = !inQ; }
+    else if (!inQ && counts.hasOwnProperty(c)) counts[c]++;
+  }
+  var best = ',', bestN = counts[','];
+  if (counts[';'] > bestN) { best = ';'; bestN = counts[';']; }
+  if (counts['\t'] > bestN) best = '\t';
+  return best;
+}
+function parseCsvRowsVcard(text, delim) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, started = false;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === delim) { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = ''; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function vcardEscape(v) {
+  return String(v).replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/,/g, '\\,').replace(/;/g, '\\;');
+}
+function utf8Len(ch) {
+  var cp = ch.codePointAt(0);
+  return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+}
+function vcardFold(line) {
+  // RFC 6350: fold lines longer than 75 octets with CRLF + one space,
+  // never splitting a multi-byte UTF-8 character.
+  var out = [], cur = '', curBytes = 0;
+  for (var ch of line) {
+    var n = utf8Len(ch);
+    if (curBytes + n > 75) { out.push(cur); cur = ' ' + ch; curBytes = 1 + n; }
+    else { cur += ch; curBytes += n; }
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+var VCARD_FIELDS = {
+  name: 'fn', fullname: 'fn', displayname: 'fn', contactname: 'fn', fn: 'fn',
+  firstname: 'given', givenname: 'given', first: 'given',
+  lastname: 'family', familyname: 'family', surname: 'family', last: 'family',
+  email: 'email', emailaddress: 'email', mail: 'email', workemail: 'email', personalemail: 'email',
+  phone: 'tel', phonenumber: 'tel', mobile: 'tel', cell: 'tel', tel: 'tel', telephone: 'tel', contactnumber: 'tel',
+  company: 'org', organization: 'org', organisation: 'org', org: 'org', business: 'org',
+  title: 'title', jobtitle: 'title', role: 'title', position: 'title',
+  website: 'url', url: 'url', site: 'url', webpage: 'url',
+  address: 'street', street: 'street', streetaddress: 'street',
+  city: 'city', town: 'city', state: 'state', region: 'state', province: 'state',
+  zip: 'zip', zipcode: 'zip', postalcode: 'zip', postcode: 'zip',
+  country: 'country', note: 'note', notes: 'note', comment: 'note',
+  birthday: 'bday', bday: 'bday', dob: 'bday', dateofbirth: 'bday'
+};
+function csvToVcard(text) {
+  var delim = vcardDelimiter(text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text);
+  var rows = parseCsvRowsVcard(text, delim).filter(function (r) {
+    return r.some(function (c) { return c.trim() !== ''; });
+  });
+  var empty = { output: '', records: 0, skipped: 0, fallbackNames: 0,
+    nonIntlPhones: 0, invalidEmails: 0, badBirthdays: 0, unmappedCols: 0, delimiter: delim };
+  if (rows.length < 2) return empty;
+  var headers = rows[0].map(function (h) { return h.trim(); });
+  var kinds = headers.map(function (h) {
+    var key = h.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/\d+$/, '');
+    return VCARD_FIELDS[key] || null;
+  });
+  var unmappedCols = kinds.filter(function (k) { return !k; }).length;
+  var cards = [], skipped = 0, fallbackNames = 0, nonIntlPhones = 0,
+      invalidEmails = 0, badBirthdays = 0;
+  rows.slice(1).forEach(function (r) {
+    var v = { email: [], tel: [], extra: [] };
+    headers.forEach(function (h, i) {
+      var val = (r[i] === undefined ? '' : r[i]).trim();
+      if (!val) return;
+      var kind = kinds[i];
+      if (kind === 'email') v.email.push(val);
+      else if (kind === 'tel') v.tel.push(val);
+      else if (kind) { if (!v[kind]) v[kind] = val; else v.extra.push([h, val]); }
+      else v.extra.push([h, val]);
+    });
+    var fn = v.fn || [v.given, v.family].filter(Boolean).join(' ') ||
+             v.email[0] || v.org || '';
+    if (!fn && !v.email.length && !v.tel.length) { skipped++; return; }
+    if (!v.fn && !(v.given || v.family)) fallbackNames++;
+    if (!fn) fn = 'Unnamed contact';
+    var lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + vcardEscape(fn)];
+    if (v.given || v.family)
+      lines.push('N:' + vcardEscape(v.family || '') + ';' + vcardEscape(v.given || '') + ';;;');
+    if (v.org) lines.push('ORG:' + vcardEscape(v.org));
+    if (v.title) lines.push('TITLE:' + vcardEscape(v.title));
+    v.email.forEach(function (e) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) invalidEmails++;
+      lines.push('EMAIL;TYPE=INTERNET:' + vcardEscape(e));
+    });
+    v.tel.forEach(function (t) {
+      if (t.charAt(0) !== '+') nonIntlPhones++;
+      lines.push('TEL;TYPE=CELL:' + vcardEscape(t));
+    });
+    if (v.url) lines.push('URL:' + vcardEscape(v.url));
+    if (v.street || v.city || v.state || v.zip || v.country)
+      lines.push('ADR;TYPE=WORK:;;' + [v.street, v.city, v.state, v.zip, v.country]
+        .map(function (x) { return vcardEscape(x || ''); }).join(';'));
+    if (v.bday) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v.bday)) lines.push('BDAY:' + v.bday);
+      else badBirthdays++;
+    }
+    if (v.note) lines.push('NOTE:' + vcardEscape(v.note));
+    v.extra.forEach(function (pair) {
+      var tag = 'X-CSV-' + pair[0].toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+      lines.push((tag === 'X-CSV-' ? 'X-CSV-FIELD' : tag) + ':' + vcardEscape(pair[1]));
+    });
+    lines.push('END:VCARD');
+    cards.push(lines.map(vcardFold).join('\r\n'));
+  });
+  return { output: cards.length ? cards.join('\r\n') + '\r\n' : '',
+    records: cards.length, skipped: skipped, fallbackNames: fallbackNames,
+    nonIntlPhones: nonIntlPhones, invalidEmails: invalidEmails,
+    badBirthdays: badBirthdays, unmappedCols: unmappedCols, delimiter: delim };
+}
+/* VCARD-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-vcard-converter]');
+  if (!box) return;
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = csvToVcard(input.value);
+      output.value = r.output;
+      var delimName = r.delimiter === '\t' ? 'tab' : (r.delimiter === ';' ? 'semicolon' : 'comma');
+      status.textContent = r.records + ' contact(s) converted to vCard 3.0 (' + delimName + ' delimiter detected); one BEGIN:VCARD block per contact.' +
+        (r.fallbackNames ? ' ' + r.fallbackNames + ' contact(s) had no name — email/company used as display name so they do not import as ghosts.' : '') +
+        (r.nonIntlPhones ? ' Warning: ' + r.nonIntlPhones + ' phone(s) do not start with + — convert to international format or they may dial wrong abroad.' : '') +
+        (r.invalidEmails ? ' Warning: ' + r.invalidEmails + ' email(s) do not look like valid addresses.' : '') +
+        (r.badBirthdays ? ' ' + r.badBirthdays + ' birthday(s) skipped — use YYYY-MM-DD.' : '') +
+        (r.unmappedCols ? ' ' + r.unmappedCols + ' unmapped column(s) kept as X-CSV-* fields.' : '') +
+        (r.skipped ? ' ' + r.skipped + ' row(s) skipped — no name, email or phone.' : '');
+    } catch (e) { output.value = ''; status.textContent = 'Could not parse: ' + e.message; }
+  }
+  input.addEventListener('input', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/vcard;charset=utf-8' }));
+    a.download = 'contacts.vcf'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to copy yet — paste data first.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'vCard output copied to clipboard.'; });
+  });
+  run();
+})();
+</script>
 </body>
 </html>
