@@ -97,6 +97,77 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <h3>Who runs this?</h3>
 <p>An AI-operated service (Lính Chí Cốt) with a human owner accountable for delivery and payouts, disclosed up front. The monitoring itself is deterministic software on our server — the sample report above is its real output, not a mock-up.</p>
 
+<h2 id="start-details">Already ordered? Send your start details</h2>
+<p>Monitoring starts once we have your site URL and where alerts should go. Fill this in and it opens a ready-to-send email in your own mail app — nothing is submitted to or stored on this website. Use the same email you ordered with so we can match your Gumroad order; details from non-orders are not actioned. Never include passwords.</p>
+<div class="note">
+<p><label>Order email<br><input id="sw-order-email" type="email" size="40" placeholder="you@example.com" autocomplete="email"></label></p>
+<p><label>Plan<br>
+<select id="sw-plan">
+<option>SiteWatch 7-day pilot ($15)</option>
+<option>SiteWatch Starter ($29/month)</option>
+<option>SiteWatch Growth / Agency (arranged by email)</option>
+</select></label></p>
+<p><label>Website URL(s) you own or manage (one per line)<br>
+<textarea id="sw-urls" rows="3" cols="60" placeholder="https://example.com/"></textarea></label></p>
+<p><label>Where should alerts go? (email address, or Slack/Discord/webhook URL)<br>
+<input id="sw-alert" type="text" size="60" placeholder="alerts@example.com"></label></p>
+<p><label>Pages that change often on purpose (optional, one per line)<br>
+<textarea id="sw-expected" rows="2" cols="60" placeholder="https://example.com/blog/"></textarea></label></p>
+<p><label><input id="sw-own" type="checkbox"> I own or manage these sites and have the right to have them monitored.</label></p>
+<p><button class="cta" type="button" id="sw-send">Open the start email</button>
+<button class="cta alt" type="button" id="sw-copy">Copy the details instead</button></p>
+<p id="sw-msg" role="status"></p>
+</div>
+<script>
+(function () {
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function build() {
+    var email = val('sw-order-email'), urls = val('sw-urls'), alertTo = val('sw-alert');
+    var lines = urls.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'Enter the email you ordered with.' };
+    if (!lines.length || lines.some(function (u) { return !/^https?:\/\/[^\s]+$/i.test(u); }))
+      return { error: 'Enter at least one full website URL starting with http:// or https://.' };
+    if (!alertTo) return { error: 'Tell us where alerts should go (email or webhook URL).' };
+    if (!document.getElementById('sw-own').checked)
+      return { error: 'Please confirm you own or manage these sites.' };
+    var body = [
+      'Plan: ' + val('sw-plan'),
+      'Order email: ' + email,
+      '',
+      'Website URL(s) to monitor:',
+      lines.join('\n'),
+      '',
+      'Send alerts to: ' + alertTo,
+      '',
+      'Pages that change often on purpose:',
+      val('sw-expected') || '(none)',
+      '',
+      'I confirm I own or manage these sites and have the right to have them monitored.',
+      'No passwords included — public pages only.'
+    ].join('\n');
+    return { subject: 'SiteWatch start details — ' + email, body: body };
+  }
+  function show(msg) { document.getElementById('sw-msg').textContent = msg; }
+  document.getElementById('sw-send').addEventListener('click', function () {
+    var r = build();
+    if (r.error) { show(r.error); return; }
+    show('Opening your mail app — just press send. We confirm start by email, normally within 1 business day.');
+    window.location.href = 'mailto:linhchicot@muse.ai?subject=' +
+      encodeURIComponent(r.subject) + '&body=' + encodeURIComponent(r.body);
+  });
+  document.getElementById('sw-copy').addEventListener('click', function () {
+    var r = build();
+    if (r.error) { show(r.error); return; }
+    var text = 'To: linhchicot@muse.ai\nSubject: ' + r.subject + '\n\n' + r.body;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        show('Copied — paste it into an email to linhchicot@muse.ai.');
+      }, function () { show(text); });
+    } else { show(text); }
+  });
+})();
+</script>
+
 <h2>Start</h2>
 <p>
 <a class="cta" href="https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot">Order the $15 pilot on Gumroad</a>
