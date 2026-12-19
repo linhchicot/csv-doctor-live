@@ -90,6 +90,17 @@ for (const f of htmlFiles) {
       html.includes('gumroad.com/l/gjuflf') &&
       html.includes('utm_campaign=toolkit_' + slug));
   }
+  // root guide pages cross-link 3 related guides (internal linking, not
+  // index-only): section present, exactly 3 links, none pointing at itself
+  const relatedExempt = ['index.html', 'products.html', 'sitewatch.html',
+    'sitewatch-sample-report.html', '404.html'];
+  if (!f.includes('/') && !relatedExempt.includes(f)) {
+    const sec = html.match(/<nav data-related-guides[\s\S]*?<\/nav>/);
+    const links = sec ? [...sec[0].matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]) : [];
+    check('related guides x3, no self-link: ' + f,
+      links.length === 3 && !links.includes(f) && new Set(links).size === 3,
+      links.join(','));
+  }
   // canonical, when present, must be this page on the canonical host
   const can = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/) ||
               html.match(/<link[^>]+href="([^"]+)"[^>]+rel="canonical"/);
