@@ -7,6 +7,7 @@
 - [CSV Doctor Live — Drop a messy CSV. See exactly what gets fixed.](https://csv.mybug.dev/): Duplicates, broken emails, mixed dates, $1,299.00 amounts — cleaned in your browser. Your file never leaves your computer. Every removed row explained.
 - [SiteWatch — 24/7 Website Monitoring, Change & SSL Alerts | CSV Doctor](https://csv.mybug.dev/sitewatch.html): SiteWatch checks your public website every 10 minutes for downtime, content changes, SSL expiry and missing security headers. Alerts + weekly report. Pilot $15.
 - [SiteWatch Sample Report — Real Monitoring Data | CSV Doctor](https://csv.mybug.dev/sitewatch-sample-report.html): A real SiteWatch sample report from stored probe records: uptime, latency p50/p95, SSL countdown, security headers and content changes for 3 targets.
+- [Free website uptime, SSL & security header checker](https://csv.mybug.dev/website-uptime-ssl-checker.html): instant one-shot check of a public site — HTTP status, latency, redirects, SSL days left, security headers; lead-in to SiteWatch monitoring.
 - [Python Automation Toolkits — CSV Cleanup, 30 Recipes & AI Memory | CSV Doctor](https://csv.mybug.dev/products.html): Four offline-first toolkits ($19–$39, one-time) plus SiteWatch monitoring: $15 pilot or $29/month Starter. CSV cleanup, AI memory, 30 Python recipes.
 
 ## Products (Gumroad)

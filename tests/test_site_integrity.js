@@ -98,6 +98,7 @@ for (const f of htmlFiles) {
   // (SiteWatch-intent and hub pages already carry their own checkout path)
   const toolkitExempt = ['index.html', 'products.html', 'sitewatch.html',
     'sitewatch-sample-report.html', 'website-change-monitoring.html',
+    'website-uptime-ssl-checker.html',
     'semicolon-csv.html'];
   if (!f.includes('/') && !toolkitExempt.includes(f)) {
     const slug = f.replace(/\.html$/, '').replace(/-/g, '_');
@@ -108,7 +109,7 @@ for (const f of htmlFiles) {
   // root guide pages cross-link 3 related guides (internal linking, not
   // index-only): section present, exactly 3 links, none pointing at itself
   const relatedExempt = ['index.html', 'products.html', 'sitewatch.html',
-    'sitewatch-sample-report.html', '404.html'];
+    'sitewatch-sample-report.html', '404.html', 'website-uptime-ssl-checker.html'];
   if (!f.includes('/') && !relatedExempt.includes(f)) {
     const sec = html.match(/<nav data-related-guides[\s\S]*?<\/nav>/);
     const links = sec ? [...sec[0].matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]) : [];

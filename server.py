@@ -18,12 +18,19 @@ One JSON line per request on stdout (systemd journal):
 No cookies, no fingerprinting, no third-party analytics.
 """
 import hashlib
+import http.client
+import ipaddress
 import json
 import os
+import re
+import socket
+import ssl
 import sys
+import threading
+import time
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, urljoin, urlsplit
 
 BOT_MARKERS = (
     "bot", "crawl", "spider", "slurp", "bingpreview", "facebookexternalhit",
@@ -85,6 +92,174 @@ CSP = (
 )
 
 
+# --- Free one-shot website checker (lead magnet for SiteWatch) ---
+# SSRF-hardened: http/https on standard ports only, no credentials,
+# every resolved address must be a public IP, and the connection is
+# pinned to a validated IP (Host/SNI keep the real hostname), so DNS
+# rebinding between validation and connect cannot reach private nets.
+SECURITY_HEADERS = (
+    "content-security-policy", "strict-transport-security",
+    "x-frame-options", "x-content-type-options", "referrer-policy",
+)
+_CHECK_SEM = threading.BoundedSemaphore(4)
+_RATE = {}
+_RATE_LOCK = threading.Lock()
+
+
+def is_public_ip(text):
+    try:
+        return ipaddress.ip_address(text).is_global
+    except ValueError:
+        return False
+
+
+def validate_url_syntax(raw):
+    """Return (scheme, host, port, path_query) or raise ValueError."""
+    raw = (raw or "").strip()
+    if not raw or len(raw) > 2048:
+        raise ValueError("empty or too long URL")
+    if "://" not in raw:
+        raw = "https://" + raw
+    parts = urlsplit(raw)
+    if parts.scheme not in ("http", "https"):
+        raise ValueError("only http/https URLs can be checked")
+    if parts.username or parts.password:
+        raise ValueError("URLs with credentials are not accepted")
+    host = (parts.hostname or "").rstrip(".").lower()
+    if not host or host == "localhost" or host.endswith(
+            (".local", ".internal", ".lan", ".home")):
+        raise ValueError("that host cannot be checked")
+    try:
+        host_ascii = host.encode("idna").decode("ascii")
+    except (UnicodeError, ValueError):
+        raise ValueError("invalid hostname")
+    default_port = 443 if parts.scheme == "https" else 80
+    try:
+        port = parts.port or default_port
+    except ValueError:
+        raise ValueError("invalid port")
+    if port != default_port:
+        raise ValueError("only standard ports (80/443) can be checked")
+    path = parts.path or "/"
+    if parts.query:
+        path += "?" + parts.query
+    return parts.scheme, host_ascii, port, path
+
+
+def resolve_public(host, port):
+    infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+    ips = []
+    for info in infos:
+        ip = info[4][0]
+        if ip not in ips:
+            ips.append(ip)
+    if not ips or not all(is_public_ip(ip) for ip in ips):
+        raise ValueError("that host does not resolve to a public address")
+    return ips
+
+
+def extract_title(body):
+    m = re.search(rb"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+    if not m:
+        return ""
+    text = re.sub(rb"<[^>]+>", b"", m.group(1))
+    return text.decode("utf-8", "replace").strip()[:200]
+
+
+def _fetch_once(scheme, host, port, path):
+    ip = resolve_public(host, port)[0]
+    started = time.monotonic()
+    cert_expiry = None
+    if scheme == "https":
+        ctx = ssl.create_default_context()
+        raw_sock = socket.create_connection((ip, port), timeout=8)
+        try:
+            sock = ctx.wrap_socket(raw_sock, server_hostname=host)
+        except Exception:
+            raw_sock.close()
+            raise
+        cert = sock.getpeercert() or {}
+        cert_expiry = cert.get("notAfter")
+        conn = http.client.HTTPSConnection(host, port, timeout=8)
+        conn.sock = sock
+    else:
+        conn = http.client.HTTPConnection(ip, port, timeout=8)
+    try:
+        conn.putrequest("GET", path, skip_host=True, skip_accept_encoding=True)
+        conn.putheader("Host", host)
+        conn.putheader("User-Agent",
+                       "SiteWatch-Checker/1.0 (+https://csv.mybug.dev/sitewatch.html)")
+        conn.putheader("Accept", "text/html,*/*;q=0.5")
+        conn.putheader("Accept-Encoding", "identity")
+        conn.putheader("Connection", "close")
+        conn.endheaders()
+        resp = conn.getresponse()
+        body = resp.read(262144)
+        headers = {k.lower(): v for k, v in resp.getheaders()}
+        return {
+            "status": resp.status,
+            "headers": headers,
+            "body": body,
+            "latency_ms": round((time.monotonic() - started) * 1000),
+            "cert_expiry": cert_expiry,
+        }
+    finally:
+        conn.close()
+
+
+def check_website(raw_url):
+    scheme, host, port, path = validate_url_syntax(raw_url)
+    url = f"{scheme}://{host}{path}"
+    redirects = []
+    for _ in range(4):
+        result = _fetch_once(scheme, host, port, path)
+        location = result["headers"].get("location", "")
+        if result["status"] in (301, 302, 303, 307, 308) and location:
+            redirects.append({"url": url, "status": result["status"]})
+            url = urljoin(url, location)
+            scheme, host, port, path = validate_url_syntax(url)
+            continue
+        break
+    headers = result["headers"]
+    present = [h for h in SECURITY_HEADERS if h in headers]
+    ssl_days = None
+    if result["cert_expiry"]:
+        try:
+            expiry = datetime.strptime(
+                result["cert_expiry"], "%b %d %H:%M:%S %Y %Z"
+            ).replace(tzinfo=timezone.utc)
+            ssl_days = (expiry - datetime.now(timezone.utc)).days
+        except ValueError:
+            ssl_days = None
+    return {
+        "url": url,
+        "status": result["status"],
+        "ok": 200 <= result["status"] < 400,
+        "latency_ms": result["latency_ms"],
+        "title": extract_title(result["body"]),
+        "redirects": redirects,
+        "security_headers": {
+            "present": present,
+            "missing": [h for h in SECURITY_HEADERS if h not in headers],
+            "score": f"{len(present)}/{len(SECURITY_HEADERS)}",
+        },
+        "ssl_days_left": ssl_days,
+        "server": headers.get("server", "")[:80],
+    }
+
+
+def rate_limited(visitor, now=None, limit=12, window=60):
+    now = time.time() if now is None else now
+    with _RATE_LOCK:
+        hits = [t for t in _RATE.get(visitor, []) if now - t < window]
+        if len(hits) >= limit:
+            _RATE[visitor] = hits
+            return True
+        hits.append(now)
+        _RATE[visitor] = hits
+        return False
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "CSVDoctor"
     sys_version = ""
@@ -95,6 +270,44 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         super().end_headers()
+
+
+    def do_GET(self):
+        if urlsplit(self.path).path == "/api/check":
+            self.handle_check()
+            return
+        super().do_GET()
+
+    def _send_json(self, code, payload):
+        body = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def handle_check(self):
+        now = datetime.now(timezone.utc)
+        ip = (self.headers.get("CF-Connecting-IP")
+              or (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+              or self.client_address[0])
+        visitor = visitor_hash(ip, now.strftime("%Y-%m-%d"))
+        if rate_limited(visitor):
+            self._send_json(429, {"error": "Too many checks - wait a minute and retry."})
+            return
+        params = dict(parse_qsl(urlsplit(self.path).query))
+        if not _CHECK_SEM.acquire(blocking=False):
+            self._send_json(429, {"error": "Checker is busy - retry in a few seconds."})
+            return
+        try:
+            self._send_json(200, check_website(params.get("url", "")))
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)})
+        except (OSError, ssl.SSLError, http.client.HTTPException):
+            self._send_json(502, {"error": "Could not reach that site (DNS, TLS or timeout)."})
+        finally:
+            _CHECK_SEM.release()
 
     def log_message(self, fmt, *args):  # silence default access log
         pass
