@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convert CSV to NDJSON (JSON Lines) | CSV Doctor</title>
-<meta name="description" content="Turn each CSV row into one JSON object per line for log pipelines, BigQuery, Elasticsearch and streaming imports.">
+<meta name="description" content="Free in-browser CSV to NDJSON converter: one JSON object per line for log pipelines, BigQuery and Elasticsearch. Leading-zero IDs stay text; nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/convert-csv-to-ndjson.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Convert CSV to NDJSON (JSON Lines) | CSV Doctor">
-<meta property="og:description" content="Turn each CSV row into one JSON object per line for log pipelines, BigQuery, Elasticsearch and streaming imports.">
+<meta property="og:description" content="Free in-browser CSV to NDJSON converter: one JSON object per line for log pipelines, BigQuery and Elasticsearch. Leading-zero IDs stay text; nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/convert-csv-to-ndjson.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Convert CSV to NDJSON (JSON Lines) | CSV Doctor">
-<meta name="twitter:description" content="Turn each CSV row into one JSON object per line for log pipelines, BigQuery, Elasticsearch and streaming imports.">
+<meta name="twitter:description" content="Free in-browser CSV to NDJSON converter: one JSON object per line for log pipelines, BigQuery and Elasticsearch. Leading-zero IDs stay text; nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,16 @@
 <h1>Convert CSV to NDJSON (JSON Lines)</h1>
 <p>Data pipelines increasingly want NDJSON — newline-delimited JSON, one object per line — because it streams: a loader can process row one million without holding the whole file in memory, and a corrupt line does not kill the batch.</p>
 <p>Converting CSV to NDJSON maps the header row to object keys and emits one JSON object per data row. The decisions that matter are typing (is 120 a number or a string?), empty cells (null or &quot;&quot;?), and escaping, which JSON handles strictly.</p>
+<section data-ndjson-converter aria-label="Convert CSV to NDJSON right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert CSV to NDJSON right here — free, in your browser</h2>
+<p class="note">Headers become keys; each row becomes one compact JSON object on its own line. Comma, semicolon and tab delimiters are auto-detected. Leading-zero codes like <code>00123</code> and ID numbers longer than 15 digits stay strings so they keep matching your source system; duplicate or blank headers are renamed so no column is lost. Nothing is uploaded; the file never leaves this tab.</p>
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="id,email,score&#10;00123,anna@example.com,120&#10;00124,ben@example.com,"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,text/csv"></p>
+<p><label><input type="checkbox" data-typed checked> Infer numbers, true/false and null for empty cells (uncheck to keep every value as a string)</label></p>
+<label>NDJSON output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download .ndjson</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p class="note" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>id,email,score
@@ -78,7 +88,7 @@ Becomes:
 <p>Leading-zero IDs like 00123 become the number 123 if typed as numeric — and stop matching the source system. Keep identifier columns as strings.</p>
 <h2>A quick quality check</h2>
 <p>Line count must equal data-row count, and every line must parse as standalone JSON with the same set of keys.</p>
-<p><a class="cta" href="https://csv.mybug.dev/tools/csv-to-json.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=convert-csv-to-ndjson">Open the free CSV to JSON tool</a></p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/csv-to-json.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=convert-csv-to-ndjson">Need a JSON array instead? Open the free CSV to JSON tool</a></p>
 <h2>Frequently asked questions</h2>
 <h3>NDJSON vs a JSON array — which do I want?</h3>
 <p>NDJSON for streaming loaders and logs; a single JSON array for APIs and config-style payloads. NDJSON is also far easier to split and append.</p>
@@ -91,5 +101,114 @@ Becomes:
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_convert_csv_to_ndjson">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li><li><a href="add-prefix-to-csv-column.html">Add a prefix or suffix to a CSV column</a></li></ul></nav>
+<script>
+/* NDJSON-CONVERTER-START */
+function ndjsonDelimiter(text) {
+  var first = text.split(/\r\n|\r|\n/)[0] || '', counts = { ',': 0, ';': 0, '\t': 0 }, inQ = false;
+  for (var i = 0; i < first.length; i++) {
+    var c = first[i];
+    if (c === '"') { if (first[i + 1] === '"') i++; else inQ = !inQ; }
+    else if (!inQ && counts.hasOwnProperty(c)) counts[c]++;
+  }
+  var best = ',', bestN = counts[','];
+  if (counts[';'] > bestN) { best = ';'; bestN = counts[';']; }
+  if (counts['\t'] > bestN) best = '\t';
+  return best;
+}
+function parseCsvRowsNdjson(text, delim) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, started = false;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === delim) { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = ''; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function csvToNdjson(text, opts) {
+  var typed = !opts || opts.typed !== false;
+  var delim = ndjsonDelimiter(text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text);
+  var rows = parseCsvRowsNdjson(text, delim).filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  if (!rows.length) return { output: '', records: 0, cols: 0, ragged: 0, renamed: 0, keptText: 0, delimiter: delim };
+  var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+  var seen = Object.create(null), renamed = 0, headers = [];
+  for (var c = 0; c < cols; c++) {
+    var raw = rows[0][c] === undefined ? '' : rows[0][c].trim();
+    var h = raw || ('column_' + (c + 1));
+    if (!raw) renamed++;
+    if (seen[h]) { renamed++; var n = 2; while (seen[h + '_' + n]) n++; h = h + '_' + n; }
+    seen[h] = true; headers.push(h);
+  }
+  var ragged = 0, keptText = 0, lines = [];
+  rows.slice(1).forEach(function (r) {
+    if (r.length !== cols) ragged++;
+    var obj = Object.create(null); // a header literally named __proto__ must stay a key
+    headers.forEach(function (h, i) {
+      var v = r[i] === undefined ? '' : r[i], t = v.trim(), value;
+      if (!typed) value = v;
+      else if (t === '') value = null;
+      else if (t === 'true') value = true;
+      else if (t === 'false') value = false;
+      else if (/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(t) && t.replace(/[^0-9]/g, '').length <= 15)
+        value = Number(t);
+      else {
+        value = v;
+        if (/^-?0\d/.test(t) || /^-?\d{16,}$/.test(t)) keptText++;
+      }
+      obj[h] = value;
+    });
+    lines.push(JSON.stringify(obj));
+  });
+  return { output: lines.length ? lines.join('\n') + '\n' : '', records: rows.length - 1,
+           cols: cols, ragged: ragged, renamed: renamed, keptText: keptText, delimiter: delim };
+}
+/* NDJSON-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-ndjson-converter]');
+  if (!box) return;
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]'), typedBox = box.querySelector('[data-typed]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = csvToNdjson(input.value, { typed: !typedBox || typedBox.checked });
+      output.value = r.output;
+      var delimName = r.delimiter === '\t' ? 'tab' : (r.delimiter === ';' ? 'semicolon' : 'comma');
+      status.textContent = r.records + ' record(s), ' + r.cols + ' column(s) converted (' + delimName + ' delimiter detected); one JSON object per line.' +
+        (r.keptText ? ' ' + r.keptText + ' leading-zero/long ID value(s) kept as text so they keep matching the source system.' : '') +
+        (r.ragged ? ' Warning: ' + r.ragged + ' row(s) differ from the header width — missing cells became ' + (typedBox && typedBox.checked ? 'null' : 'empty strings') + '.' : '') +
+        (r.renamed ? ' ' + r.renamed + ' duplicate/blank header(s) renamed so no key is lost.' : '');
+    } catch (e) { output.value = ''; status.textContent = 'Could not parse: ' + e.message; }
+  }
+  input.addEventListener('input', run);
+  if (typedBox) typedBox.addEventListener('change', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'application/x-ndjson;charset=utf-8' }));
+    a.download = 'data.ndjson'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to copy yet — paste data first.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'NDJSON copied to clipboard.'; });
+  });
+  run();
+})();
+</script>
 </body>
 </html>
