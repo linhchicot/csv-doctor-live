@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "It checks shape only. Existence and permission to mail are separate questions."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The extractor on this page runs entirely in your browser tab; the file never leaves your device."
+      }
     }
   ]
 }
@@ -58,6 +66,189 @@
 <h1>Extract emails from CSV</h1>
 <p>Email addresses hide in inconvenient places: a notes column with three addresses and a phone number, a &#x27;contact&#x27; field mixing names and inboxes, an export where the address is buried after a label. Copying them out by hand is slow and quietly drops the second address in every crowded cell.</p>
 <p>Extraction scans the chosen column for address-shaped patterns, pulls out every match per cell, then normalises and deduplicates the haul. The result is a simple one-per-line list, optionally paired with the row it came from so you can trace an address back to its customer record when something looks off.</p>
+<section data-email-extract aria-label="Extract emails from a CSV right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Extract emails from your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV (or messy text) or choose a file. Nothing is uploaded: extraction runs in this tab. Every address-shaped match in a cell is pulled out — several per cell included — then lowercased and deduplicated. Shape checks reject things like <code>ana@.com</code>, <code>ana..x@example.com</code> and filename lookalikes such as <code>report@2x.png</code>; obfuscated text like <code>ana [at] example.com</code> is counted and reported, never guessed. Extraction checks shape only: it cannot tell you an inbox exists or that you have permission to mail it.</p>
+<textarea data-ee-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="name,notes&#10;Ana,&quot;Reach ana@example.com or ben@example.com after 5pm&quot;&#10;Ben,mailto:BEN@example.com" aria-label="CSV input"></textarea>
+<p><label class="note">Column to scan (name or number, blank = whole file) <input data-ee-column type="text" placeholder="notes" style="padding:6px"></label></p>
+<p class="note"><label><input data-ee-header type="checkbox" checked> First row is the header</label>
+<label><input data-ee-dedupe type="checkbox" checked> Remove duplicates (case-insensitive)</label>
+<label><input data-ee-source type="checkbox"> Include source row as CSV</label></p>
+<p><button data-ee-run type="button" class="cta" style="border:0;cursor:pointer">Extract emails</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-ee-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-ee-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Extracted addresses</h3>
+<textarea data-ee-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Extracted email addresses" placeholder="Extracted addresses will appear here, one per line"></textarea>
+<p><button data-ee-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download list</button>
+<button data-ee-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy list</button></p>
+</section>
+<script>
+/* EMAIL-EXTRACT-START */
+var MicroCsvEmailExtract = (function () {
+  var MAX_ROWS = 20000;
+  var FILE_TLDS = { png: 1, jpg: 1, jpeg: 1, gif: 1, svg: 1, webp: 1, ico: 1, css: 1, js: 1, json: 1, pdf: 1, zip: 1, mp4: 1, mp3: 1, woff: 1, woff2: 1, ttf: 1 };
+  function detectDelimiter(text) {
+    var lines = text.split(/\r\n|\r|\n/).slice(0, 5), best = ',', bestScore = -1;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      var score = 0;
+      lines.forEach(function (line) {
+        var inQ = false, n = 0;
+        for (var i = 0; i < line.length; i++) {
+          var c = line[i];
+          if (c === '"') { if (inQ && line[i + 1] === '"') i++; else inQ = !inQ; }
+          else if (c === d && !inQ) n++;
+        }
+        score += n;
+      });
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function parseCsv(text, delim) {
+    var rows = [], row = [], cell = '', inQ = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQ) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') inQ = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: inQ };
+  }
+  function validShape(addr) {
+    if (addr.length > 254) return false;
+    var at = addr.lastIndexOf('@');
+    var local = addr.slice(0, at), domain = addr.slice(at + 1);
+    if (!local || local.length > 64) return false;
+    if (local[0] === '.' || local[local.length - 1] === '.' || local.indexOf('..') !== -1) return false;
+    var labels = domain.split('.');
+    if (labels.length < 2) return false;
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      if (!l || l.length > 63 || l[0] === '-' || l[l.length - 1] === '-') return false;
+    }
+    var tld = labels[labels.length - 1];
+    if (!/^[A-Za-z]{2,}$/.test(tld)) return false;
+    return true;
+  }
+  function extract(text, opts) {
+    opts = opts || {};
+    var warnings = [];
+    var stats = { rowsScanned: 0, cellsScanned: 0, atSigns: 0, found: 0, unique: 0, duplicates: 0, rejected: 0, suspicious: 0, obfuscated: 0, delimiter: ',' };
+    if (!text || !String(text).trim()) { warnings.push('Paste some CSV first.'); return { output: '', emails: [], stats: stats, warnings: warnings }; }
+    text = String(text).replace(/^\uFEFF/, '');
+    stats.delimiter = detectDelimiter(text);
+    var parsed = parseCsv(text, stats.delimiter);
+    var rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the last rows may be merged.');
+    if (rows.length > MAX_ROWS) { warnings.push('Only the first ' + MAX_ROWS + ' rows were scanned.'); rows = rows.slice(0, MAX_ROWS); }
+    var header = opts.header !== false;
+    var colIdx = -1;
+    var colSpec = String(opts.column == null ? '' : opts.column).trim();
+    if (colSpec !== '') {
+      if (/^\d+$/.test(colSpec)) colIdx = parseInt(colSpec, 10) - 1;
+      else if (rows.length) {
+        var heads = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+        colIdx = heads.indexOf(colSpec.toLowerCase());
+        if (colIdx === -1) {
+          warnings.push('Column "' + colSpec + '" not found. Headers seen: ' + rows[0].join(', ') + '.');
+          return { output: '', emails: [], stats: stats, warnings: warnings };
+        }
+        header = true;
+      }
+    }
+    var startRow = header && rows.length ? 1 : 0;
+    var seen = {}, emails = [];
+    var re = /[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+    for (var r = startRow; r < rows.length; r++) {
+      var cells = colIdx >= 0 ? [rows[r][colIdx] == null ? '' : rows[r][colIdx]] : rows[r];
+      stats.rowsScanned++;
+      for (var ci = 0; ci < cells.length; ci++) {
+        var cellText = String(cells[ci]);
+        stats.cellsScanned++;
+        stats.atSigns += (cellText.match(/@/g) || []).length;
+        stats.obfuscated += (cellText.match(/[\[(]\s*at\s*[\])]/gi) || []).length;
+        var m;
+        re.lastIndex = 0;
+        while ((m = re.exec(cellText)) !== null) {
+          var raw = m[0].replace(/^[.!#$%&'*+\/=?^_`{|}~-]+/, '').replace(/[.!#$%&'*+\/=?^_`{|}~-]+$/, '');
+          if (!validShape(raw)) { stats.rejected++; continue; }
+          var tld = raw.slice(raw.lastIndexOf('.') + 1).toLowerCase();
+          if (FILE_TLDS[tld]) { stats.suspicious++; continue; }
+          stats.found++;
+          var norm = raw.toLowerCase();
+          if (opts.dedupe !== false && seen[norm]) { stats.duplicates++; continue; }
+          seen[norm] = true;
+          emails.push({ email: norm, sourceRow: r + 1 });
+        }
+      }
+    }
+    stats.unique = emails.length;
+    if (stats.suspicious) warnings.push(stats.suspicious + ' filename lookalike(s) like report@2x.png were skipped.');
+    if (stats.rejected) warnings.push(stats.rejected + ' address-shaped match(es) failed shape checks and were skipped.');
+    if (stats.obfuscated) warnings.push(stats.obfuscated + ' obfuscated "[at]" address(es) were not guessed; handle them deliberately.');
+    var unaccounted = stats.atSigns - stats.found - stats.rejected - stats.suspicious;
+    if (unaccounted > 0) warnings.push(unaccounted + ' "@" sign(s) produced no address; check those cells by hand.');
+    var output;
+    if (opts.includeSource) {
+      output = 'email,source_row\n' + emails.map(function (e) { return e.email + ',' + e.sourceRow; }).join('\n');
+      if (emails.length) output += '\n';
+    } else {
+      output = emails.map(function (e) { return e.email; }).join('\n');
+      if (emails.length) output += '\n';
+    }
+    return { output: output, emails: emails, stats: stats, warnings: warnings };
+  }
+  return { extract: extract };
+})();
+/* EMAIL-EXTRACT-END */
+(function () {
+  var root = document.querySelector('[data-email-extract]');
+  if (!root) return;
+  var input = root.querySelector('[data-ee-input]'), output = root.querySelector('[data-ee-output]');
+  var status = root.querySelector('[data-ee-status]');
+  var last = '';
+  function run() {
+    var r = MicroCsvEmailExtract.extract(input.value, {
+      column: root.querySelector('[data-ee-column]').value,
+      header: root.querySelector('[data-ee-header]').checked,
+      dedupe: root.querySelector('[data-ee-dedupe]').checked,
+      includeSource: root.querySelector('[data-ee-source]').checked
+    });
+    last = r.output; output.value = r.output;
+    status.textContent = r.stats.rowsScanned + ' row(s) scanned, ' + r.stats.found + ' address(es) found, ' +
+      r.stats.unique + ' in the list' + (r.stats.duplicates ? ', ' + r.stats.duplicates + ' duplicate(s) removed' : '') +
+      '. ' + r.warnings.join(' ');
+  }
+  root.querySelector('[data-ee-run]').addEventListener('click', run);
+  ['[data-ee-column]', '[data-ee-header]', '[data-ee-dedupe]', '[data-ee-source]'].forEach(function (sel) {
+    root.querySelector(sel).addEventListener('change', function () { if (input.value.trim()) run(); });
+  });
+  root.querySelector('[data-ee-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'File is over 5 MB; paste a smaller extract instead.'; return; }
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  root.querySelector('[data-ee-download]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Extract first, then download.'; return; }
+    var isCsv = last.indexOf('email,source_row') === 0;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last], { type: isCsv ? 'text/csv' : 'text/plain' }));
+    a.download = isCsv ? 'emails.csv' : 'emails.txt'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  root.querySelector('[data-ee-copy]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Extract first, then copy.'; return; }
+    navigator.clipboard.writeText(last).then(function () { status.textContent = 'List copied.'; });
+  });
+})();
+</script>
+
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>notes: &quot;Reach Ana at ana@example.com or ben@example.com after 5pm&quot;
@@ -82,6 +273,8 @@ Extracted: ana@example.com, ben@example.com — two rows, not one.</pre>
 <p>They should be, after lowercasing, while optionally keeping the source row for traceability.</p>
 <h3>Does extraction validate addresses?</h3>
 <p>It checks shape only. Existence and permission to mail are separate questions.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The extractor on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_extract_emails_from_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
