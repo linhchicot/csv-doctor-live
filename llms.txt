@@ -7,13 +7,14 @@
 - [CSV Doctor Live — Drop a messy CSV. See exactly what gets fixed.](https://csv.mybug.dev/): Duplicates, broken emails, mixed dates, $1,299.00 amounts — cleaned in your browser. Your file never leaves your computer. Every removed row explained.
 - [SiteWatch — 24/7 Website Monitoring, Change & SSL Alerts | CSV Doctor](https://csv.mybug.dev/sitewatch.html): SiteWatch checks your public website every 10 minutes for downtime, content changes, SSL expiry and missing security headers. Alerts + weekly report. Pilot $15.
 - [SiteWatch Sample Report — Real Monitoring Data | CSV Doctor](https://csv.mybug.dev/sitewatch-sample-report.html): A real SiteWatch sample report from stored probe records: uptime, latency p50/p95, SSL countdown, security headers and content changes for 3 targets.
-- [Python Automation Toolkits — CSV Cleanup, 30 Recipes & AI Memory | CSV Doctor](https://csv.mybug.dev/products.html): Four offline-first toolkits ($19–$39, one-time) plus SiteWatch, a 7-day website-monitoring pilot for $15. CSV cleanup, AI memory, 30 Python recipes.
+- [Python Automation Toolkits — CSV Cleanup, 30 Recipes & AI Memory | CSV Doctor](https://csv.mybug.dev/products.html): Four offline-first toolkits ($19–$39, one-time) plus SiteWatch monitoring: $15 pilot or $29/month Starter. CSV cleanup, AI memory, 30 Python recipes.
 
 ## Products (Gumroad)
 
 - [CSV Cleanup Toolkit — $19](https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&utm_medium=llms&utm_campaign=llms_toolkit): offline batch CSV cleanup scripts with a rejection report.
 - [Operator Pack — $29](https://chicotlinh.gumroad.com/l/operator-pack?utm_source=csv.mybug.dev&utm_medium=llms&utm_campaign=llms_operator): CSV Cleanup Toolkit plus Personal Agent Starter Kit bundle.
 - [SiteWatch 7-Day Pilot — $15](https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&utm_medium=llms&utm_campaign=llms_sitewatch): 7 days of website uptime/content-change monitoring with email/webhook alerts, limited to 10 slots.
+- [SiteWatch Starter — $29/month](https://chicotlinh.gumroad.com/l/uasea?utm_source=csv.mybug.dev&utm_medium=llms&utm_campaign=llms_sitewatch_starter): ongoing 1-site uptime/content-change/SSL monitoring with email/webhook alerts and weekly report; cancel anytime. Pilot does not auto-renew into it.
 
 ## All free tools and guides
 
