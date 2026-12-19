@@ -1,17 +1,17 @@
 # SiteWatch sample report (live demo data)
 
-Generated: 2026-12-19T06:20:42+00:00  ·  Data window: 2026-12-18T23:02:56+00:00 → 2026-12-19T06:18:57+00:00  ·  Probes: 153 across 3 target(s)
+Generated: 2026-12-19T06:52:12+00:00  ·  Data window: 2026-12-18T23:02:56+00:00 → 2026-12-19T06:50:36+00:00  ·  Probes: 162 across 3 target(s)
 
 > Every number below comes from stored probe records (SQLite time-series), not from a one-off check. Sample reports cover only the window shown.
 
 ## csv.mybug.dev (own site) — https://csv.mybug.dev/
 
-- Uptime in window: **51/51 probes OK (100.0%)**
-- Latency ms: p50 **93.5**, p95 **143.1**, min 41.9, max 198.5
+- Uptime in window: **54/54 probes OK (100.0%)**
+- Latency ms: p50 **94.5**, p95 **142.0**, min 41.9, max 198.5
 - Last status: 200 · title: 'CSV Doctor Live — Drop a messy CSV. See exactly what gets fixed.' · server: cloudflare · body: 26692 bytes · content hash: `4ad7dc65465513e9`
 - TLS certificate: 40 days left (expires 2027-01-28)
 - Body read: complete
-- Security headers present: referrer-policy, strict-transport-security, x-content-type-options, x-frame-options (4/5)
+- Security headers present: content-security-policy, referrer-policy, strict-transport-security, x-content-type-options, x-frame-options (5/5)
 
 ### Changes / anomalies detected
 - `2026-12-18T23:13:49+00:00` **[info] content_change** — hash 5201ed438bec7678 -> 1243b60233b7f914, size 25120 -> 25509 bytes
@@ -23,9 +23,9 @@ Generated: 2026-12-19T06:20:42+00:00  ·  Data window: 2026-12-18T23:02:56+00:00
 
 ## Hacker News API (public) — https://hacker-news.firebaseio.com/v0/maxitem.json
 
-- Uptime in window: **51/51 probes OK (100.0%)**
-- Latency ms: p50 **268.0**, p95 **318.9**, min 241.5, max 329.5
-- Last status: 200 · title: None · server: nginx · body: 8 bytes · content hash: `fb981ccfba7ced2b`
+- Uptime in window: **54/54 probes OK (100.0%)**
+- Latency ms: p50 **269.3**, p95 **322.1**, min 241.5, max 552.2
+- Last status: 200 · title: None · server: nginx · body: 8 bytes · content hash: `ca027baf0e5beae0`
 - TLS certificate: 44 days left (expires 2027-02-01)
 - Body read: complete
 - Security headers present: strict-transport-security (1/5)
@@ -78,11 +78,14 @@ Generated: 2026-12-19T06:20:42+00:00  ·  Data window: 2026-12-18T23:02:56+00:00
 - `2026-12-19T05:57:29+00:00` **[info] content_change** — hash 1f3eabda94e90df4 -> c741a2e640693c94, size 8 -> 8 bytes
 - `2026-12-19T06:08:14+00:00` **[info] content_change** — hash c741a2e640693c94 -> 3f5439499ccd11d1, size 8 -> 8 bytes
 - `2026-12-19T06:18:57+00:00` **[info] content_change** — hash 3f5439499ccd11d1 -> fb981ccfba7ced2b, size 8 -> 8 bytes
+- `2026-12-19T06:29:30+00:00` **[info] content_change** — hash fb981ccfba7ced2b -> 3c92e1bacc2acc66, size 8 -> 8 bytes
+- `2026-12-19T06:40:03+00:00` **[info] content_change** — hash 3c92e1bacc2acc66 -> 024eda7f3123fb56, size 8 -> 8 bytes
+- `2026-12-19T06:50:35+00:00` **[info] content_change** — hash 024eda7f3123fb56 -> ca027baf0e5beae0, size 8 -> 8 bytes
 
 ## Wikipedia REST API (public) — https://en.wikipedia.org/api/rest_v1/page/summary/Website_monitoring
 
-- Uptime in window: **51/51 probes OK (100.0%)**
-- Latency ms: p50 **90.1**, p95 **119.6**, min 63.2, max 193.0
+- Uptime in window: **54/54 probes OK (100.0%)**
+- Latency ms: p50 **90.1**, p95 **117.7**, min 63.2, max 193.0
 - Last status: 200 · title: None · server: production-tls · body: 2356 bytes · content hash: `ceeedcf16302a36f`
 - TLS certificate: 74 days left (expires 2027-03-03)
 - Body read: complete

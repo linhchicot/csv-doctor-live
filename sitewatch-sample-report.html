@@ -41,24 +41,24 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <body>
 <main>
 <h1>SiteWatch sample report (live demo data)</h1>
-<p class="sub">Generated <strong>2026-12-19 06:20 UTC</strong> · Data window <strong>2026-12-18 23:02 UTC → 2026-12-19 06:18 UTC</strong> (7h 16m) · <strong>153 probes</strong> across 3 targets, one check every 10 minutes.</p>
+<p class="sub">Generated <strong>2026-12-19 06:52 UTC</strong> · Data window <strong>2026-12-18 23:02 UTC → 2026-12-19 06:50 UTC</strong> (7h 48m) · <strong>162 probes</strong> across 3 targets, one check every 10 minutes.</p>
 <div class="note"><p>Every number below comes from stored probe records (SQLite time-series) on our own server, not from a one-off check. This sample covers only the window shown — a paid pilot report covers your full 7 or 30 days. Prefer plain text? <a href="sitewatch-sample-report.md">Same report as Markdown</a>.</p></div>
 
 <h2>Summary</h2>
 <table>
 <tr><th>Target</th><th>Uptime</th><th>Latency p50 / p95</th><th>SSL</th><th>Security headers</th><th>Changes</th></tr>
-<tr><td><strong>csv.mybug.dev</strong> (our site)</td><td>51/51 OK (100%)</td><td>93.5 ms / 143.1 ms</td><td>40 days left (expires 2027-01-28)</td><td>4/5</td><td>6 content changes (our deploys)</td></tr>
-<tr><td><strong>Hacker News API</strong> (public)</td><td>51/51 OK (100%)</td><td>268.0 ms / 318.9 ms</td><td>44 days left (expires 2027-02-01)</td><td>1/5</td><td>47 content changes (max-item increments)</td></tr>
-<tr><td><strong>Wikipedia REST API</strong> (public)</td><td>51/51 OK (100%)</td><td>90.1 ms / 119.6 ms</td><td>74 days left (expires 2027-03-03)</td><td>5/5</td><td>None</td></tr>
+<tr><td><strong>csv.mybug.dev</strong> (our site)</td><td>54/54 OK (100%)</td><td>94.5 ms / 142.0 ms</td><td>40 days left (expires 2027-01-28)</td><td>5/5</td><td>6 content changes (our deploys)</td></tr>
+<tr><td><strong>Hacker News API</strong> (public)</td><td>54/54 OK (100%)</td><td>269.3 ms / 322.1 ms</td><td>44 days left (expires 2027-02-01)</td><td>1/5</td><td>50 content changes (max-item increments)</td></tr>
+<tr><td><strong>Wikipedia REST API</strong> (public)</td><td>54/54 OK (100%)</td><td>90.1 ms / 117.7 ms</td><td>74 days left (expires 2027-03-03)</td><td>5/5</td><td>None</td></tr>
 </table>
 
 <h2>csv.mybug.dev (own site)</h2>
 <ul>
-<li>Uptime in window: <strong>51/51 probes OK (100.0%)</strong></li>
-<li>Latency: p50 <strong>93.5 ms</strong>, p95 <strong>143.1 ms</strong>, min 41.9, max 198.5</li>
+<li>Uptime in window: <strong>54/54 probes OK (100.0%)</strong></li>
+<li>Latency: p50 <strong>94.5 ms</strong>, p95 <strong>142.0 ms</strong>, min 41.9, max 198.5</li>
 <li>Last status: 200 · server: cloudflare · body: 26,692 bytes · content hash <code>4ad7dc65465513e9</code></li>
 <li>TLS certificate: 40 days left (expires 2027-01-28)</li>
-<li>Security headers present (4/5): referrer-policy, strict-transport-security, x-content-type-options, x-frame-options — <strong>still missing CSP</strong>, flagged for us to fix (X-Frame-Options was added after the earlier sample flagged it)</li>
+<li>Security headers present (5/5): content-security-policy, referrer-policy, strict-transport-security, x-content-type-options, x-frame-options — the earlier sample flagged missing X-Frame-Options, then CSP; both are now fixed and verified by probe</li>
 </ul>
 <h3>Changes detected</h3>
 <ul>
@@ -73,18 +73,18 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 
 <h2>Hacker News API (public)</h2>
 <ul>
-<li>Uptime in window: <strong>51/51 probes OK (100.0%)</strong></li>
-<li>Latency: p50 <strong>268.0 ms</strong>, p95 <strong>318.9 ms</strong>, min 241.5, max 329.5</li>
+<li>Uptime in window: <strong>54/54 probes OK (100.0%)</strong></li>
+<li>Latency: p50 <strong>269.3 ms</strong>, p95 <strong>322.1 ms</strong>, min 241.5, max 552.2</li>
 <li>Last status: 200 · server: nginx · body: 8 bytes</li>
 <li>TLS certificate: 44 days left (expires 2027-02-01)</li>
 <li>Security headers present (1/5): strict-transport-security</li>
-<li>47 content changes in the window, each timestamped to the second (the API's max-item counter incrementing) — full hash-by-hash log in the <a href="sitewatch-sample-report.md">Markdown version</a>.</li>
+<li>50 content changes in the window, each timestamped to the second (the API's max-item counter incrementing) — full hash-by-hash log in the <a href="sitewatch-sample-report.md">Markdown version</a>.</li>
 </ul>
 
 <h2>Wikipedia REST API (public)</h2>
 <ul>
-<li>Uptime in window: <strong>51/51 probes OK (100.0%)</strong></li>
-<li>Latency: p50 <strong>90.1 ms</strong>, p95 <strong>119.6 ms</strong>, min 63.2, max 193.0</li>
+<li>Uptime in window: <strong>54/54 probes OK (100.0%)</strong></li>
+<li>Latency: p50 <strong>90.1 ms</strong>, p95 <strong>117.7 ms</strong>, min 63.2, max 193.0</li>
 <li>Last status: 200 · body: 2,356 bytes</li>
 <li>TLS certificate: 74 days left (expires 2027-03-03)</li>
 <li>Security headers present (5/5): content-security-policy, referrer-policy, strict-transport-security, x-content-type-options, x-frame-options</li>
