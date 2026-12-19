@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convert CSV to fixed-width text | CSV Doctor</title>
-<meta name="description" content="Turn CSV rows into fixed-width text lines for legacy imports, with column widths, padding and truncation rules stated up front.">
+<meta name="description" content="Free in-browser tool: convert CSV to fixed-width text with auto or custom column widths, space/zero padding and over-length warnings. Nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-to-fixed-width-text.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Convert CSV to fixed-width text | CSV Doctor">
-<meta property="og:description" content="Turn CSV rows into fixed-width text lines for legacy imports, with column widths, padding and truncation rules stated up front.">
+<meta property="og:description" content="Free in-browser tool: convert CSV to fixed-width text with auto or custom column widths, space/zero padding and over-length warnings. Nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-to-fixed-width-text.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Convert CSV to fixed-width text | CSV Doctor">
-<meta name="twitter:description" content="Turn CSV rows into fixed-width text lines for legacy imports, with column widths, padding and truncation rules stated up front.">
+<meta name="twitter:description" content="Free in-browser tool: convert CSV to fixed-width text with auto or custom column widths, space/zero padding and over-length warnings. Nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "Usually not — but confirm with the receiver; some specs include a header or trailer record."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The converter on this page runs entirely in your browser tab; the file never leaves your device."
+      }
     }
   ]
 }
@@ -58,6 +66,253 @@
 <h1>Convert CSV to fixed-width text</h1>
 <p>Banks, payroll systems and older ERPs still ask for fixed-width files: every field padded to an exact width, no delimiters, position is meaning.</p>
 <p>Converting CSV to fixed-width means choosing a width per column, padding text with spaces (usually on the right) and numbers with zeros or spaces (usually on the left), and deciding what happens when a value is longer than its slot — truncate, or fail loudly.</p>
+<section data-fixed aria-label="Convert CSV to fixed-width text right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert your CSV to fixed-width right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: conversion runs in this tab. Delimiter (comma, semicolon, tab, pipe) is auto-detected and quoted cells are honoured; line breaks inside cells become a single space (counted below), because fixed-width is one line per row. Widths are automatic (longest value per column) or type your receiver's spec, e.g. <code>4,10,8</code>. Values longer than a custom width are <strong>never silently truncated</strong>: they are flagged, and download stays blocked until you widen the spec or explicitly tick truncate. Leading-zero IDs like <code>00123</code> are kept as text, never parsed as numbers. Widths count Unicode code points, so wide/combining characters may not line up in every receiver — check its spec.</p>
+<textarea data-fw-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="id,name,amount&#10;1,Anna,1200&#10;7,Ben,95" aria-label="CSV input"></textarea>
+<p><label>Custom widths (blank = auto) <input data-fw-widths type="text" size="18" placeholder="4,10,8" aria-label="Custom column widths, comma separated"></label>
+<label>Alignment <select data-fw-align aria-label="Alignment"><option value="auto">Auto (numbers right, text left)</option><option value="left">All left</option><option value="right">All right</option></select></label>
+<label>Numeric padding <select data-fw-pad aria-label="Numeric padding character"><option value="zero">Zero-pad numbers</option><option value="space">Space-pad numbers</option></select></label></p>
+<p><label><input data-fw-header type="checkbox"> Include header row</label>
+<label><input data-fw-truncate type="checkbox"> Truncate over-length values (explicit opt-in)</label></p>
+<p><button data-fw-run type="button" class="cta" style="border:0;cursor:pointer">Convert to fixed-width</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-fw-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-fw-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Layout spec (give this to the receiver)</h3>
+<pre data-fw-spec aria-label="Column layout specification">Column layout will appear here</pre>
+<h3 style="margin-bottom:4px">Preview with ruler</h3>
+<pre data-fw-ruler aria-label="Position ruler"></pre>
+<textarea data-fw-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Fixed-width output" placeholder="Your fixed-width text will appear here"></textarea>
+<p><button data-fw-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download .txt</button>
+<button data-fw-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy output</button></p>
+</section>
+<script>
+/* FIXED-WIDTH-START */
+var MicroCsvFixedWidth = (function () {
+  var MAX_ROWS = 20000;
+  function cp(s) { return Array.from(String(s)); }
+  function cpLen(s) { return cp(s).length; }
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) { c = firstLine[i];
+      if (c === '"') { if (inQuotes && firstLine[i+1] === '"') i++; else inQuotes = !inQuotes; }
+      else if (!inQuotes && c in counts) counts[c]++; }
+    var best = ',', bestCount = 0;
+    [',',';','\t','|'].forEach(function(d){ if (counts[d] > bestCount) { best = d; bestCount = counts[d]; } });
+    return best;
+  }
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    function endField() { row.push(field); field = ''; }
+    function endRow() { endField(); rows.push(row); row = []; }
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
+        else field += c;
+      }
+      else if (c === '"' && field === '') inQuotes = true;
+      else if (c === delimiter) endField();
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; endRow(); }
+      else field += c;
+    }
+    if (field !== '' || row.length) endRow();
+    if (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    return rows;
+  }
+  function isNumeric(v) { return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(String(v).trim()); }
+  function parseWidths(input, columns) {
+    if (input == null || (typeof input === 'string' && input.trim() === '')) return null;
+    var parts = Array.isArray(input) ? input : String(input).split(/[\s,;]+/).filter(function(p){ return p !== ''; });
+    var widths = [], i, n;
+    for (i = 0; i < parts.length; i++) {
+      n = Number(parts[i]);
+      if (!/^\d+$/.test(String(parts[i]).trim()) || !isFinite(n) || n < 1)
+        return { error: 'Widths must be positive whole numbers like 4,10,8 — "' + parts[i] + '" is not one.' };
+      widths.push(n);
+    }
+    if (widths.length !== columns)
+      return { error: 'You gave ' + widths.length + ' width(s) but the CSV has ' + columns + ' column(s). Give exactly one width per column, e.g. ' + widths.concat(new Array(Math.max(0, columns - widths.length)).fill(10)).slice(0, columns).join(',') + '.' };
+    return widths;
+  }
+  function padCell(value, width, align, padChar) {
+    var chars = cp(value), missing = width - chars.length, pad;
+    if (missing <= 0) return value;
+    if (align === 'right' && padChar === '0' && /^[+-]/.test(value)) {
+      // keep the sign first: -0012, never 000-12
+      return value[0] + new Array(missing + 1).join('0') + cp(value).slice(1).join('');
+    }
+    pad = new Array(missing + 1).join(padChar);
+    return align === 'right' ? pad + value : value + pad;
+  }
+  function ruler(total) {
+    var tens = '', ones = '', i;
+    for (i = 1; i <= total; i++) { tens += Math.floor(i / 10) % 10; ones += i % 10; }
+    return tens.replace(/\s+$/, '') + '\n' + ones;
+  }
+  function convertCsv(text, options) {
+    options = options || {};
+    var alignOpt = options.alignment || 'auto';
+    var padOpt = options.padNumeric || 'zero';
+    var includeHeader = !!options.includeHeader;
+    var truncate = !!options.truncate;
+    if (!String(text || '').replace(/^\uFEFF/, '').trim())
+      return { error: 'Paste some CSV first — the input is empty.' };
+    var delimiter = detectDelimiter(text);
+    var raw = parseCsv(text, delimiter);
+    var stats = { rows: 0, columns: 0, delimiter: delimiter, ragged: 0, blankSkipped: 0,
+      newlinesReplaced: 0, overLength: 0, truncated: 0, specLength: 0, maxLineLength: 0,
+      allSameLength: true, roundTripOk: false };
+    var rows = [];
+    raw.forEach(function(r) {
+      if (r.length === 1 && r[0].trim() === '') { stats.blankSkipped++; return; }
+      rows.push(r.map(function(cell) {
+        return String(cell).replace(/\r\n|\r|\n/g, function() { stats.newlinesReplaced++; return ' '; });
+      }));
+    });
+    if (!rows.length) return { error: 'No rows found — the input is empty or all blank lines.' };
+    var header = rows[0], data = rows.slice(1);
+    if (!data.length && !includeHeader)
+      return { error: 'Header only: there are no data rows. Tick "Include header row" to convert the header itself.' };
+    if (data.length > MAX_ROWS)
+      return { error: 'That is over the ' + MAX_ROWS + ' row free limit. The $19 Toolkit runs offline with no row limit.' };
+    var columns = rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
+    stats.columns = columns;
+    rows.forEach(function(r){ if (r.length !== header.length) stats.ragged++; });
+    function norm(r) { var out = r.slice(); while (out.length < columns) out.push(''); return out; }
+    header = norm(header); data = data.map(norm);
+    var outRows = includeHeader ? [header].concat(data) : data;
+    // numeric per column, judged on data rows only; values stay strings (00123 preserved)
+    var numeric = [];
+    for (var c = 0; c < columns; c++) {
+      var seen = false, allNum = true;
+      data.forEach(function(r){ var v = r[c].trim(); if (v !== '') { seen = true; if (!isNumeric(v)) allNum = false; } });
+      numeric.push(seen && allNum);
+    }
+    var parsed = parseWidths(options.widths, columns);
+    if (parsed && parsed.error) return parsed;
+    var widths = parsed;
+    if (!widths) {
+      widths = [];
+      for (c = 0; c < columns; c++) {
+        var max = 1;
+        outRows.forEach(function(r){ max = Math.max(max, cpLen(r[c])); });
+        widths.push(max);
+      }
+    }
+    var spec = [], start = 1;
+    for (c = 0; c < columns; c++) {
+      var align = alignOpt === 'auto' ? (numeric[c] ? 'right' : 'left') : alignOpt;
+      // zero-padding only ever pads on the left of a numeric value; text and
+      // left-aligned fields space-pad (zero-padding right would change the value)
+      var padChar = (padOpt === 'zero' && numeric[c] && align === 'right') ? '0' : ' ';
+      spec.push({ column: c + 1, name: header[c].trim() || ('column' + (c + 1)),
+        start: start, end: start + widths[c] - 1, width: widths[c],
+        align: align, pad: padChar === '0' ? 'zero' : 'space', numeric: numeric[c] });
+      start += widths[c];
+    }
+    stats.specLength = start - 1;
+    var overExamples = [], lines = [], paddedRows = [];
+    outRows.forEach(function(r, ri) {
+      var padded = r.map(function(cell, ci) {
+        var w = widths[ci], len = cpLen(cell), v = cell;
+        if (len > w) {
+          stats.overLength++;
+          if (overExamples.length < 5) overExamples.push({ row: ri + (includeHeader ? 1 : 2),
+            column: ci + 1, name: spec[ci].name, length: len, width: w, value: cell });
+          if (truncate) { v = cp(cell).slice(0, w).join(''); stats.truncated++; }
+        }
+        return padCell(v, w, spec[ci].align, spec[ci].pad === 'zero' ? '0' : ' ');
+      });
+      paddedRows.push(padded);
+      lines.push(padded.join(''));
+    });
+    stats.rows = lines.length;
+    stats.maxLineLength = lines.reduce(function(m, l){ return Math.max(m, cpLen(l)); }, 0);
+    stats.allSameLength = lines.every(function(l){ return cpLen(l) === stats.specLength; });
+    // round-trip self-check: slicing each line at the spec offsets must
+    // reproduce the padded cells exactly (fails honestly when an
+    // untruncated over-length value has shifted the offsets)
+    stats.roundTripOk = lines.every(function(line, ri) {
+      var chars = cp(line);
+      return spec.every(function(s, ci) {
+        return chars.slice(s.start - 1, s.end).join('') === paddedRows[ri][ci];
+      });
+    });
+    var specText = spec.map(function(s){
+      return s.column + '. ' + s.name + ': positions ' + s.start + '-' + s.end +
+        ' (width ' + s.width + ', ' + s.align + '-aligned, ' + s.pad + '-padded)';
+    }).join('\n') + '\nTotal line length: ' + stats.specLength;
+    return { text: lines.join('\n') + '\n', lines: lines, spec: spec, specText: specText,
+      ruler: ruler(stats.specLength), stats: stats, overLengthExamples: overExamples,
+      downloadBlocked: stats.overLength > 0 && !truncate };
+  }
+  return { MAX_ROWS: MAX_ROWS, detectDelimiter: detectDelimiter, parseCsv: parseCsv,
+           parseWidths: parseWidths, convertCsv: convertCsv };
+})();
+/* FIXED-WIDTH-END */
+(function () {
+  var box = document.querySelector('[data-fixed]');
+  if (!box) return;
+  var input = box.querySelector('[data-fw-input]'), output = box.querySelector('[data-fw-output]'),
+      status = box.querySelector('[data-fw-status]'), specEl = box.querySelector('[data-fw-spec]'),
+      rulerEl = box.querySelector('[data-fw-ruler]'), last = null;
+  function run() {
+    var r = MicroCsvFixedWidth.convertCsv(input.value, {
+      widths: box.querySelector('[data-fw-widths]').value,
+      alignment: box.querySelector('[data-fw-align]').value,
+      padNumeric: box.querySelector('[data-fw-pad]').value,
+      includeHeader: box.querySelector('[data-fw-header]').checked,
+      truncate: box.querySelector('[data-fw-truncate]').checked });
+    if (r.error) { last = null; output.value = ''; specEl.textContent = 'Column layout will appear here'; rulerEl.textContent = ''; status.textContent = r.error; return; }
+    last = r; output.value = r.text; specEl.textContent = r.specText; rulerEl.textContent = r.ruler;
+    var st = r.stats, delim = st.delimiter === '\t' ? 'tab' : st.delimiter;
+    var msg = st.rows + ' line(s), ' + st.columns + ' column(s), delimiter "' + delim + '", spec line length ' + st.specLength +
+      (st.allSameLength ? ' — every line is exactly that length' : ' — WARNING: longest line is ' + st.maxLineLength + ' characters, lines exceed the spec') +
+      (st.roundTripOk ? ', round-trip slice check passed' : ', round-trip slice check FAILED') +
+      (st.ragged ? ', ' + st.ragged + ' ragged row(s) padded to ' + st.columns + ' columns' : '') +
+      (st.blankSkipped ? ', ' + st.blankSkipped + ' blank row(s) skipped' : '') +
+      (st.newlinesReplaced ? ', ' + st.newlinesReplaced + ' in-cell line break(s) replaced with a space' : '') + '.';
+    if (st.overLength) {
+      msg += ' ' + st.overLength + ' value(s) longer than their width: ' + r.overLengthExamples.map(function(e){
+        return 'row ' + e.row + ' column ' + e.column + ' (' + e.name + ') is ' + e.length + ' chars vs width ' + e.width;
+      }).join('; ') + (st.truncated ? '. Truncated as you opted in — check those values before sending.' :
+        '. Nothing was truncated; download/copy stay blocked until you widen the widths or tick truncate.');
+    }
+    status.textContent = msg;
+  }
+  box.querySelector('[data-fw-run]').addEventListener('click', run);
+  box.querySelector('[data-fw-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over the 5 MB free limit. The $19 Toolkit runs offline with no size limit.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result); run(); };
+    reader.onerror = function () { status.textContent = 'Could not read that file. Try saving it as UTF-8 text.'; };
+    reader.readAsText(f);
+  });
+  function blocked() {
+    if (!last) { status.textContent = 'Convert first, then download or copy.'; return true; }
+    if (last.downloadBlocked) { status.textContent = 'Blocked: ' + last.stats.overLength + ' over-length value(s) would break the layout. Widen the widths or tick "Truncate over-length values", then convert again.'; return true; }
+    return false;
+  }
+  box.querySelector('[data-fw-download]').addEventListener('click', function () {
+    if (blocked()) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last.text], { type: 'text/plain' }));
+    a.download = 'fixed-width.txt'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  box.querySelector('[data-fw-copy]').addEventListener('click', function () {
+    if (blocked()) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.text).then(function () { status.textContent = 'Output copied.'; },
+        function () { output.select(); status.textContent = 'Copy failed; the output is selected, press Ctrl+C.'; });
+    } else { output.select(); status.textContent = 'Output selected; press Ctrl+C to copy.'; }
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>id,name,amount
@@ -85,6 +340,8 @@ Widths 4/10/8, numbers zero-padded:
 <p>Stop and report them. Truncating identifiers and amounts corrupts data quietly.</p>
 <h3>Do fixed-width files have headers?</h3>
 <p>Usually not — but confirm with the receiver; some specs include a header or trailer record.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The converter on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_to_fixed_width_text">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
