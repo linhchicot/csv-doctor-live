@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convert tsv to csv | CSV Doctor</title>
-<meta name="description" content="Convert TSV to CSV online correctly, quoting fields that contain commas or line breaks so the result parses cleanly anywhere.">
+<meta name="description" content="Free in-browser TSV to CSV converter with proper quoting for commas and line breaks — paste or upload, download CSV. Nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/convert-tsv-to-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Convert tsv to csv | CSV Doctor">
-<meta property="og:description" content="Convert TSV to CSV online correctly, quoting fields that contain commas or line breaks so the result parses cleanly anywhere.">
+<meta property="og:description" content="Free in-browser TSV to CSV converter with proper quoting for commas and line breaks — paste or upload, download CSV. Nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/convert-tsv-to-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Convert tsv to csv | CSV Doctor">
-<meta name="twitter:description" content="Convert TSV to CSV online correctly, quoting fields that contain commas or line breaks so the result parses cleanly anywhere.">
+<meta name="twitter:description" content="Free in-browser TSV to CSV converter with proper quoting for commas and line breaks — paste or upload, download CSV. Nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,15 @@
 <h1>Convert tsv to csv</h1>
 <p>Tab-separated files come from spreadsheets, databases, and logs, and they look deceptively simple. The conversion trap is that TSV fields freely contain commas, quotes, and sometimes line breaks, all of which need proper quoting once commas become the separator.</p>
 <p>A real parser reads the tabs, then writes CSV with quoting only where needed. Swapping tabs for commas in a text editor produces a file that falls apart the moment a note field contains a comma, shifting every later column.</p>
+<section data-delim-converter data-from="tab" data-to="comma" aria-label="TSV to CSV converter" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert TSV to CSV right here — free, in your browser</h2>
+<p class="note">Quoted fields are parsed properly, so commas inside quotes stay inside the value. Nothing is uploaded; the file never leaves this tab.</p>
+<label>TSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name&#9;note&#10;Ana&#9;likes tea, coffee"></textarea></label>
+<p><input type="file" data-file accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></p>
+<label>CSV output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download .csv</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p class="note" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
 <pre>name	note	city
@@ -88,5 +97,80 @@ Converted with quoting: Ana,&quot;likes tea, coffee&quot;,Hanoi — the comma st
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_convert_tsv_to_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="csv-to-tsv-converter.html">CSV to TSV converter</a></li><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li></ul></nav>
+
+<script>
+/* TSV-CONVERTER-START */
+function parseDelimited(text, delim) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, started = false;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === delim) { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = ''; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function emitDelimited(rows, delim) {
+  return rows.map(function (row) {
+    return row.map(function (f) {
+      if (f.indexOf(delim) !== -1 || f.indexOf('"') !== -1 || f.indexOf('\n') !== -1 || f.indexOf('\r') !== -1)
+        return '"' + f.replace(/"/g, '""') + '"';
+      return f;
+    }).join(delim);
+  }).join('\n') + (rows.length ? '\n' : '');
+}
+function convertDelimited(text, from, to) {
+  var rows = parseDelimited(text, from);
+  return { rows: rows, output: emitDelimited(rows, to) };
+}
+/* TSV-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-delim-converter]');
+  if (!box) return;
+  var from = box.getAttribute('data-from') === 'tab' ? '\t' : ',';
+  var to = box.getAttribute('data-to') === 'tab' ? '\t' : ',';
+  var ext = to === '\t' ? 'tsv' : 'csv';
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = convertDelimited(input.value, from, to);
+      output.value = r.output;
+      var cols = r.rows.reduce(function (m, row) { return Math.max(m, row.length); }, 0);
+      var ragged = r.rows.filter(function (row) { return row.length !== cols; }).length;
+      status.textContent = r.rows.length + ' rows, up to ' + cols + ' columns converted.' +
+        (ragged ? ' Warning: ' + ragged + ' row(s) have fewer columns than the widest row — check the source.' : ' All rows have the same column count.');
+    } catch (e) { output.value = ''; status.textContent = 'Could not parse: ' + e.message; }
+  }
+  input.addEventListener('input', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'converted.' + ext; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) return;
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied to clipboard.'; });
+  });
+  run();
+})();
+</script>
 </body>
 </html>
