@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transpose CSV online | CSV Doctor</title>
-<meta name="description" content="Transpose a CSV so rows become columns and columns become rows, with ragged rows padded and formulas guarded on download.">
+<meta name="description" content="Free in-browser CSV transpose: rows become columns and columns become rows, ragged rows padded, formulas guarded, nothing uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/transpose-csv-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Transpose CSV online | CSV Doctor">
-<meta property="og:description" content="Transpose a CSV so rows become columns and columns become rows, with ragged rows padded and formulas guarded on download.">
+<meta property="og:description" content="Free in-browser CSV transpose: rows become columns and columns become rows, ragged rows padded, formulas guarded, nothing uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/transpose-csv-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Transpose CSV online | CSV Doctor">
-<meta name="twitter:description" content="Transpose a CSV so rows become columns and columns become rows, with ragged rows padded and formulas guarded on download.">
+<meta name="twitter:description" content="Free in-browser CSV transpose: rows become columns and columns become rows, ragged rows padded, formulas guarded, nothing uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "Select or split the columns you need first, then transpose the smaller grid so the result stays readable."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my file uploaded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The transpose tool on this page runs entirely in your browser tab; your CSV is never sent to a server."
+      }
     }
   ]
 }
@@ -58,6 +66,19 @@
 <h1>Transpose CSV online</h1>
 <p>Reports have a habit of arriving the wrong way round: months stretched across the top, metrics stacked down the side, while the chart or database you feed wants one row per month. Transposing in a spreadsheet works until the file is large, the paste-special dialog eats your formatting, or quoted commas in text fields fall apart.</p>
 <p>Transposing the raw CSV grid avoids all of that. The header row flips into the first column, every value keeps its exact text, and short ragged rows are padded with empty cells so nothing slides into the wrong position. It is a purely mechanical flip — no values are reinterpreted, rounded or reformatted along the way.</p>
+
+<section data-transpose aria-label="Transpose CSV right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Transpose your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file, then click <strong>Transpose</strong>. Rows become columns and columns become rows, including the header row, which lands in the first column. Nothing is uploaded: everything runs in this tab. Exact text survives (<code>00123</code> stays <code>00123</code>), quoted commas and line breaks are parsed properly, the delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is detected and kept, and short ragged rows are padded with empty cells — counted in the report, never silently shifted. Cells a spreadsheet could read as a formula (<code>=SUM(...)</code>, <code>@...</code>) are guarded with a leading apostrophe unless you untick the box; plain numbers like <code>-5</code> are left alone.</p>
+<textarea data-tp-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="metric,Jan,Feb&#10;signups,120,150&#10;churn,4,3" aria-label="CSV input"></textarea>
+<p><button data-tp-run type="button" class="cta" style="border:0;cursor:pointer">Transpose</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-tp-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label><input data-tp-guard type="checkbox" checked> Guard formula-like cells with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<textarea data-tp-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Transposed CSV" placeholder="Transposed result will appear here"></textarea>
+<p><button data-tp-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download transposed.csv</button>
+<button data-tp-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-tp-status class="note" role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>metric,Jan,Feb
@@ -86,10 +107,136 @@ Feb,150</pre>
 <p>It transposes too, becoming the first column. That is normally what you want for metric-by-period reports.</p>
 <h3>Can I transpose only part of a file?</h3>
 <p>Select or split the columns you need first, then transpose the smaller grid so the result stays readable.</p>
+<h3>Is my file uploaded?</h3>
+<p>No. The transpose tool on this page runs entirely in your browser tab; your CSV is never sent to a server.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_transpose_csv_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li><li><a href="add-prefix-to-csv-column.html">Add a prefix or suffix to a CSV column</a></li></ul></nav>
+
+<script>
+/* TRANSPOSE-START */
+var MicroCsvTranspose = (function () {
+  function detectDelimiter(text) {
+    var cands = [',', ';', '\t', '|'], best = ',', bestScore = -1;
+    var lines = text.split(/\r\n|\r|\n/).filter(function (l) { return l.trim() !== ''; }).slice(0, 5);
+    cands.forEach(function (d) {
+      var counts = lines.map(function (l) {
+        var n = 0, q = false;
+        for (var i = 0; i < l.length; i++) {
+          if (l[i] === '"') { if (q && l[i + 1] === '"') i++; else q = !q; }
+          else if (!q && l[i] === d) n++;
+        }
+        return n;
+      });
+      var min = counts.length ? Math.min.apply(null, counts) : 0;
+      var score = min > 0 ? min * 100 - (Math.max.apply(null, counts) - min) : 0;
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\r' || c === '\n') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: q };
+  }
+  function esc(v, delim) {
+    return (v.indexOf(delim) >= 0 || /["\r\n]/.test(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  var NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  function transposeCsv(text, opts) {
+    opts = opts || {};
+    var guard = opts.guardFormulas !== false;
+    var warnings = [];
+    var stats = { rowsIn: 0, colsIn: 0, rowsOut: 0, colsOut: 0, paddedCells: 0, raggedRows: 0, guarded: 0, blankRows: 0, delimiter: ',' };
+    if (text == null || String(text).trim() === '') {
+      warnings.push('Paste some CSV first — the input is empty.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    text = String(text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text);
+    stats.delimiter = delim;
+    var parsed = parse(text, delim);
+    var rows = parsed.rows;
+    // Drop trailing fully-blank rows (artefact of a final newline); keep internal ones.
+    while (rows.length && rows[rows.length - 1].every(function (v) { return v === ''; })) rows.pop();
+    if (!rows.length) {
+      warnings.push('No CSV rows found in the input.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed — check for a missing closing quote; the rest of the file was read as one cell.');
+    var cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    rows.forEach(function (r) {
+      if (r.every(function (v) { return v === ''; })) stats.blankRows++;
+      if (r.length < cols) { stats.raggedRows++; stats.paddedCells += cols - r.length; }
+      while (r.length < cols) r.push('');
+    });
+    if (stats.raggedRows) warnings.push(stats.raggedRows + ' ragged row(s) were shorter than ' + cols + ' columns and were padded with ' + stats.paddedCells + ' empty cell(s) so nothing shifts position.');
+    if (stats.blankRows) warnings.push(stats.blankRows + ' blank row(s) kept in place — each becomes a blank column after the flip.');
+    stats.rowsIn = rows.length; stats.colsIn = cols;
+    stats.rowsOut = cols; stats.colsOut = rows.length;
+    if (rows.length > 16384) warnings.push('Heads up: ' + rows.length + ' rows become ' + rows.length + ' columns, past the 16,384-column limit of Excel — most spreadsheets will refuse to open the result.');
+    else if (rows.length > 1000) warnings.push('Heads up: the result will be ' + rows.length + ' columns wide. Transpose suits report-shaped data; a full database dump usually should not be flipped.');
+    var out = [];
+    for (var c = 0; c < cols; c++) {
+      var line = [];
+      for (var r = 0; r < rows.length; r++) {
+        var v = rows[r][c];
+        if (guard && /^[=+\-@]/.test(v) && !NUM.test(v)) { v = "'" + v; stats.guarded++; }
+        line.push(esc(v, delim));
+      }
+      out.push(line.join(delim));
+    }
+    if (stats.guarded) warnings.push(stats.guarded + ' formula-like cell(s) guarded with a leading apostrophe so a spreadsheet cannot execute them. Untick the guard box for the exact original text.');
+    return { output: out.join('\n') + '\n', stats: stats, warnings: warnings };
+  }
+  return { transposeCsv: transposeCsv, detectDelimiter: detectDelimiter };
+})();
+/* TRANSPOSE-END */
+(function () {
+  var root = document.querySelector('[data-transpose]');
+  if (!root) return;
+  var input = root.querySelector('[data-tp-input]'), output = root.querySelector('[data-tp-output]');
+  var status = root.querySelector('[data-tp-status]'), guard = root.querySelector('[data-tp-guard]');
+  function run() {
+    var r = MicroCsvTranspose.transposeCsv(input.value, { guardFormulas: guard.checked });
+    output.value = r.output;
+    if (!r.output) { status.textContent = r.warnings.join(' '); return; }
+    var d = r.stats.delimiter === '\t' ? 'tab' : '"' + r.stats.delimiter + '"';
+    status.textContent = 'Done: ' + r.stats.rowsIn + ' rows × ' + r.stats.colsIn + ' columns → ' +
+      r.stats.rowsOut + ' rows × ' + r.stats.colsOut + ' columns (delimiter ' + d + ', kept). ' +
+      (r.warnings.length ? r.warnings.join(' ') : 'No problems found — cell count is unchanged, only positions moved.');
+  }
+  root.querySelector('[data-tp-run]').addEventListener('click', run);
+  root.querySelector('[data-tp-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over 5 MB — transpose is for report-shaped data; split it first.'; return; }
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  root.querySelector('[data-tp-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Transpose something first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'transposed.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  });
+  root.querySelector('[data-tp-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Transpose something first, then copy.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied the transposed CSV to your clipboard.'; });
+  });
+})();
+</script>
 </body>
 </html>
