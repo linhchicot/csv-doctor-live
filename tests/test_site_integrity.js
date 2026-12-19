@@ -75,6 +75,18 @@ for (const f of htmlFiles) {
   check('og:image present: ' + f, html.includes('property="og:image" content="' + BASE + '/og-image.png"'));
   check('twitter:image present: ' + f, html.includes('name="twitter:image" content="' + BASE + '/og-image.png"'));
   check('favicon present: ' + f, html.includes('rel="icon" href="/favicon.svg"'));
+  // every page carries parseable schema.org JSON-LD (WebApplication on
+  // index + tools/, FAQPage/WebPage on guides) so search engines get a
+  // typed entity, not just title/description
+  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  let ldOk = ldBlocks.length > 0;
+  for (const b of ldBlocks) {
+    try {
+      const parsed = JSON.parse(b[1]);
+      if (!String(parsed['@context'] || '').includes('schema.org') || !parsed['@type']) ldOk = false;
+    } catch (e) { ldOk = false; }
+  }
+  check('JSON-LD present + parseable: ' + f, ldOk, ldBlocks.length + ' block(s)');
   // every page funnels to the SiteWatch pilot (except the landing itself)
   if (f !== 'sitewatch.html') {
     check('sitewatch cross-link present: ' + f, html.includes('sitewatch.html'));
