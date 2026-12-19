@@ -117,7 +117,7 @@
     <h2>FAQ</h2>
       <details><summary>Is either CSV uploaded?</summary><p>No. Both files are parsed and joined entirely in your browser tab.</p></details>
       <details><summary>What happens to rows with no match?</summary><p>In a left join they stay, with blank lookup columns, and are counted. In an inner join they are dropped. Nothing is guessed or filled in.</p></details>
-      <details><summary>Why did a key not match when it looks identical?</summary><p>Usually a leading zero (00123 vs 123), a trailing space, or one side stored as a number. Keys here are trimmed and case-folded, but 00123 and 123 are still different keys — fix the source rather than guessing.</p></details>
+      <details><summary>Why did a key not match when it looks identical?</summary><p>Usually a leading zero (00123 vs 123), a trailing space, or one side stored as a number. Keys here are trimmed and case-folded, but 00123 and 123 are still different keys — the tool now warns you when an unmatched key differs from a right-side key only by leading zeros, and never joins them for you. Fix the source rather than guessing.</p></details>
       <details><summary>Can a cell starting with = hurt me in Excel?</summary><p>The download prefixes formula-like cells (=, +, -, @) with an apostrophe, so opening it in a spreadsheet cannot execute them.</p></details>
   </section>
   <div class="cta">
@@ -213,9 +213,15 @@ var MicroCsvJoin = (function () {
     if (ri < 0) return { error: 'Right key column "' + options.rightKey + '" not found. Available: ' + R.headers.join(', ') + '.' };
     var norm = function(v){ var s = String(v == null ? '' : v).trim(); return options.caseSensitive ? s : s.toLowerCase(); };
     var map = {}, dupRight = 0, blankRight = 0;
+    // Near-match index: pure-digit right keys by their leading-zero-stripped form,
+    // so an unmatched left 00123 can be warned about a right 123 (never auto-joined).
+    var stripZeros = function(k){ return /^\d+$/.test(k) ? (k.replace(/^0+/, '') || '0') : null; };
+    var nearIndex = {};
     R.rows.forEach(function(r){ var k = norm(r[ri]);
       if (k === '') { blankRight++; return; }
-      if (Object.prototype.hasOwnProperty.call(map, k)) dupRight++; else map[k] = r; });
+      if (Object.prototype.hasOwnProperty.call(map, k)) dupRight++; else map[k] = r;
+      var sk = stripZeros(k);
+      if (sk !== null && !Object.prototype.hasOwnProperty.call(nearIndex, sk)) nearIndex[sk] = String(r[ri]).trim(); });
     var rightIdx = R.headers.map(function(h,i){ return i; }).filter(function(i){ return i !== ri; });
     var used = {}; L.headers.forEach(function(h){ used[h.toLowerCase()] = true; });
     var rightHeaders = rightIdx.map(function(i){ var base = R.headers[i], name = base;
@@ -224,14 +230,22 @@ var MicroCsvJoin = (function () {
       used[name.toLowerCase()] = true; return name; });
     var headers = L.headers.concat(rightHeaders);
     var inner = options.mode === 'inner';
-    var rows = [], matched = 0, unmatched = 0;
+    var rows = [], matched = 0, unmatched = 0, nearMatchCount = 0, nearMatchExamples = [], nearSeen = {};
     L.rows.forEach(function(r){ var k = norm(r[li]);
       var hit = (k !== '' && Object.prototype.hasOwnProperty.call(map, k)) ? map[k] : null;
       if (hit) { matched++; rows.push(r.concat(rightIdx.map(function(i){ return hit[i]; }))); }
-      else { unmatched++; if (!inner) rows.push(r.concat(rightIdx.map(function(){ return ''; }))); } });
+      else { unmatched++;
+        var sk = stripZeros(k);
+        if (sk !== null && Object.prototype.hasOwnProperty.call(nearIndex, sk) && norm(nearIndex[sk]) !== k) {
+          nearMatchCount++;
+          var leftRaw = String(r[li]).trim(), pair = leftRaw + '|' + nearIndex[sk];
+          if (!nearSeen[pair] && nearMatchExamples.length < 5) { nearSeen[pair] = true;
+            nearMatchExamples.push({ left: leftRaw, right: nearIndex[sk] }); } }
+        if (!inner) rows.push(r.concat(rightIdx.map(function(){ return ''; }))); } });
     return { headers: headers, rows: rows, csv: rowsToCsv([headers].concat(rows)),
              rowCount: rows.length, matched: matched, unmatched: unmatched,
              duplicateRightKeys: dupRight, blankRightKeys: blankRight,
+             nearMatchCount: nearMatchCount, nearMatchExamples: nearMatchExamples,
              leftRows: L.rows.length, rightRows: R.rows.length, mode: inner ? 'inner' : 'left' };
   }
 
@@ -306,7 +320,10 @@ if (typeof document !== 'undefined') (function () {
     if(r.error){fail(r);return;}
     showResult(r,[[r.matched,'rows matched','good'],[r.unmatched,'unmatched (kept blank)','bad'],
       [r.duplicateRightKeys,'duplicate right keys ignored','']],
-      'Preview shows up to 50 rows; the download has all '+r.rowCount+'. Unmatched rows keep blank lookup columns — nothing is invented.','joined.csv');}
+      'Preview shows up to 50 rows; the download has all '+r.rowCount+'. Unmatched rows keep blank lookup columns — nothing is invented.'
+      + (r.nearMatchCount ? ' Warning: '+r.nearMatchCount+' unmatched row(s) differ from a right-side key only by leading zeros ('
+        + r.nearMatchExamples.map(function(e){return e.left+' vs '+e.right;}).join(', ')
+        + '). They were NOT joined — 00123 and 123 may be different IDs; fix the source if they are the same.' : ''),'joined.csv');}
   document.getElementById('sampleBtn').addEventListener('click',function(){
     document.getElementById('inputText').value=SAMPLE_L;
     document.getElementById('rightText').value=SAMPLE_R;refresh();run();});
