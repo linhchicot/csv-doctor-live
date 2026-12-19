@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merge two columns in a CSV | CSV Doctor</title>
-<meta name="description" content="Combine two CSV columns into one with a separator, handling blanks so you do not end up with stray commas and double spaces.">
+<meta name="description" content="Free in-browser tool: merge two or more CSV columns into one with a separator, skipping blanks so no stray commas or double spaces. Nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/merge-two-columns-in-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Merge two columns in a CSV | CSV Doctor">
-<meta property="og:description" content="Combine two CSV columns into one with a separator, handling blanks so you do not end up with stray commas and double spaces.">
+<meta property="og:description" content="Free in-browser tool: merge two or more CSV columns into one with a separator, skipping blanks so no stray commas or double spaces. Nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/merge-two-columns-in-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Merge two columns in a CSV | CSV Doctor">
-<meta name="twitter:description" content="Combine two CSV columns into one with a separator, handling blanks so you do not end up with stray commas and double spaces.">
+<meta name="twitter:description" content="Free in-browser tool: merge two or more CSV columns into one with a separator, skipping blanks so no stray commas or double spaces. Nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "Yes, the same skip-empty rule applies across any number of parts."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The merger on this page runs entirely in your browser tab; the file never leaves your device."
+      }
     }
   ]
 }
@@ -58,6 +66,28 @@
 <h1>Merge two columns in a CSV</h1>
 <p>First name plus last name, city plus country, street plus district — exports split what your destination wants joined.</p>
 <p>The merge itself is concatenation with a separator; the craft is in the blanks. When one side is empty, a naive join leaves a trailing comma or a double space that looks broken in every email merge and label it touches.</p>
+
+<section data-merge-cols aria-label="Merge CSV columns right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Merge columns in your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: merging runs in this tab. Blank parts are skipped, so <code>Ben</code> + (blank) becomes <code>Ben</code>, never <code>Ben </code> or <code>Ben, </code>; both blank stays blank. Original columns are kept unless you untick that box — if removed, the merged column takes the first source column&rsquo;s place. Leading zeros and exact text survive (<code>00123</code> stays <code>00123</code>); merged cells that start like a spreadsheet formula (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>) are counted in the status line, not silently changed.</p>
+<textarea data-mc-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="first,last,city&#10;Anna,Nguyen,Hanoi&#10;Ben,,Hue&#10;,Le,Danang" aria-label="CSV input"></textarea>
+<p class="note"><label>First column <input data-mc-col1 type="text" placeholder="first" style="padding:6px"></label>
+<label>Second column <input data-mc-col2 type="text" placeholder="last" style="padding:6px"></label>
+<label>More columns (comma-separated, optional) <input data-mc-more type="text" placeholder="city" style="padding:6px"></label></p>
+<p class="note"><label>Separator <select data-mc-sep style="padding:6px"><option value=" ">Space</option><option value=", ">Comma + space</option><option value=" - ">Dash</option><option value="_">Underscore</option><option value="">None</option></select></label>
+<label>Custom separator (overrides) <input data-mc-sep-custom type="text" placeholder=" / " style="padding:6px;width:70px"></label>
+<label>New column name <input data-mc-name type="text" placeholder="merged" style="padding:6px"></label></p>
+<p class="note"><label><input data-mc-keep type="checkbox" checked> Keep original columns</label>
+<label><input data-mc-trim type="checkbox" checked> Trim each part before joining</label>
+<label><input data-mc-header type="checkbox" checked> First row is the header</label></p>
+<p><button data-mc-run type="button" class="cta" style="border:0;cursor:pointer">Merge columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-mc-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-mc-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">CSV with merged column</h3>
+<textarea data-mc-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="CSV with merged column" placeholder="Merged result will appear here"></textarea>
+<p><button data-mc-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download CSV</button>
+<button data-mc-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy CSV</button></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>first,last
@@ -78,7 +108,7 @@ Ben</pre>
 <p>Keep the original columns until the merged result is verified. Deleting sources first turns a small separator mistake into data loss.</p>
 <h2>A quick quality check</h2>
 <p>No leading/trailing separators, no double spaces, and merged row count equals the source row count.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=merge-two-columns-in-csv">Try the live demo</a></p>
+<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=merge-two-columns-in-csv">Clean the whole file in the live demo</a></p>
 <h2>Frequently asked questions</h2>
 <h3>Which separator should I use?</h3>
 <p>A space for names, comma-space for place names, and a dash or underscore for codes and slugs.</p>
@@ -86,10 +116,186 @@ Ben</pre>
 <p>The merged cell stays blank — never emit a lone separator.</p>
 <h3>Merge more than two columns?</h3>
 <p>Yes, the same skip-empty rule applies across any number of parts.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The merger on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_merge_two_columns_in_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="multiply-two-columns-in-csv.html">Multiply two columns in a CSV</a></li><li><a href="compare-two-csv-files.html">Compare two CSV files online</a></li><li><a href="join-two-csv-files-by-id.html">Join two CSV files by ID</a></li></ul></nav>
+
+<script>
+/* MERGE-COLS-START */
+var MicroCsvMergeColumns = (function () {
+  function detectDelimiter(text) {
+    var first = text.split(/\r\n|\r|\n/)[0] || '', counts = {',':0,';':0,'\t':0,'|':0}, q = false;
+    for (var i = 0; i < first.length; i++) {
+      var c = first[i];
+      if (c === '"') { if (q && first[i+1] === '"') i++; else q = !q; }
+      else if (!q && counts.hasOwnProperty(c)) counts[c]++;
+    }
+    var best = ',', bestN = 0;
+    [',',';','\t','|'].forEach(function (d) { if (counts[d] > bestN) { best = d; bestN = counts[d]; } });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, unclosed = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i+1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (q) unclosed = true;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function esc(v, delim) {
+    v = String(v == null ? '' : v);
+    return (v.indexOf(delim) >= 0 || v.indexOf('"') >= 0 || /[\r\n]/.test(v) || /^\s|\s$/.test(v))
+      ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function mergeCsv(text, opts) {
+    opts = opts || {};
+    var warnings = [], stats = { rows: 0, merged: 0, oneBlank: 0, bothBlank: 0, formulaLike: 0, delimiter: ',', columns: [], newName: '' };
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!text.trim()) { warnings.push('Paste some CSV first.'); return { output: '', warnings: warnings, stats: stats }; }
+    var delim = detectDelimiter(text); stats.delimiter = delim;
+    var parsed = parse(text, delim), rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the rest of the file was read as one cell.');
+    while (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    if (!rows.length) { warnings.push('No rows found.'); return { output: '', warnings: warnings, stats: stats }; }
+    var width = 0; rows.forEach(function (r) { width = Math.max(width, r.length); });
+    var ragged = 0;
+    rows.forEach(function (r) { if (r.length < width) { ragged++; while (r.length < width) r.push(''); } });
+    if (ragged) warnings.push(ragged + ' ragged row(s) padded with empty cells so columns stay aligned.');
+    var header = opts.header !== false;
+    var headers = header ? rows[0].slice() : rows[0].map(function (_, i) { return 'column_' + (i + 1); });
+    var data = header ? rows.slice(1) : rows;
+    function resolve(spec) {
+      spec = String(spec == null ? '' : spec).trim();
+      if (!spec) return -1;
+      var idx = headers.indexOf(spec);
+      if (idx >= 0) return idx;
+      var lower = spec.toLowerCase();
+      for (var i = 0; i < headers.length; i++) if (String(headers[i]).trim().toLowerCase() === lower) return i;
+      if (/^\d+$/.test(spec)) { var n = parseInt(spec, 10) - 1; if (n >= 0 && n < width) return n; }
+      return -2;
+    }
+    var specs = (opts.columns || []).filter(function (c) { return String(c == null ? '' : c).trim() !== ''; });
+    var idxs = [], seen = {};
+    if (!specs.length) {
+      if (width < 2) { warnings.push('This CSV has only one column; there is nothing to merge.'); return { output: '', warnings: warnings, stats: stats }; }
+      idxs = [0, 1];
+      warnings.push('No columns named, so the first two columns (' + headers[0] + ' + ' + headers[1] + ') were merged. Name the columns to choose others.');
+    } else {
+      for (var k = 0; k < specs.length; k++) {
+        var r = resolve(specs[k]);
+        if (r === -2) { warnings.push('Column "' + specs[k] + '" not found. Headers seen: ' + headers.join(', ') + '.'); return { output: '', warnings: warnings, stats: stats }; }
+        if (seen[r]) { warnings.push('Column "' + headers[r] + '" was listed twice; it is merged only once.'); continue; }
+        seen[r] = true; idxs.push(r);
+      }
+    }
+    if (idxs.length < 2) { warnings.push('Pick at least two different columns to merge.'); return { output: '', warnings: warnings, stats: stats }; }
+    stats.columns = idxs.map(function (i) { return headers[i]; });
+    var sep = opts.separator == null ? ' ' : String(opts.separator);
+    var trim = opts.trim !== false, keep = opts.keepOriginals !== false;
+    var baseName = String(opts.newName || '').trim() || 'merged';
+    var newName = baseName, suffix = 1;
+    var taken = {}; headers.forEach(function (h) { taken[h] = true; });
+    if (!keep) idxs.forEach(function (i) { delete taken[headers[i]]; });
+    while (taken[newName]) { suffix++; newName = baseName + '_' + suffix; }
+    if (newName !== baseName) warnings.push('A column named "' + baseName + '" already exists, so the merged column is called "' + newName + '".');
+    stats.newName = newName;
+    function mergedValue(row) {
+      var parts = [];
+      idxs.forEach(function (i) {
+        var v = row[i] == null ? '' : String(row[i]);
+        if (trim) v = v.trim();
+        if (v !== '') parts.push(v);
+      });
+      if (parts.length === 0) stats.bothBlank++;
+      else if (parts.length < idxs.length) stats.oneBlank++;
+      else stats.merged++;
+      var out = parts.join(sep);
+      if (/^[=+\-@]/.test(out) && !/^[+\-]?\d+(\.\d+)?$/.test(out)) stats.formulaLike++;
+      return out;
+    }
+    var outHeaders, outRows;
+    if (keep) {
+      outHeaders = headers.concat([newName]);
+      outRows = data.map(function (row) { return row.concat([mergedValue(row)]); });
+    } else {
+      var firstIdx = Math.min.apply(null, idxs), drop = {};
+      idxs.forEach(function (i) { drop[i] = true; });
+      outHeaders = []; headers.forEach(function (h, i) { if (i === firstIdx) outHeaders.push(newName); if (!drop[i]) outHeaders.push(h); });
+      outRows = data.map(function (row) {
+        var mv = mergedValue(row), out = [];
+        row.forEach(function (v, i) { if (i === firstIdx) out.push(mv); if (!drop[i]) out.push(v); });
+        return out;
+      });
+    }
+    stats.rows = data.length;
+    if (stats.formulaLike) warnings.push(stats.formulaLike + ' merged cell(s) start like a spreadsheet formula (=, +, -, @). They are kept exactly as written; check them before opening in a spreadsheet.');
+    var lines = [outHeaders].concat(outRows).map(function (r) {
+      return r.map(function (v) { return esc(v, delim); }).join(delim);
+    });
+    return { output: lines.join('\n') + '\n', warnings: warnings, stats: stats };
+  }
+  return { mergeCsv: mergeCsv };
+})();
+/* MERGE-COLS-END */
+(function () {
+  var root = document.querySelector('[data-merge-cols]');
+  if (!root) return;
+  function q(sel) { return root.querySelector(sel); }
+  var input = q('[data-mc-input]'), output = q('[data-mc-output]'), status = q('[data-mc-status]');
+  function run() {
+    var more = q('[data-mc-more]').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var custom = q('[data-mc-sep-custom]').value;
+    var res = MicroCsvMergeColumns.mergeCsv(input.value, {
+      columns: [q('[data-mc-col1]').value, q('[data-mc-col2]').value].concat(more),
+      separator: custom !== '' ? custom : q('[data-mc-sep]').value,
+      newName: q('[data-mc-name]').value,
+      keepOriginals: q('[data-mc-keep]').checked,
+      trim: q('[data-mc-trim]').checked,
+      header: q('[data-mc-header]').checked
+    });
+    output.value = res.output;
+    var msg = res.output
+      ? 'Merged ' + res.stats.columns.join(' + ') + ' into "' + res.stats.newName + '" for ' + res.stats.rows + ' row(s): ' +
+        res.stats.merged + ' fully joined, ' + res.stats.oneBlank + ' with a blank part skipped, ' + res.stats.bothBlank + ' left blank.'
+      : 'Nothing merged yet.';
+    status.textContent = [msg].concat(res.warnings).join(' ');
+  }
+  q('[data-mc-run]').addEventListener('click', run);
+  q('[data-mc-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over 5 MB; paste a smaller slice or split it first.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result || ''); run(); };
+    reader.readAsText(f);
+  });
+  q('[data-mc-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Merge first, then download.'; return; }
+    var blob = new Blob([output.value], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'merged-columns.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  q('[data-mc-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Merge first, then copy.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied the merged CSV.'; });
+    } else { output.select(); document.execCommand('copy'); status.textContent = 'Copied the merged CSV.'; }
+  });
+})();
+</script>
 </body>
 </html>
