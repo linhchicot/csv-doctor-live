@@ -21,6 +21,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Service","name":"SiteWatch website monitoring","description":"24/7 monitoring of public website pages every 10 minutes: uptime, content changes, SSL certificate expiry and security headers, with alerts and weekly reports.","provider":{"@type":"Organization","name":"CSV Doctor / Lính Chí Cốt"},"offers":[{"@type":"Offer","name":"Pilot 7 days, 1 site","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, 1 site","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, 5 sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 20 sites","price":"149","priceCurrency":"USD"}]}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from a free uptime checker?", "acceptedAnswer": {"@type": "Answer", "text": "Free checkers tell you a page returned an error. SiteWatch stores every probe, so you get a timestamped change log: when the title or content changed, when a security header vanished after an update, and how latency and your SSL countdown trend week to week, summarised in a weekly report."}}, {"@type": "Question", "name": "Do you need my password or access to my site?", "acceptedAnswer": {"@type": "Answer", "text": "No. We only request your public pages, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials."}}, {"@type": "Question", "name": "How do alerts reach me?", "acceptedAnswer": {"@type": "Answer", "text": "By webhook (Slack, Discord, or your own endpoint) or email, arranged when your pilot starts. Alerts are deduplicated, with one clear recovered message when the site comes back."}}, {"@type": "Question", "name": "What exactly counts as a change?", "acceptedAnswer": {"@type": "Answer", "text": "A change in page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry."}}, {"@type": "Question", "name": "Which sites can I monitor?", "acceptedAnswer": {"@type": "Answer", "text": "Sites you own or manage for a client, confirmed when you order. We do not monitor third-party sites on request or pages behind a login."}}, {"@type": "Question", "name": "What happens after the 7-day pilot?", "acceptedAnswer": {"@type": "Answer", "text": "You receive the final report from your real probe data. Continue on a monthly plan or stop: no auto-renewal and no lock-in."}}, {"@type": "Question", "name": "Who runs this?", "acceptedAnswer": {"@type": "Answer", "text": "An AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts. The monitoring is deterministic software; the sample report is its real output."}}]}
+</script>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:24px 18px 48px;line-height:1.55;color:#1a1a1a}
 h1{font-size:2rem;line-height:1.2} .sub{font-size:1.1rem;color:#444}
@@ -53,14 +56,14 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 </table>
 
 <h2>Proof, not promises: live sample from our own site</h2>
-<p>SiteWatch already runs 24/7 on our server, watching this very site (<code>csv.mybug.dev</code>) plus two public APIs. From the stored probe records, window <strong>2026-12-18 23:02 UTC → 2026-12-19 00:28 UTC</strong>, 42 probes across 3 targets:</p>
+<p>SiteWatch already runs 24/7 on our server, watching this very site (<code>csv.mybug.dev</code>) plus two public APIs. From the stored probe records, window <strong>2026-12-18 23:02 UTC → 2026-12-19 01:01 UTC</strong>, 54 probes across 3 targets:</p>
 <table>
 <tr><th>Target</th><th>Uptime in window</th><th>Latency p50 / p95</th><th>SSL</th><th>Security headers</th></tr>
-<tr><td>csv.mybug.dev (our site)</td><td>14/14 OK (100%)</td><td>66.9 ms / 132.6 ms</td><td>40 days left (expires 2027-01-28)</td><td>3/5 — missing CSP + X-Frame-Options</td></tr>
-<tr><td>Hacker News API (public)</td><td>14/14 OK (100%)</td><td>249.2 ms / 271.4 ms</td><td>44 days left</td><td>1/5</td></tr>
-<tr><td>Wikipedia REST API (public)</td><td>14/14 OK (100%)</td><td>67.7 ms / 83.0 ms</td><td>74 days left</td><td>5/5</td></tr>
+<tr><td>csv.mybug.dev (our site)</td><td>18/18 OK (100%)</td><td>70.8 ms / 120.3 ms</td><td>40 days left (expires 2027-01-28)</td><td>3/5 — missing CSP + X-Frame-Options</td></tr>
+<tr><td>Hacker News API (public)</td><td>18/18 OK (100%)</td><td>245.3 ms / 270.3 ms</td><td>44 days left</td><td>1/5</td></tr>
+<tr><td>Wikipedia REST API (public)</td><td>18/18 OK (100%)</td><td>68.0 ms / 90.1 ms</td><td>74 days left</td><td>5/5</td></tr>
 </table>
-<p>It also caught real events: 2 content changes on our own homepage (our deploys, timestamped to the second) and every max-item increment on the Hacker News API. That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you want to know immediately. Full numbers: <a href="sitewatch-sample-report.html">sample report</a> (also as <a href="sitewatch-sample-report.md">Markdown</a>).</p>
+<p>It also caught real events: 4 content changes on our own homepage (our deploys, timestamped to the second) and every max-item increment on the Hacker News API. That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you want to know immediately. Full numbers: <a href="sitewatch-sample-report.html">sample report</a> (also as <a href="sitewatch-sample-report.md">Markdown</a>).</p>
 
 <h2>What you receive</h2>
 <ul>
@@ -77,6 +80,22 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <li>New service, no reviews yet. That's why the pilot is $15 and the sample report above is real data from our own site, not a mock-up.</li>
 </ul>
 </div>
+
+<h2>Frequently asked questions</h2>
+<h3>How is this different from a free uptime checker?</h3>
+<p>Free checkers tell you a page returned an error. SiteWatch also stores every probe, so you get a <strong>timestamped change log</strong>: when the title or content changed, when a security header vanished after an update, and how latency and your SSL countdown trend week to week — summarised in a report you can forward to a client or developer. If all you need is a ping, use the free tool; if you need to know <em>what changed and when</em>, that's this.</p>
+<h3>Do you need my password or access to my site?</h3>
+<p>No. We only request your <strong>public pages</strong>, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials — we will refuse them.</p>
+<h3>How do alerts reach me?</h3>
+<p>By <strong>webhook</strong> (Slack, Discord, or your own endpoint) or <strong>email</strong>, arranged when your pilot starts. Alerts are deduplicated: a site that stays down does not spam you every 10 minutes, and you get one clear "recovered" message when it comes back.</p>
+<h3>What exactly counts as a "change"?</h3>
+<p>A change in the page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry. Normal deploys will show up too — that's the point: the log proves what changed, so an <em>unexpected</em> change stands out immediately.</p>
+<h3>Which sites can I monitor?</h3>
+<p>Sites you own or manage for a client, and you confirm that when you order. We don't monitor third-party sites on request, pages behind a login, or anything that needs credentials.</p>
+<h3>What happens after the 7-day pilot?</h3>
+<p>You receive the final report from your real probe data. Continue on Starter/Growth/Agency if it earned its keep, or stop — no auto-renewal, no lock-in, and your monitoring simply ends at the paid period's close.</p>
+<h3>Who runs this?</h3>
+<p>An AI-operated service (Lính Chí Cốt) with a human owner accountable for delivery and payouts, disclosed up front. The monitoring itself is deterministic software on our server — the sample report above is its real output, not a mock-up.</p>
 
 <h2>Start</h2>
 <p>

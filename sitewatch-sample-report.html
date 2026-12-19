@@ -12,7 +12,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SiteWatch Sample Report — Real Monitoring Data">
-<meta property="og:description" content="42 stored probes across 3 public targets: uptime, latency, SSL countdown, security headers and every content change, timestamped.">
+<meta property="og:description" content="54 stored probes across 3 public targets: uptime, latency, SSL countdown, security headers and every content change, timestamped.">
 <meta property="og:url" content="https://csv.mybug.dev/sitewatch-sample-report.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SiteWatch Sample Report — Real Monitoring Data">
@@ -32,22 +32,22 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <body>
 <main>
 <h1>SiteWatch sample report (live demo data)</h1>
-<p class="sub">Generated <strong>2026-12-19 00:29 UTC</strong> · Data window <strong>2026-12-18 23:02 UTC → 2026-12-19 00:28 UTC</strong> · <strong>42 probes</strong> across 3 targets, one check every 10 minutes.</p>
+<p class="sub">Generated <strong>2026-12-19 01:06 UTC</strong> · Data window <strong>2026-12-18 23:02 UTC → 2026-12-19 01:01 UTC</strong> · <strong>54 probes</strong> across 3 targets, one check every 10 minutes.</p>
 <div class="note"><p>Every number below comes from stored probe records (SQLite time-series) on our own server, not from a one-off check. This sample covers only the window shown — a paid pilot report covers your full 7 or 30 days. Prefer plain text? <a href="sitewatch-sample-report.md">Same report as Markdown</a>.</p></div>
 
 <h2>Summary</h2>
 <table>
 <tr><th>Target</th><th>Uptime</th><th>Latency p50 / p95</th><th>SSL</th><th>Security headers</th><th>Changes</th></tr>
-<tr><td><strong>csv.mybug.dev</strong> (our site)</td><td>14/14 OK (100%)</td><td>66.9 ms / 132.6 ms</td><td>40 days left (expires 2027-01-28)</td><td>3/5</td><td>2 content changes (our deploys)</td></tr>
-<tr><td><strong>Hacker News API</strong> (public)</td><td>14/14 OK (100%)</td><td>249.2 ms / 271.4 ms</td><td>44 days left (expires 2027-02-01)</td><td>1/5</td><td>10 content changes (max-item increments)</td></tr>
-<tr><td><strong>Wikipedia REST API</strong> (public)</td><td>14/14 OK (100%)</td><td>67.7 ms / 83.0 ms</td><td>74 days left (expires 2027-03-03)</td><td>5/5</td><td>None</td></tr>
+<tr><td><strong>csv.mybug.dev</strong> (our site)</td><td>18/18 OK (100%)</td><td>70.8 ms / 120.3 ms</td><td>40 days left (expires 2027-01-28)</td><td>3/5</td><td>4 content changes (our deploys)</td></tr>
+<tr><td><strong>Hacker News API</strong> (public)</td><td>18/18 OK (100%)</td><td>245.3 ms / 270.3 ms</td><td>44 days left (expires 2027-02-01)</td><td>1/5</td><td>14 content changes (max-item increments)</td></tr>
+<tr><td><strong>Wikipedia REST API</strong> (public)</td><td>18/18 OK (100%)</td><td>68.0 ms / 90.1 ms</td><td>74 days left (expires 2027-03-03)</td><td>5/5</td><td>None</td></tr>
 </table>
 
 <h2>csv.mybug.dev (own site)</h2>
 <ul>
-<li>Uptime in window: <strong>14/14 probes OK (100.0%)</strong></li>
-<li>Latency: p50 <strong>66.9 ms</strong>, p95 <strong>132.6 ms</strong>, min 41.9, max 172.6</li>
-<li>Last status: 200 · server: cloudflare · body: 25,821 bytes · content hash <code>44f9e426e00d320c</code></li>
+<li>Uptime in window: <strong>18/18 probes OK (100.0%)</strong></li>
+<li>Latency: p50 <strong>70.8 ms</strong>, p95 <strong>120.3 ms</strong>, min 41.9, max 172.6</li>
+<li>Last status: 200 · server: cloudflare · body: 26,015 bytes · content hash <code>8a03de3cb1f01259</code></li>
 <li>TLS certificate: 40 days left (expires 2027-01-28)</li>
 <li>Security headers present (3/5): referrer-policy, strict-transport-security, x-content-type-options — <strong>missing CSP and X-Frame-Options</strong>, flagged for us to fix</li>
 </ul>
@@ -55,23 +55,25 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <ul>
 <li><code>2026-12-18 23:13:49 UTC</code> <strong>content_change</strong> — hash <code>5201ed438bec7678</code> → <code>1243b60233b7f914</code>, size 25,120 → 25,509 bytes</li>
 <li><code>2026-12-19 00:17:14 UTC</code> <strong>content_change</strong> — hash <code>1243b60233b7f914</code> → <code>44f9e426e00d320c</code>, size 25,509 → 25,821 bytes</li>
+<li><code>2026-12-19 00:38:49 UTC</code> <strong>content_change</strong> — hash <code>44f9e426e00d320c</code> → <code>0f6ba02ef06df10c</code>, size 25,821 → 25,916 bytes</li>
+<li><code>2026-12-19 00:49:10 UTC</code> <strong>content_change</strong> — hash <code>0f6ba02ef06df10c</code> → <code>8a03de3cb1f01259</code>, size 25,916 → 26,015 bytes</li>
 </ul>
 <p>Both match deploys we made. On your site, a change like this that you <em>didn't</em> deploy is exactly the early warning SiteWatch exists to send.</p>
 
 <h2>Hacker News API (public)</h2>
 <ul>
-<li>Uptime in window: <strong>14/14 probes OK (100.0%)</strong></li>
-<li>Latency: p50 <strong>249.2 ms</strong>, p95 <strong>271.4 ms</strong>, min 241.5, max 275.6</li>
+<li>Uptime in window: <strong>18/18 probes OK (100.0%)</strong></li>
+<li>Latency: p50 <strong>245.3 ms</strong>, p95 <strong>270.3 ms</strong>, min 241.5, max 275.6</li>
 <li>Last status: 200 · server: nginx · body: 8 bytes</li>
 <li>TLS certificate: 44 days left (expires 2027-02-01)</li>
 <li>Security headers present (1/5): strict-transport-security</li>
-<li>10 content changes in the window, each timestamped to the second (the API's max-item counter incrementing) — full hash-by-hash log in the <a href="sitewatch-sample-report.md">Markdown version</a>.</li>
+<li>14 content changes in the window, each timestamped to the second (the API's max-item counter incrementing) — full hash-by-hash log in the <a href="sitewatch-sample-report.md">Markdown version</a>.</li>
 </ul>
 
 <h2>Wikipedia REST API (public)</h2>
 <ul>
-<li>Uptime in window: <strong>14/14 probes OK (100.0%)</strong></li>
-<li>Latency: p50 <strong>67.7 ms</strong>, p95 <strong>83.0 ms</strong>, min 63.2, max 83.8</li>
+<li>Uptime in window: <strong>18/18 probes OK (100.0%)</strong></li>
+<li>Latency: p50 <strong>68.0 ms</strong>, p95 <strong>90.1 ms</strong>, min 63.2, max 125.9</li>
 <li>Last status: 200 · body: 2,356 bytes</li>
 <li>TLS certificate: 74 days left (expires 2027-03-03)</li>
 <li>Security headers present (5/5): content-security-policy, referrer-policy, strict-transport-security, x-content-type-options, x-frame-options</li>
