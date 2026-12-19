@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from server import clean_path, ref_host, ua_class, visitor_hash  # noqa: E402
+from server import CSP, clean_path, ref_host, ua_class, visitor_hash  # noqa: E402
 
 checks = []
 
@@ -28,6 +28,13 @@ check("visitor hash stable same day", visitor_hash("1.2.3.4", "2026-12-19"),
 check("visitor hash rotates daily",
       visitor_hash("1.2.3.4", "2026-12-19") == visitor_hash("1.2.3.4", "2026-12-20"), False)
 check("visitor hash hides IP", "1.2.3.4" in visitor_hash("1.2.3.4", "2026-12-19"), False)
+
+check("csp default self", "default-src 'self'" in CSP, True)
+check("csp blocks objects", "object-src 'none'" in CSP, True)
+check("csp frame ancestors self", "frame-ancestors 'self'" in CSP, True)
+check("csp no wildcard host", "*" in CSP, False)
+check("csp no external scheme", "http:" in CSP or "https:" in CSP, False)
+check("csp allows local blob downloads", "blob:" in CSP, True)
 
 failed = [c for c in checks if not c[1]]
 for name, ok, got, want in checks:

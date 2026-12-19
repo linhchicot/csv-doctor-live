@@ -66,11 +66,31 @@ def visitor_hash(ip: str, day: str) -> str:
     return hashlib.sha256(f"{day}:{ip}".encode()).hexdigest()[:12]
 
 
+# Every page is self-contained (inline script/style, no third-party
+# resources, tools run 100% in-browser), so the policy can stay tight:
+# only inline script/style is allowed, plus data:/blob: for the
+# download/preview features the tools generate locally.
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "media-src 'self' blob:; "
+    "font-src 'self' data:; "
+    "connect-src 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'; "
+    "frame-ancestors 'self'"
+)
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "CSVDoctor"
     sys_version = ""
 
     def end_headers(self):
+        self.send_header("Content-Security-Policy", CSP)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
