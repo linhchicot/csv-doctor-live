@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merge csv files online | CSV Doctor</title>
-<meta name="description" content="Merge several CSV files into one online, align matching headers, spot missing columns, and download a single combined file.">
+<meta name="description" content="Merge several CSV files into one free in your browser: align columns by header name, add a source-file column, download one combined CSV. Nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/merge-csv-files-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Merge csv files online | CSV Doctor">
-<meta property="og:description" content="Merge several CSV files into one online, align matching headers, spot missing columns, and download a single combined file.">
+<meta property="og:description" content="Merge several CSV files into one free in your browser: align columns by header name, add a source-file column, download one combined CSV. Nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/merge-csv-files-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Merge csv files online | CSV Doctor">
-<meta name="twitter:description" content="Merge several CSV files into one online, align matching headers, spot missing columns, and download a single combined file.">
+<meta name="twitter:description" content="Merge several CSV files into one free in your browser: align columns by header name, add a source-file column, download one combined CSV. Nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -42,10 +42,18 @@
     },
     {
       "@type": "Question",
+      "name": "Are my files uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The merge tool on this page runs entirely in your browser tab; your files are never sent to a server."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Does merging remove duplicates?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not automatically. Merge first, then run duplicate removal as a separate, reviewable step."
+        "text": "Not by default. Tick \"Remove exact duplicate rows\" in the tool above if you want that, or merge first and run duplicate removal as a separate, reviewable step."
       }
     }
   ]
@@ -58,6 +66,288 @@
 <h1>Merge csv files online</h1>
 <p>Monthly exports, branch reports, and survey batches rarely arrive as one tidy file. Merging them by hand in a spreadsheet invites the classic accident: one file pasted a column out of place, shifting every value after it.</p>
 <p>A safe merge aligns columns by header name rather than position. If one branch file has phone before email and another has them swapped, header alignment still puts each value under the right heading, and missing columns are flagged instead of silently filled.</p>
+<section data-merge aria-label="Merge CSV files right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Merge your files right here — free, in your browser</h2>
+<p class="note">Choose two or more CSV files (or paste them one at a time), then click <strong>Merge files</strong>. Columns are aligned <strong>by header name, not position</strong>, so a file with <code>phone</code> before <code>email</code> still lands under the right headings. Headers that differ only by case or surrounding spaces (<code>Email</code> vs <code> email </code>) are treated as the same column and reported; lookalikes such as <code>e-mail</code> vs <code>email</code> are <strong>not</strong> merged for you — they are flagged so you can decide. Each file's delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is detected separately, quoted commas and line breaks survive, blank rows are skipped and counted, and values like <code>00123</code> stay exact text. Nothing is uploaded — everything runs in this tab.</p>
+<p><label class="cta" style="cursor:pointer">Choose CSV files<input data-mg-files type="file" multiple accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label>
+<button data-mg-clear type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Clear list</button></p>
+<p data-mg-list class="note" role="status">No files added yet.</p>
+<textarea data-mg-paste rows="5" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="…or paste one CSV here, name it, and click Add pasted CSV. Repeat for each file." aria-label="Paste one CSV"></textarea>
+<p class="note"><label>Name for pasted CSV <input data-mg-pastename type="text" placeholder="jan.csv" style="min-width:140px"></label>
+<button data-mg-addpaste type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Add pasted CSV</button></p>
+<p class="note"><label>Columns <select data-mg-mode aria-label="Column mode"><option value="union">union of all columns (blanks where a file lacks one)</option><option value="common">only columns present in every file</option><option value="first">only the first file's columns</option></select></label></p>
+<p class="note"><label><input data-mg-source type="checkbox" checked> Add a source_file column</label>
+<label><input data-mg-dedupe type="checkbox"> Remove exact duplicate rows (data columns only)</label>
+<label><input data-mg-header type="checkbox" checked> First row of each file is a header</label></p>
+<p class="note"><label><input data-mg-guard type="checkbox" checked> Guard formula-like cells with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<p><button data-mg-run type="button" class="cta" style="border:0;cursor:pointer">Merge files</button></p>
+<textarea data-mg-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Merged CSV result" placeholder="Your merged CSV will appear here"></textarea>
+<p><button data-mg-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download merged.csv</button>
+<button data-mg-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-mg-status class="note" role="status"></p>
+</section>
+<script>
+/* MERGE-START */
+var MicroCsvMerge = (function () {
+  function detectDelimiter(text) {
+    var cands = [',', ';', '\t', '|'], lines = [], cur = '', inQ = false, i, ch;
+    var src = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    for (i = 0; i < src.length && lines.length < 20; i++) {
+      ch = src[i];
+      if (ch === '"') { if (inQ && src[i + 1] === '"') { i++; cur += '""'; continue; } inQ = !inQ; cur += ch; }
+      else if ((ch === '\n' || ch === '\r') && !inQ) { if (cur.trim() !== '') lines.push(cur); cur = ''; if (ch === '\r' && src[i + 1] === '\n') i++; }
+      else cur += ch;
+    }
+    if (cur.trim() !== '' && lines.length < 20) lines.push(cur);
+    var best = ',', bestScore = -1;
+    cands.forEach(function (d) {
+      var counts = lines.map(function (ln) {
+        var n = 0, q = false;
+        for (var j = 0; j < ln.length; j++) {
+          if (ln[j] === '"') { if (q && ln[j + 1] === '"') j++; else q = !q; }
+          else if (ln[j] === d && !q) n++;
+        }
+        return n;
+      }).filter(function (n) { return n > 0; });
+      if (!counts.length) return;
+      var freq = {};
+      counts.forEach(function (n) { freq[n] = (freq[n] || 0) + 1; });
+      var mode = Math.max.apply(null, Object.keys(freq).map(function (k) { return freq[k]; }));
+      var score = mode * 100 + Math.min.apply(null, counts);
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function parseCsv(text, delim) {
+    var src = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    var rows = [], row = [], cell = '', inQ = false, i, ch, started = false;
+    for (i = 0; i < src.length; i++) {
+      ch = src[i];
+      if (inQ) {
+        if (ch === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += ch;
+      } else if (ch === '"' && cell === '' && !started) { inQ = true; started = true; }
+      else if (ch === delim) { row.push(cell); cell = ''; started = false; }
+      else if (ch === '\n' || ch === '\r') {
+        row.push(cell); cell = ''; started = false; rows.push(row); row = [];
+        if (ch === '\r' && src[i + 1] === '\n') i++;
+      } else { cell += ch; started = true; }
+    }
+    if (cell !== '' || row.length || started) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosedQuote: inQ };
+  }
+  function esc(v) {
+    v = String(v == null ? '' : v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function normKey(h) { return String(h).trim().toLowerCase(); }
+  function alnumKey(h) { return normKey(h).replace(/[^a-z0-9]/g, ''); }
+  function isFormulaLike(v) {
+    if (!/^[=+\-@]/.test(v)) return false;
+    return !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(v);
+  }
+  function mergeFiles(files, opts) {
+    opts = opts || {};
+    var mode = opts.mode || 'union';
+    var warnings = [];
+    var list = (files || []).filter(function (f) { return f && String(f.text == null ? '' : f.text).trim() !== ''; });
+    var skippedEmpty = (files || []).length - list.length;
+    if (skippedEmpty) warnings.push(skippedEmpty + ' empty file(s) skipped.');
+    if (!list.length) return { output: '', warnings: warnings.concat(['Add at least one CSV file first.']), stats: { files: 0, rowsIn: 0, rowsOut: 0, columns: [], perFile: [], blankRows: 0, duplicatesRemoved: 0, guarded: 0 } };
+    if (list.length === 1) warnings.push('Only one file added — the output is that file, re-aligned. Add another file to merge.');
+    var parsed = [], variants = {}, blankRows = 0;
+    list.forEach(function (f, fi) {
+      var name = f.name || ('file-' + (fi + 1) + '.csv');
+      var delim = detectDelimiter(f.text);
+      var p = parseCsv(f.text, delim);
+      if (p.unclosedQuote) warnings.push(name + ': a quoted field is never closed; the rest of the file was read as one cell.');
+      var rows = p.rows.filter(function (r) {
+        var blank = r.every(function (c) { return c === ''; });
+        if (blank) blankRows++;
+        return !blank;
+      });
+      var headers, data;
+      if (opts.hasHeader === false) {
+        var width = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+        headers = [];
+        for (var w = 0; w < width; w++) headers.push('column_' + (w + 1));
+        data = rows;
+      } else {
+        headers = rows.length ? rows[0].slice() : [];
+        data = rows.slice(1);
+      }
+      var maxWidth = data.reduce(function (m, r) { return Math.max(m, r.length); }, headers.length);
+      if (maxWidth > headers.length) {
+        warnings.push(name + ': ' + (maxWidth - headers.length) + ' row(s) have more cells than the header; extra columns were named column_N instead of being dropped.');
+        while (headers.length < maxWidth) headers.push('column_' + (headers.length + 1));
+      }
+      var seen = {}, cols = headers.map(function (h, hi) {
+        var display = String(h).trim() === '' ? 'column_' + (hi + 1) : String(h).trim();
+        if (String(h).trim() === '') warnings.push(name + ': blank header at position ' + (hi + 1) + ' named ' + display + '.');
+        var key = normKey(display);
+        if (seen[key]) {
+          seen[key]++;
+          var renamed = display + '_' + seen[key];
+          warnings.push(name + ': duplicate header "' + display + '" kept as separate column "' + renamed + '".');
+          display = renamed; key = normKey(display);
+        } else seen[key] = 1;
+        if (!variants[key]) variants[key] = {};
+        variants[key][String(h)] = true;
+        return { key: key, display: display };
+      });
+      if (!data.length) warnings.push(name + ': header only, no data rows — its columns still join the merge.');
+      parsed.push({ name: name, delimiter: delim, cols: cols, data: data });
+    });
+    Object.keys(variants).forEach(function (k) {
+      var forms = Object.keys(variants[k]);
+      if (forms.length > 1) warnings.push('Headers ' + forms.map(function (x) { return '"' + x + '"'; }).join(' / ') + ' differ only by case or spaces and were merged into one column.');
+    });
+    var union = [], unionSeen = {};
+    parsed.forEach(function (pf) {
+      pf.cols.forEach(function (c) {
+        if (!unionSeen[c.key]) { unionSeen[c.key] = c.display; union.push(c); }
+      });
+    });
+    for (var a = 0; a < union.length; a++) for (var b = a + 1; b < union.length; b++) {
+      if (alnumKey(union[a].display) === alnumKey(union[b].display) && alnumKey(union[a].display) !== '')
+        warnings.push('"' + union[a].display + '" and "' + union[b].display + '" look like the same field but were NOT merged — rename one in its source file if they are.');
+    }
+    var outCols;
+    if (mode === 'common') {
+      outCols = union.filter(function (c) {
+        return parsed.every(function (pf) { return pf.cols.some(function (x) { return x.key === c.key; }); });
+      });
+      var droppedCommon = union.filter(function (c) { return outCols.indexOf(c) === -1; }).map(function (c) { return c.display; });
+      if (droppedCommon.length) warnings.push('Common-columns mode dropped: ' + droppedCommon.join(', ') + '.');
+      if (!outCols.length) warnings.push('No column is present in every file, so common-columns mode has nothing to output. Try union mode.');
+    } else if (mode === 'first') {
+      outCols = parsed[0].cols.slice();
+      var firstKeys = {};
+      outCols.forEach(function (c) { firstKeys[c.key] = true; });
+      var droppedFirst = union.filter(function (c) { return !firstKeys[c.key]; }).map(function (c) { return c.display; });
+      if (droppedFirst.length) warnings.push("First-file mode dropped columns not in " + parsed[0].name + ': ' + droppedFirst.join(', ') + '.');
+    } else outCols = union;
+    var sourceName = null;
+    if (opts.source) {
+      sourceName = 'source_file';
+      var n = 2;
+      while (outCols.some(function (c) { return c.key === normKey(sourceName); })) sourceName = 'source_file_' + (n++);
+      if (sourceName !== 'source_file') warnings.push('A source_file column already exists, so the origin column is named ' + sourceName + '.');
+    }
+    var perFile = [], outRows = [], rowsIn = 0, guarded = 0;
+    parsed.forEach(function (pf) {
+      var idx = {};
+      pf.cols.forEach(function (c, i) { idx[c.key] = i; });
+      var missing = outCols.filter(function (c) { return !(c.key in idx); }).map(function (c) { return c.display; });
+      if (mode === 'union' && missing.length && pf.data.length)
+        warnings.push(pf.name + ' has no ' + missing.join(', ') + ' — those cells are blank for its ' + pf.data.length + ' row(s).');
+      perFile.push({ name: pf.name, rows: pf.data.length, delimiter: pf.delimiter, missing: missing });
+      rowsIn += pf.data.length;
+      pf.data.forEach(function (r) {
+        var cells = outCols.map(function (c) {
+          var v = (c.key in idx) ? (r[idx[c.key]] == null ? '' : r[idx[c.key]]) : '';
+          if (opts.guard && isFormulaLike(v)) { guarded++; v = "'" + v; }
+          return v;
+        });
+        outRows.push({ source: pf.name, cells: cells });
+      });
+    });
+    var duplicatesRemoved = 0;
+    if (opts.dedupe) {
+      var seenRows = {}, kept = [];
+      outRows.forEach(function (r) {
+        var k = JSON.stringify(r.cells);
+        if (seenRows[k]) duplicatesRemoved++;
+        else { seenRows[k] = true; kept.push(r); }
+      });
+      outRows = kept;
+      if (duplicatesRemoved) warnings.push(duplicatesRemoved + ' exact duplicate row(s) removed (compared on data columns only, first copy kept).');
+    }
+    if (guarded) warnings.push(guarded + ' formula-like cell(s) guarded with a leading apostrophe.');
+    if (blankRows) warnings.push(blankRows + ' blank row(s) skipped across all files.');
+    var header = (sourceName ? [sourceName] : []).concat(outCols.map(function (c) { return c.display; }));
+    var lines = outCols.length ? [header.map(esc).join(',')] : [];
+    if (outCols.length) outRows.forEach(function (r) {
+      lines.push((sourceName ? [r.source] : []).concat(r.cells).map(esc).join(','));
+    });
+    return {
+      output: lines.length ? lines.join('\n') + '\n' : '',
+      warnings: warnings,
+      stats: { files: parsed.length, rowsIn: rowsIn, rowsOut: outRows.length, columns: header, perFile: perFile, blankRows: blankRows, duplicatesRemoved: duplicatesRemoved, guarded: guarded }
+    };
+  }
+  return { mergeFiles: mergeFiles, parseCsv: parseCsv, detectDelimiter: detectDelimiter };
+})();
+/* MERGE-END */
+(function () {
+  var root = document.querySelector('[data-merge]');
+  if (!root) return;
+  var loaded = [], pasteCount = 0;
+  function q(sel) { return root.querySelector(sel); }
+  function showList() {
+    q('[data-mg-list]').textContent = loaded.length
+      ? 'Added (' + loaded.length + '): ' + loaded.map(function (f) { return f.name; }).join(', ')
+      : 'No files added yet.';
+  }
+  function setStatus(t) { q('[data-mg-status]').textContent = t; }
+  q('[data-mg-files]').addEventListener('change', function (ev) {
+    var files = Array.prototype.slice.call(ev.target.files || []);
+    var pending = files.length;
+    files.forEach(function (f) {
+      if (f.size > 5 * 1024 * 1024) { setStatus(f.name + ' is over 5 MB and was skipped — use the offline toolkit for batch files.'); if (--pending === 0) showList(); return; }
+      var reader = new FileReader();
+      reader.onload = function () { loaded.push({ name: f.name, text: String(reader.result || '') }); if (--pending === 0) showList(); };
+      reader.onerror = function () { setStatus('Could not read ' + f.name + '.'); if (--pending === 0) showList(); };
+      reader.readAsText(f);
+    });
+    ev.target.value = '';
+  });
+  q('[data-mg-addpaste]').addEventListener('click', function () {
+    var text = q('[data-mg-paste]').value;
+    if (!text.trim()) { setStatus('Paste a CSV first, then click Add pasted CSV.'); return; }
+    pasteCount++;
+    var name = q('[data-mg-pastename]').value.trim() || ('pasted-' + pasteCount + '.csv');
+    loaded.push({ name: name, text: text });
+    q('[data-mg-paste]').value = ''; q('[data-mg-pastename]').value = '';
+    showList(); setStatus('Added ' + name + '. Add the next file or click Merge files.');
+  });
+  q('[data-mg-clear]').addEventListener('click', function () {
+    loaded = []; showList(); q('[data-mg-output]').value = ''; setStatus('List cleared.');
+  });
+  q('[data-mg-run]').addEventListener('click', function () {
+    var r = MicroCsvMerge.mergeFiles(loaded, {
+      mode: q('[data-mg-mode]').value,
+      source: q('[data-mg-source]').checked,
+      dedupe: q('[data-mg-dedupe]').checked,
+      hasHeader: q('[data-mg-header]').checked,
+      guard: q('[data-mg-guard]').checked
+    });
+    q('[data-mg-output]').value = r.output;
+    var per = r.stats.perFile.map(function (pf) {
+      return pf.name + ': ' + pf.rows + ' row(s), delimiter ' + (pf.delimiter === '\t' ? 'tab' : pf.delimiter);
+    }).join(' · ');
+    setStatus((r.stats.files ? 'Merged ' + r.stats.files + ' file(s): ' + r.stats.rowsIn + ' row(s) in, ' + r.stats.rowsOut + ' out, ' + r.stats.columns.length + ' column(s). ' + per + ' ' : '') + r.warnings.join(' '));
+  });
+  q('[data-mg-download]').addEventListener('click', function () {
+    var v = q('[data-mg-output]').value;
+    if (!v) { setStatus('Merge first, then download.'); return; }
+    var blob = new Blob([v], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'merged.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  q('[data-mg-copy]').addEventListener('click', function () {
+    var out = q('[data-mg-output]');
+    if (!out.value) { setStatus('Merge first, then copy.'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { setStatus('Copied the merged CSV.'); }, function () { out.select(); setStatus('Select-all done — press Ctrl+C to copy.'); });
+    } else { out.select(); setStatus('Select-all done — press Ctrl+C to copy.'); }
+  });
+  showList();
+})();
+</script>
+
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
 <pre>jan.csv: id,name,total
@@ -65,7 +355,7 @@ feb.csv: id,total,name
 Merged by header, February values land under the correct headings even though its column order differs from January.</pre>
 <h2>Step by step</h2>
 <ol>
-<li>Open the demo and add the CSV files you want to combine.</li>
+<li>Add the CSV files you want to combine in the tool above (or paste them one at a time).</li>
 <li>Check the header mapping and confirm columns with similar names.</li>
 <li>Review warnings for columns missing from some files.</li>
 <li>Optionally add a source column so every row remembers its origin file.</li>
@@ -75,14 +365,16 @@ Merged by header, February values land under the correct headings even though it
 <p>Watch for files that use different delimiters or encodings; a semicolon file merged as commas becomes one giant column. Standardise those first, then merge.</p>
 <h2>A quick quality check</h2>
 <p>After merging, sanity-check the seams between files. The first row from each source is where header misalignment shows up, and totals grouped by source should match each original file. Keeping the source column until those checks pass makes it trivial to trace any suspicious row back to its origin.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=merge-csv-files-online">Try the live demo</a></p>
+<p><a class="cta" href="https://csv.mybug.dev/tools/merge-csv.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=merge-csv-files-online">Open the full merge tool</a></p>
 <h2>Frequently asked questions</h2>
 <h3>What if the files have different columns?</h3>
 <p>The merged file can include the union of all columns, leaving blanks where a source file had no such field.</p>
 <h3>Can I tell which file a row came from?</h3>
 <p>Yes, add a source-file column during the merge; it makes later auditing far easier.</p>
+<h3>Are my files uploaded anywhere?</h3>
+<p>No. The merge tool on this page runs entirely in your browser tab; your files are never sent to a server.</p>
 <h3>Does merging remove duplicates?</h3>
-<p>Not automatically. Merge first, then run duplicate removal as a separate, reviewable step.</p>
+<p>Not by default. Tick "Remove exact duplicate rows" in the tool above if you want that, or merge first and run duplicate removal as a separate, reviewable step.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the cleaned result is verified.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_merge_csv_files_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
