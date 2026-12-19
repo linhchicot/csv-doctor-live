@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Normalize phone numbers in CSV | CSV Doctor</title>
-<meta name="description" content="Normalize phone numbers in a CSV to a consistent international format, flagging numbers that cannot be parsed safely.">
+<meta name="description" content="Free in-browser tool: normalize phone numbers in a CSV to E.164 (+country code, digits only), flagging numbers that cannot be parsed safely. Nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/normalize-phone-numbers-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Normalize phone numbers in CSV | CSV Doctor">
-<meta property="og:description" content="Normalize phone numbers in a CSV to a consistent international format, flagging numbers that cannot be parsed safely.">
+<meta property="og:description" content="Free in-browser tool: normalize phone numbers in a CSV to E.164 (+country code, digits only), flagging numbers that cannot be parsed safely. Nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/normalize-phone-numbers-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Normalize phone numbers in CSV | CSV Doctor">
-<meta name="twitter:description" content="Normalize phone numbers in a CSV to a consistent international format, flagging numbers that cannot be parsed safely.">
+<meta name="twitter:description" content="Free in-browser tool: normalize phone numbers in a CSV to E.164 (+country code, digits only), flagging numbers that cannot be parsed safely. Nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -42,6 +42,14 @@
     },
     {
       "@type": "Question",
+      "name": "Is my phone list uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The normalizer on this page runs entirely in your browser tab; the file never leaves your device."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Are leading zeros kept?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -58,6 +66,192 @@
 <h1>Normalize phone numbers in CSV</h1>
 <p>Phone numbers arrive in every costume: spaces, dashes, brackets, a leading zero, a country code with or without the plus. Systems that send SMS or match contacts need one format, usually E.164 — plus sign, country code, digits only — and they reject or misdial anything else.</p>
 <p>Normalising means stripping punctuation, resolving the country code, and writing the canonical form, while flagging numbers that are too short, too long, or missing a country you cannot infer. The flags matter more than the formatting: a guessed country code sends messages to strangers, so ambiguous numbers go to a review list instead.</p>
+
+<section data-phone aria-label="Normalize phone numbers right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Normalize your phone column right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: normalizing runs in this tab. The phone column is auto-detected (phone, mobile, tel, whatsapp) or name it yourself. Local numbers need your default country code (Vietnam 84, UAE 971, US 1). Output adds <code>phone_e164</code> and <code>phone_status</code> columns; numbers that cannot be parsed safely keep their original value and a flag reason instead of a guess, and duplicates created by normalizing are counted.</p>
+<textarea data-phone-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="name,phone&#10;Ana,0901 234 567&#10;Ben,+84 902-345-678&#10;Cy,12345" aria-label="CSV input"></textarea>
+<p><label>Default country code <input data-phone-cc type="text" inputmode="numeric" size="5" placeholder="84" aria-label="Default country code, digits only"></label>
+<label>Phone column (name or number, blank = auto) <input data-phone-col type="text" size="12" aria-label="Phone column name or number"></label></p>
+<p><button data-phone-run type="button" class="cta" style="border:0;cursor:pointer">Normalize to E.164</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-phone-file type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></label></p>
+<p data-phone-status class="note" role="status"></p>
+<textarea data-phone-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" aria-label="Normalized CSV output" placeholder="Your normalized CSV will appear here"></textarea>
+<p><button data-phone-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download normalized CSV</button>
+<button data-phone-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy output</button></p>
+</section>
+<script>
+/* PHONE-NORMALIZER-START */
+var MicroCsvPhone = (function () {
+  var MAX_ROWS = 20000;
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) { c = firstLine[i];
+      if (c === '"') { if (inQuotes && firstLine[i+1] === '"') i++; else inQuotes = !inQuotes; }
+      else if (!inQuotes && c in counts) counts[c]++; }
+    var best = ',', bestCount = 0;
+    [',',';','\t','|'].forEach(function(d){ if (counts[d] > bestCount) { best = d; bestCount = counts[d]; } });
+    return best;
+  }
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    function endField() { row.push(field); field = ''; }
+    function endRow() { endField(); rows.push(row); row = []; }
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
+        else field += c;
+      }
+      else if (c === '"' && field === '') inQuotes = true;
+      else if (c === delimiter) endField();
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; endRow(); }
+      else field += c;
+    }
+    if (field !== '' || row.length) endRow();
+    if (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    return rows;
+  }
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  // Returns {e164, status}. Flagged rows keep e164 '' and a reason; we
+  // never guess a country, because a wrong code messages a stranger.
+  function normalizePhone(raw, defaultCc) {
+    var s = String(raw == null ? '' : raw).trim();
+    var cc = String(defaultCc || '').replace(/\D/g, '');
+    if (!s) return { e164: '', status: 'blank' };
+    if (/^\d+(\.\d+)?[eE]\+?\d+$/.test(s.replace(/[\s()-]/g, '')))
+      return { e164: '', status: 'flagged: scientific notation, spreadsheet damaged the number' };
+    if (/\b(ext|extension|x)\b\.?\s*\d+\s*$/i.test(s) || /#\s*\d+\s*$/.test(s))
+      return { e164: '', status: 'flagged: extension present, split it out first' };
+    if (s.indexOf('/') !== -1)
+      return { e164: '', status: 'flagged: looks like two numbers in one cell, split first' };
+    if (/[A-Za-z]/.test(s))
+      return { e164: '', status: 'flagged: letters in number' };
+    var hasPlus = s.charAt(0) === '+';
+    var digits = s.replace(/\D/g, '');
+    if (s.indexOf('.') !== -1 && !hasPlus && /^\d+\.0+$/.test(s.replace(/[\s()-]/g, '')))
+      return { e164: '', status: 'flagged: trailing .0, spreadsheet stored it as a number; verify digits' };
+    if (!digits) return { e164: '', status: 'flagged: no digits' };
+    function finish(d, how) {
+      if (d.length < 7) return { e164: '', status: 'flagged: too short (' + d.length + ' digits)' };
+      if (d.length > 15) return { e164: '', status: 'flagged: too long (' + d.length + ' digits, E.164 max 15)' };
+      if (d.charAt(0) === '0') return { e164: '', status: 'flagged: country code cannot start with 0' };
+      return { e164: '+' + d, status: how };
+    }
+    if (hasPlus) return finish(digits, s === '+' + digits ? 'already E.164' : 'normalized');
+    if (digits.slice(0, 2) === '00') return finish(digits.slice(2), 'normalized (00 -> +)');
+    if (digits.charAt(0) === '0') {
+      if (!cc) return { e164: '', status: 'flagged: local number, set a default country code' };
+      if (digits.length - 1 < 6) return { e164: '', status: 'flagged: too short for a local number (' + digits.length + ' digits)' };
+      return finish(cc + digits.slice(1), 'normalized (trunk 0 -> +' + cc + ')');
+    }
+    if (cc && digits.slice(0, cc.length) === cc && digits.length >= cc.length + 7)
+      return finish(digits, 'normalized (assumed +' + cc + ' already present, plus added)');
+    if (!cc) return { e164: '', status: 'flagged: no country code and no default set' };
+    if (digits.length < 7) return { e164: '', status: 'flagged: too short for a local number (' + digits.length + ' digits)' };
+    return finish(cc + digits, 'normalized (assumed local, +' + cc + ' added)');
+  }
+  function findPhoneColumn(header, wanted) {
+    var i, w = String(wanted || '').trim();
+    if (w) {
+      if (/^\d+$/.test(w)) { i = parseInt(w, 10) - 1; return (i >= 0 && i < header.length) ? i : -1; }
+      for (i = 0; i < header.length; i++)
+        if (String(header[i]).trim().toLowerCase() === w.toLowerCase()) return i;
+      return -1;
+    }
+    var names = ['phone', 'mobile', 'tel', 'telephone', 'whatsapp', 'cell', 'contact number', 'phone number', 'mobile number', 'sdt', 'so dien thoai'];
+    for (i = 0; i < header.length; i++) {
+      var h = String(header[i]).trim().toLowerCase();
+      if (names.indexOf(h) !== -1 || /(^|_)(phone|mobile|tel|whatsapp)(_|$)/.test(h)) return i;
+    }
+    return -1;
+  }
+  function normalizeCsv(text, defaultCc, columnWanted) {
+    text = String(text || '');
+    if (!text.trim()) return { error: 'Paste some CSV first, or choose a file.' };
+    var cc = String(defaultCc || '').replace(/\D/g, '');
+    if (String(defaultCc || '').trim() && (!cc || cc.length > 4 || cc.charAt(0) === '0'))
+      return { error: 'Default country code should be 1-4 digits and not start with 0 (Vietnam 84, UAE 971, US 1).' };
+    var delimiter = detectDelimiter(text);
+    var rows = parseCsv(text, delimiter);
+    if (!rows.length) return { error: 'No rows found in that input.' };
+    if (rows.length - 1 > MAX_ROWS) return { error: 'This free tool handles up to ' + MAX_ROWS.toLocaleString('en-US') + ' data rows (yours has ' + (rows.length-1).toLocaleString('en-US') + '). The $19 Toolkit runs offline with no row limit.' };
+    var header = rows[0], width = header.length;
+    var col = findPhoneColumn(header, columnWanted);
+    if (col === -1) return { error: 'No phone column found. Name it above (exact header or column number), or rename the header to phone/mobile.' };
+    var out = [header.concat(['phone_e164', 'phone_status'])];
+    var stats = { rows: 0, normalized: 0, already: 0, flagged: 0, blank: 0, ragged: 0, duplicateE164: 0 };
+    var seen = {};
+    rows.slice(1).forEach(function(r) {
+      if (r.length === 1 && String(r[0]).trim() === '') return;
+      stats.rows++;
+      if (r.length !== width) stats.ragged++;
+      var cells = r.slice(0, width);
+      while (cells.length < width) cells.push('');
+      var res = normalizePhone(cells[col], cc);
+      if (res.status === 'blank') stats.blank++;
+      else if (res.e164) { if (res.status === 'already E.164') stats.already++; else stats.normalized++; }
+      else stats.flagged++;
+      if (res.e164) {
+        if (seen[res.e164]) { stats.duplicateE164++; res = { e164: res.e164, status: res.status + '; duplicate of an earlier row' }; }
+        else seen[res.e164] = 1;
+      }
+      out.push(cells.concat([res.e164, res.status]));
+    });
+    if (!stats.rows) return { error: 'Header only: there are no data rows to normalize.' };
+    var csv = out.map(function(r){ return r.map(csvCell).join(','); }).join('\n') + '\n';
+    return { csv: csv, column: String(header[col]), columnIndex: col, delimiter: delimiter, stats: stats };
+  }
+  return { MAX_ROWS: MAX_ROWS, detectDelimiter: detectDelimiter, parseCsv: parseCsv,
+           normalizePhone: normalizePhone, findPhoneColumn: findPhoneColumn, normalizeCsv: normalizeCsv };
+})();
+/* PHONE-NORMALIZER-END */
+(function () {
+  var box = document.querySelector('[data-phone]');
+  if (!box) return;
+  var input = box.querySelector('[data-phone-input]'), output = box.querySelector('[data-phone-output]'),
+      status = box.querySelector('[data-phone-status]'), last = null;
+  function run() {
+    var r = MicroCsvPhone.normalizeCsv(input.value,
+      box.querySelector('[data-phone-cc]').value, box.querySelector('[data-phone-col]').value);
+    if (r.error) { last = null; output.value = ''; status.textContent = r.error; return; }
+    last = r; output.value = r.csv;
+    var st = r.stats;
+    status.textContent = 'Column "' + r.column + '": ' + st.rows + ' row(s) — ' + st.normalized +
+      ' normalized, ' + st.already + ' already E.164, ' + st.flagged + ' flagged for review, ' +
+      st.blank + ' blank, ' + st.duplicateE164 + ' duplicate number(s) after normalizing' +
+      (st.ragged ? ', ' + st.ragged + ' ragged row(s) padded/trimmed to header width' : '') + '.';
+  }
+  box.querySelector('[data-phone-run]').addEventListener('click', run);
+  box.querySelector('[data-phone-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over the 5 MB free limit. The $19 Toolkit runs offline with no size limit.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result); run(); };
+    reader.onerror = function () { status.textContent = 'Could not read that file. Try saving it as UTF-8 text.'; };
+    reader.readAsText(f);
+  });
+  box.querySelector('[data-phone-download]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Normalize first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last.csv], { type: 'text/csv' }));
+    a.download = 'phones-normalized.csv'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  box.querySelector('[data-phone-copy]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Normalize first, then copy.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.csv).then(function () { status.textContent = 'Output copied.'; },
+        function () { output.select(); status.textContent = 'Copy failed; the output is selected, press Ctrl+C.'; });
+    } else { output.select(); status.textContent = 'Output selected; press Ctrl+C to copy.'; }
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>&quot;0901 234 567&quot; with country Vietnam becomes +84901234567.
@@ -74,12 +268,14 @@
 <p>Extensions and second numbers crammed into one cell need splitting before normalising, or the parser will fuse them into a single invalid string. Clean the cell shape first, format second.</p>
 <h2>A quick quality check</h2>
 <p>Every output number should match the plus-and-digits pattern, and flagged plus normalised counts should equal the original row count. Sample one number per country present.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&utm_medium=landing&utm_campaign=normalize-phone-numbers-csv">Try the live demo</a></p>
+<p class="note">The normalizer above does this on the spot; flagged rows keep their original value plus the reason, so nothing is silently guessed.</p>
 <h2>Frequently asked questions</h2>
 <h3>What format should I normalise to?</h3>
 <p>E.164: a plus, the country code, then digits only. Messaging and CRM tools expect it.</p>
 <h3>What if the country is unknown?</h3>
 <p>Flag the row for review rather than guessing; a wrong country code reaches the wrong person.</p>
+<h3>Is my phone list uploaded anywhere?</h3>
+<p>No. The normalizer on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <h3>Are leading zeros kept?</h3>
 <p>The trunk zero is dropped when the country code is added, which is correct in international format.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
