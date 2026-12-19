@@ -52,7 +52,7 @@
 - [Excel to CSV converter online | CSV Doctor](https://csv.mybug.dev/excel-to-csv-converter-online.html): Convert Excel to CSV online: export one sheet as clean CSV, keep values not formulas, and protect leading zeros and dates.
 - [Extract emails from CSV | CSV Doctor](https://csv.mybug.dev/extract-emails-from-csv.html): Extract email addresses from a CSV column or messy text field into a clean one-per-line list, deduplicated and validated.
 - [Get first 100 rows of a CSV | CSV Doctor](https://csv.mybug.dev/extract-first-rows-csv.html): Extract the first rows of a large CSV as a sample file with headers, for testing imports without the full dataset.
-- [Filter CSV rows online | CSV Doctor](https://csv.mybug.dev/filter-csv-rows-online.html): Filter CSV rows by column conditions — equals, contains, greater than — and download only the matching subset.
+- [Filter CSV rows online | CSV Doctor](https://csv.mybug.dev/filter-csv-rows-online.html): Free in-browser CSV row filter: equals, contains, greater than, empty and regex, combined with AND/OR. Nothing uploaded; download matching rows.
 - [Find and replace in CSV online | CSV Doctor](https://csv.mybug.dev/find-and-replace-in-csv.html): Find and replace values in a CSV within one column, with exact-match control so partial matches do not corrupt other data.
 - [JSON to CSV online | CSV Doctor](https://csv.mybug.dev/json-to-csv-online.html): Convert JSON to CSV online: flatten arrays of objects into rows, align keys into columns, and handle missing fields safely.
 - [Markdown table to CSV | CSV Doctor](https://csv.mybug.dev/markdown-table-to-csv.html): Convert a Markdown table back to CSV: strip pipes and separator rows, unescape values, and recover clean columns.

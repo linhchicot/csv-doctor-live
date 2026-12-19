@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filter CSV rows online | CSV Doctor</title>
-<meta name="description" content="Filter CSV rows by column conditions — equals, contains, greater than — and download only the matching subset.">
+<meta name="description" content="Free in-browser CSV row filter: equals, contains, greater than, empty and regex, combined with AND/OR. Nothing uploaded; download matching rows.">
 <link rel="canonical" href="https://csv.mybug.dev/filter-csv-rows-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Filter CSV rows online | CSV Doctor">
-<meta property="og:description" content="Filter CSV rows by column conditions — equals, contains, greater than — and download only the matching subset.">
+<meta property="og:description" content="Free in-browser CSV row filter: equals, contains, greater than, empty and regex, combined with AND/OR. Nothing uploaded; download matching rows.">
 <meta property="og:url" content="https://csv.mybug.dev/filter-csv-rows-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Filter CSV rows online | CSV Doctor">
-<meta name="twitter:description" content="Filter CSV rows by column conditions — equals, contains, greater than — and download only the matching subset.">
+<meta name="twitter:description" content="Free in-browser CSV row filter: equals, contains, greater than, empty and regex, combined with AND/OR. Nothing uploaded; download matching rows.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -42,6 +42,14 @@
     },
     {
       "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The row filter on this page runs entirely in your browser tab; the file never leaves your device."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Can I filter on dates?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -58,6 +66,29 @@
 <h1>Filter CSV rows online</h1>
 <p>Most CSV questions are subset questions: orders from one region, signups after a date, rows where status is still pending. Filtering in a spreadsheet works until the file is large, the conditions multiply, or you need the same subset again next week and cannot remember which clicks produced it.</p>
 <p>Condition-based filtering states the rule plainly: column, operator, value, combined with AND or OR. Equals suits categories, contains suits text search, and greater-than needs numeric comparison rather than alphabetical luck where &#x27;9&#x27; beats &#x27;10&#x27;. The output is a new CSV with the same headers and only the matching rows.</p>
+
+<section data-filter-rows aria-label="Filter CSV rows right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Filter your CSV rows right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: filtering runs in this tab. Give one or two conditions (column name or 1-based column number, or <code>any</code> for any column), combine them with AND/OR, and download only the matching rows with the header kept. Greater/less-than compares as numbers when both sides are numbers, so <code>100</code> correctly beats <code>20</code>; ISO dates compare correctly as text. Fully blank rows are dropped and counted. The delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is kept.</p>
+<textarea data-fr-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="name,region,orders&#10;Ana,Hanoi,12&#10;Ben,Hue,3" aria-label="CSV input"></textarea>
+<p class="note">Condition 1: <label>Column <input data-fr-col1 type="text" placeholder="region" style="padding:6px;width:110px"></label>
+<label>Operator <select data-fr-op1 style="padding:6px"><option value="equals">equals</option><option value="not_equals">not equals</option><option value="contains">contains</option><option value="not_contains">does not contain</option><option value="starts">starts with</option><option value="ends">ends with</option><option value="gt">greater than</option><option value="gte">greater or equal</option><option value="lt">less than</option><option value="lte">less or equal</option><option value="empty">is empty</option><option value="not_empty">is not empty</option><option value="regex">matches regex</option></select></label>
+<label>Value <input data-fr-val1 type="text" placeholder="Hanoi" style="padding:6px;width:110px"></label></p>
+<p class="note">Condition 2 (optional): <label>Column <input data-fr-col2 type="text" placeholder="orders" style="padding:6px;width:110px"></label>
+<label>Operator <select data-fr-op2 style="padding:6px"><option value="gt">greater than</option><option value="equals">equals</option><option value="not_equals">not equals</option><option value="contains">contains</option><option value="not_contains">does not contain</option><option value="starts">starts with</option><option value="ends">ends with</option><option value="gte">greater or equal</option><option value="lt">less than</option><option value="lte">less or equal</option><option value="empty">is empty</option><option value="not_empty">is not empty</option><option value="regex">matches regex</option></select></label>
+<label>Value <input data-fr-val2 type="text" placeholder="5" style="padding:6px;width:110px"></label></p>
+<p class="note"><label>Combine <select data-fr-combine style="padding:6px"><option value="and">AND — both must match</option><option value="or">OR — either may match</option></select></label>
+<label><input data-fr-case type="checkbox"> Case-sensitive</label>
+<label><input data-fr-header type="checkbox" checked> First row is the header</label>
+<label><input data-fr-invert type="checkbox"> Invert (keep non-matching)</label></p>
+<p><button data-fr-run type="button" class="cta" style="border:0;cursor:pointer">Filter rows</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-fr-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-fr-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Matching rows</h3>
+<textarea data-fr-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Filtered CSV" placeholder="Matching rows will appear here"></textarea>
+<p><button data-fr-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download CSV</button>
+<button data-fr-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy CSV</button></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>Filter: region equals Hanoi AND orders greater than 5.
@@ -80,6 +111,8 @@ Output keeps the header and just the rows satisfying both conditions.</pre>
 <p>AND narrows to rows meeting every condition; OR widens to rows meeting any of them.</p>
 <h3>Does filtering change the original?</h3>
 <p>No, it produces a subset file; the source stays complete and untouched.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The row filter on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <h3>Can I filter on dates?</h3>
 <p>Yes, if dates are in a consistent format; ISO dates compare correctly as text and as dates.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
@@ -87,5 +120,191 @@ Output keeps the header and just the rows satisfying both conditions.</pre>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_filter_csv_rows_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="extract-first-rows-csv.html">Get first 100 rows of a CSV</a></li><li><a href="remove-blank-rows-csv.html">Remove blank rows csv</a></li><li><a href="remove-duplicate-rows-csv-online.html">Remove duplicate rows csv online</a></li></ul></nav>
+
+<script>
+/* FILTER-ROWS-START */
+var MicroCsvFilter = (function () {
+  function detectDelimiter(text) {
+    var first = text.split(/\r\n|\r|\n/)[0] || '', counts = {',':0,';':0,'\t':0,'|':0}, q = false;
+    for (var i = 0; i < first.length; i++) {
+      var c = first[i];
+      if (c === '"') { if (q && first[i+1] === '"') i++; else q = !q; }
+      else if (!q && counts.hasOwnProperty(c)) counts[c]++;
+    }
+    var best = ',', bestN = 0;
+    [',',';','\t','|'].forEach(function (d) { if (counts[d] > bestN) { best = d; bestN = counts[d]; } });
+    return best;
+  }
+  function parseCsv(text, delim) {
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\r' || c === '\n') {
+        if (c === '\r' && text[i+1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: q };
+  }
+  function esc(cell, delim) {
+    cell = String(cell == null ? '' : cell);
+    return (cell.indexOf(delim) >= 0 || cell.indexOf('"') >= 0 || /[\r\n]/.test(cell))
+      ? '"' + cell.replace(/"/g, '""') + '"' : cell;
+  }
+  function toCsv(rows, delim) {
+    return rows.map(function (r) { return r.map(function (c) { return esc(c, delim); }).join(delim); }).join('\n') + (rows.length ? '\n' : '');
+  }
+  var NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  function isNum(v) { return NUM.test(String(v).trim()); }
+  var OPS = ['equals','not_equals','contains','not_contains','starts','ends','gt','gte','lt','lte','empty','not_empty','regex'];
+  function filterRows(text, opts) {
+    opts = opts || {};
+    var warnings = [], stats = { total: 0, matched: 0, removed: 0, blankRows: 0, nonNumeric: 0, delimiter: ',' };
+    function fail(msg) { warnings.push(msg); return { output: '', stats: stats, warnings: warnings }; }
+    if (!text || !String(text).trim()) return fail('Paste or choose a CSV first.');
+    var conds = (opts.conditions || []).filter(function (c) { return c && String(c.column == null ? '' : c.column).trim() !== ''; });
+    if (!conds.length) return fail('Give at least one condition: a column name or number, an operator and a value.');
+    var i;
+    for (i = 0; i < conds.length; i++) {
+      if (OPS.indexOf(conds[i].op) < 0) return fail('Unknown operator "' + conds[i].op + '".');
+      if (conds[i].op === 'regex') {
+        try { conds[i]._re = new RegExp(String(conds[i].value == null ? '' : conds[i].value), opts.caseSensitive ? '' : 'i'); }
+        catch (e) { return fail('Invalid regular expression: ' + e.message); }
+      }
+    }
+    var clean = String(text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(clean); stats.delimiter = delim;
+    var parsed = parseCsv(clean, delim), rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the rest of the file was read as one cell.');
+    while (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    if (!rows.length) return fail('No rows found.');
+    var header = opts.header !== false;
+    var head = header ? rows[0] : rows[0].map(function (_, j) { return 'column ' + (j + 1); });
+    var data = header ? rows.slice(1) : rows;
+    var width = head.length;
+    // resolve columns
+    for (i = 0; i < conds.length; i++) {
+      var col = String(conds[i].column).trim();
+      if (/^any$/i.test(col)) { conds[i]._idx = -1; continue; }
+      if (/^\d+$/.test(col)) {
+        var n = parseInt(col, 10);
+        if (n < 1 || n > width) return fail('Column number ' + n + ' is outside this file (1-' + width + ').');
+        conds[i]._idx = n - 1; continue;
+      }
+      var exact = head.indexOf(col), ci = -1, dup = 0;
+      head.forEach(function (h, j) { if (String(h).toLowerCase() === col.toLowerCase()) { if (ci < 0) ci = j; dup++; } });
+      var idx = exact >= 0 ? exact : ci;
+      if (idx < 0) return fail('Column "' + col + '" not found. Columns here: ' + head.join(', ') + '.');
+      if (dup > 1) warnings.push('Header "' + col + '" appears ' + dup + ' times; the first one was used.');
+      conds[i]._idx = idx;
+    }
+    var cs = !!opts.caseSensitive;
+    function fold(v) { return cs ? String(v) : String(v).toLowerCase(); }
+    function testCell(cell, cond) {
+      var raw = cell == null ? '' : String(cell);
+      var val = cond.value == null ? '' : String(cond.value);
+      switch (cond.op) {
+        case 'empty': return raw.trim() === '';
+        case 'not_empty': return raw.trim() !== '';
+        case 'equals': return fold(raw) === fold(val);
+        case 'not_equals': return fold(raw) !== fold(val);
+        case 'contains': return fold(raw).indexOf(fold(val)) >= 0;
+        case 'not_contains': return fold(raw).indexOf(fold(val)) < 0;
+        case 'starts': return fold(raw).indexOf(fold(val)) === 0;
+        case 'ends': return fold(raw).slice(-fold(val).length) === fold(val) && val !== '' || val === '';
+        case 'regex': return cond._re.test(raw);
+        default: { // gt gte lt lte
+          var cmp;
+          if (isNum(raw) && isNum(val)) cmp = parseFloat(raw) - parseFloat(val);
+          else if (isNum(val) && raw.trim() !== '') { stats.nonNumeric++; return false; }
+          else cmp = fold(raw) < fold(val) ? -1 : (fold(raw) > fold(val) ? 1 : 0);
+          if (cond.op === 'gt') return cmp > 0;
+          if (cond.op === 'gte') return cmp >= 0;
+          if (cond.op === 'lt') return cmp < 0;
+          return cmp <= 0;
+        }
+      }
+    }
+    var orMode = String(opts.combine || 'and').toLowerCase() === 'or';
+    var kept = [], ragged = 0;
+    data.forEach(function (r) {
+      if (r.every(function (c) { return String(c).trim() === ''; })) { stats.blankRows++; return; }
+      stats.total++;
+      var row = r.slice();
+      if (row.length !== width) { ragged++; while (row.length < width) row.push(''); }
+      var results = conds.map(function (cond) {
+        if (cond._idx === -1) {
+          // any column: positive ops match if some cell matches; negative ops only if no cell violates
+          var neg = (cond.op === 'not_equals' || cond.op === 'not_contains' || cond.op === 'empty');
+          return neg ? row.every(function (c) { return testCell(c, cond); })
+                     : row.some(function (c) { return testCell(c, cond); });
+        }
+        return testCell(row[cond._idx], cond);
+      });
+      var ok = orMode ? results.some(Boolean) : results.every(Boolean);
+      if (opts.invert) ok = !ok;
+      if (ok) kept.push(row);
+    });
+    stats.matched = kept.length;
+    stats.removed = stats.total - stats.matched;
+    if (ragged) warnings.push(ragged + ' ragged row(s) had a different cell count; short rows were padded, extra cells kept.');
+    if (stats.blankRows) warnings.push(stats.blankRows + ' fully blank row(s) dropped.');
+    if (stats.nonNumeric) warnings.push(stats.nonNumeric + ' cell(s) were not numbers and could not match a numeric comparison.');
+    if (!data.length) warnings.push('The file has a header but no data rows.');
+    else if (!kept.length) warnings.push('No rows matched. Check the column name, operator and value — matching is exact text, including spaces inside the cell.');
+    var outRows = header ? [head].concat(kept) : kept;
+    return { output: toCsv(outRows, delim), stats: stats, warnings: warnings };
+  }
+  return { filterRows: filterRows };
+})();
+/* FILTER-ROWS-END */
+(function () {
+  var root = document.querySelector('[data-filter-rows]'); if (!root) return;
+  function q(sel) { return root.querySelector(sel); }
+  var input = q('[data-fr-input]'), output = q('[data-fr-output]'), status = q('[data-fr-status]');
+  function cond(colSel, opSel, valSel) {
+    return { column: q(colSel).value.trim(), op: q(opSel).value, value: q(valSel).value };
+  }
+  function run() {
+    var r = MicroCsvFilter.filterRows(input.value, {
+      conditions: [cond('[data-fr-col1]','[data-fr-op1]','[data-fr-val1]'),
+                   cond('[data-fr-col2]','[data-fr-op2]','[data-fr-val2]')],
+      combine: q('[data-fr-combine]').value,
+      caseSensitive: q('[data-fr-case]').checked,
+      header: q('[data-fr-header]').checked,
+      invert: q('[data-fr-invert]').checked
+    });
+    output.value = r.output;
+    status.textContent = (r.output
+      ? 'Kept ' + r.stats.matched + ' of ' + r.stats.total + ' data row(s); removed ' + r.stats.removed + '. '
+      : '') + r.warnings.join(' ');
+  }
+  q('[data-fr-run]').addEventListener('click', run);
+  q('[data-fr-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over 5 MB; paste a smaller extract or use the offline toolkit.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result || ''); run(); };
+    reader.readAsText(f);
+  });
+  q('[data-fr-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Filter first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'filtered.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  q('[data-fr-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Filter first, then copy.'; return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(output.value);
+    status.textContent = 'Copied the filtered CSV.';
+  });
+})();
+</script>
 </body>
 </html>
