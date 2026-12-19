@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV pivot table online | CSV Doctor</title>
-<meta name="description" content="Build a pivot table from CSV by sum, count or average — revenue by region and month without opening a spreadsheet.">
+<meta name="description" content="Build a pivot table from CSV free in your browser by sum, count or average — revenue by region and month, totals included, nothing uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-pivot-table-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CSV pivot table online | CSV Doctor">
-<meta property="og:description" content="Build a pivot table from CSV by sum, count or average — revenue by region and month without opening a spreadsheet.">
+<meta property="og:description" content="Build a pivot table from CSV free in your browser by sum, count or average — revenue by region and month, totals included, nothing uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-pivot-table-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CSV pivot table online | CSV Doctor">
-<meta name="twitter:description" content="Build a pivot table from CSV by sum, count or average — revenue by region and month without opening a spreadsheet.">
+<meta name="twitter:description" content="Build a pivot table from CSV free in your browser by sum, count or average — revenue by region and month, totals included, nothing uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -42,6 +42,14 @@
     },
     {
       "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The pivot tool on this page runs entirely in your browser tab; your file is never sent to a server."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Are totals included?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -58,6 +66,27 @@
 <h1>CSV pivot table online</h1>
 <p>The most common question asked of a CSV is a cross-tab: revenue by region and month, orders by status and channel, signups by plan and week. In a spreadsheet that means importing the file, fighting the pivot dialog, and hoping the numbers were not mangled into dates on the way in.</p>
 <p>A pivot directly on the CSV skips the import entirely. You pick a row field, a column field and a value field; the tool groups, aggregates by sum, count or average, and adds row, column and grand totals. Non-numeric values are skipped and counted rather than silently treated as zero, so a stray &quot;n/a&quot; shows up in the stats instead of corrupting a total.</p>
+
+<section data-pivot aria-label="Build a pivot table right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Build the pivot right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file, then click <strong>Build pivot</strong>. Leave the field boxes blank and the tool picks sensible defaults (first low-cardinality text columns for rows/columns, first numeric column for values) and tells you what it chose — or name fields yourself, e.g. rows <code>region</code>, columns <code>month</code>, values <code>revenue</code> (or <code>#1</code>, <code>#2</code>, <code>#3</code>). Leave the column field blank for a one-way summary. Grouping is <strong>exact text</strong>, so <code>00123</code> never merges with <code>123</code>; blanks group under <code>(blank)</code> instead of vanishing. Money like <code>$1,200.50</code>, <code>45%</code> and accounting negatives <code>(300)</code> parse as numbers; non-numeric values are skipped and counted, never treated as zero. Row, column and grand totals are included, and average totals are true averages over all rows. The delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is detected, quoted commas and line breaks survive, and nothing is uploaded — everything runs in this tab.</p>
+<textarea data-pv-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="region,month,revenue&#10;North,Jan,1200&#10;North,Jan,300&#10;South,Jan,900&#10;South,Feb,450" aria-label="CSV input"></textarea>
+<p class="note"><label>Rows <input data-pv-row type="text" placeholder="region — blank = auto" style="min-width:150px"></label>
+<label>Columns <input data-pv-col type="text" placeholder="month — blank = auto, none = one-way" style="min-width:210px"></label>
+<label>Values <input data-pv-val type="text" placeholder="revenue — blank = auto" style="min-width:150px"></label></p>
+<p class="note"><label>Aggregate <select data-pv-agg aria-label="Aggregation"><option value="sum">sum</option><option value="count">count rows</option><option value="average">average</option><option value="min">minimum</option><option value="max">maximum</option></select></label>
+<label>Sort rows <select data-pv-sort aria-label="Row sort order"><option value="first">first seen</option><option value="value">label A–Z</option><option value="total">total, largest first</option></select></label>
+<label><input data-pv-header type="checkbox" checked> First row is a header</label></p>
+<p><button data-pv-run type="button" class="cta" style="border:0;cursor:pointer">Build pivot</button>
+<button data-pv-cols type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Show columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-pv-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label><input data-pv-guard type="checkbox" checked> Guard formula-like labels with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<textarea data-pv-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Pivot table result" placeholder="Your pivot table will appear here"></textarea>
+<p><button data-pv-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download pivot.csv</button>
+<button data-pv-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-pv-status class="note" role="status"></p>
+</section>
+
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>region,month,revenue
@@ -77,12 +106,14 @@ Pivot: North/Jan = 1500, South/Jan = 900</pre>
 <p>Field choice decides everything. Pivoting on an ID or email column produces thousands of rows and tells you nothing; pivot on low-cardinality fields like region, status, plan or month. Also keep one currency per file — symbols can be stripped, but exchange rates cannot be guessed.</p>
 <h2>A quick quality check</h2>
 <p>The grand total must equal the sum of the value column in the source (for sum mode). Verify that one number and one cell you can compute by hand from two or three source rows; if both match, the grouping is sound.</p>
-<p><a class="cta" href="https://csv.mybug.dev/tools/csv-pivot-table.html?utm_source=seo&utm_medium=landing&utm_campaign=csv-pivot-table-online">Open the free pivot tool</a></p>
+<p><a class="cta" href="csv-column-statistics.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=csv-pivot-table-online">Next: check each column before you pivot</a></p>
 <h2>Frequently asked questions</h2>
 <h3>Sum, count or average — which one?</h3>
 <p>Sum for additive measures like revenue, count when each row is an event, average for per-row rates. Averages of averages need care: weight by row count if groups differ in size.</p>
 <h3>What happens to blank row or column values?</h3>
 <p>They group under a (blank) label instead of disappearing, so missing data stays visible in the totals.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The pivot tool on this page runs entirely in your browser tab; your file is never sent to a server.</p>
 <h3>Are totals included?</h3>
 <p>Yes — row totals, column totals and a grand total. For average mode, totals are true averages over all rows, not averages of cell averages.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
@@ -90,5 +121,317 @@ Pivot: North/Jan = 1500, South/Jan = 900</pre>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_pivot_table_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="csv-to-html-table.html">Convert CSV to an HTML table</a></li><li><a href="csv-to-markdown-table.html">CSV to Markdown table</a></li><li><a href="markdown-table-to-csv.html">Markdown table to CSV</a></li></ul></nav>
+
+<script>
+/* PIVOT-START */
+var MicroCsvPivot = (function () {
+  function parseCsv(text, delim) {
+    var rows = [], row = [], cell = '', inQuotes = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; } else inQuotes = false;
+        } else cell += c;
+      } else if (c === '"' && cell === '') inQuotes = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    var unclosed = inQuotes;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function detectDelimiter(text) {
+    var candidates = [',', ';', '\t', '|'], best = ',', bestScore = -1;
+    candidates.forEach(function (d) {
+      var rows = parseCsv(text, d).rows, freq = {};
+      rows.forEach(function (r) { freq[r.length] = (freq[r.length] || 0) + 1; });
+      var mode = 1, modeCount = 0;
+      Object.keys(freq).forEach(function (w) {
+        if (+w > 1 && freq[w] > modeCount) { mode = +w; modeCount = freq[w]; }
+      });
+      var score = mode > 1 ? modeCount * 1000 + mode : 0;
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function esc(v) {
+    v = String(v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function guard(v, on) { return on && /^[=+@]/.test(v) ? "'" + v : v; }
+  function prepare(text, header) {
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text), parsed = parseCsv(text, delim), rows = parsed.rows;
+    var names, data;
+    if (!rows.length) { names = []; data = []; }
+    else if (header) { names = rows[0].slice(); data = rows.slice(1); }
+    else {
+      var width = 0;
+      rows.forEach(function (r) { width = Math.max(width, r.length); });
+      names = [];
+      for (var i = 0; i < width; i++) names.push('column_' + (i + 1));
+      data = rows;
+    }
+    return { delim: delim, names: names, data: data, unclosed: parsed.unclosed };
+  }
+  function columnsOf(text, header) {
+    if (!String(text || '').trim()) return [];
+    return prepare(text, header !== false).names;
+  }
+  // Numbers: $1,200.50 / 45% / (300) / -7 / 1e3. Exact-text ids with
+  // leading zeros are NOT numbers here (00123 stays a label, not 123).
+  function parseNumber(raw) {
+    var v = String(raw == null ? '' : raw).trim();
+    if (v === '') return null;
+    var neg = false;
+    if (/^\(.*\)$/.test(v)) { neg = true; v = v.slice(1, -1).trim(); }
+    v = v.replace(/^[$€£¥]\s?/, '').replace(/\s?[$€£¥]$/, '');
+    if (/%$/.test(v)) v = v.slice(0, -1).trim();
+    if (/^[+-]?0\d/.test(v)) return null; // leading-zero id, keep exact
+    if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, '');
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(v)) return null;
+    var n = parseFloat(v);
+    return isFinite(n) ? (neg ? -n : n) : null;
+  }
+  function fmt(n) {
+    if (n === null || n === undefined) return '';
+    if (Object.is(n, -0)) n = 0;
+    var r = Math.round(n * 1e6) / 1e6;
+    if (Number.isInteger(r) && Math.abs(r) < 1e15) return String(r);
+    return String(parseFloat(r.toFixed(6)));
+  }
+  function resolve(prep, want, warnings) {
+    want = String(want == null ? '' : want).trim();
+    if (!want) return -1;
+    var m = want.match(/^#(\d+)$/);
+    if (m) {
+      var idx = +m[1] - 1;
+      if (idx < 0 || idx >= prep.names.length) {
+        warnings.push('Column ' + want + ' does not exist — this file has ' + prep.names.length + ' columns: ' + prep.names.join(', ') + '.');
+        return -2;
+      }
+      return idx;
+    }
+    var exact = prep.names.indexOf(want);
+    if (exact >= 0) return exact;
+    var lower = want.toLowerCase(), found = -1;
+    prep.names.forEach(function (n, i) { if (found < 0 && n.toLowerCase() === lower) found = i; });
+    if (found < 0) warnings.push('Column "' + want + '" was not found. Available columns: ' + prep.names.join(', ') + '.');
+    return found < 0 ? -2 : found;
+  }
+  function profile(prep, idx) {
+    var seen = new Set(), numeric = 0, nonBlank = 0;
+    prep.data.forEach(function (r) {
+      var v = idx < r.length ? r[idx] : '';
+      if (v !== '') { nonBlank++; seen.add(v); if (parseNumber(v) !== null) numeric++; }
+    });
+    return { distinct: seen.size, numeric: numeric, nonBlank: nonBlank };
+  }
+  function newCell() { return { sum: 0, n: 0, rows: 0, min: null, max: null }; }
+  function add(cell, num) {
+    cell.rows++;
+    if (num !== null) {
+      cell.sum += num; cell.n++;
+      if (cell.min === null || num < cell.min) cell.min = num;
+      if (cell.max === null || num > cell.max) cell.max = num;
+    }
+  }
+  function valueOf(cell, agg) {
+    if (!cell || cell.rows === 0) return null;
+    if (agg === 'count') return cell.rows;
+    if (cell.n === 0) return null;
+    if (agg === 'average') return cell.sum / cell.n;
+    if (agg === 'min') return cell.min;
+    if (agg === 'max') return cell.max;
+    return cell.sum;
+  }
+  function pivot(text, opts) {
+    opts = opts || {};
+    var warnings = [];
+    var stats = { inputRows: 0, rowField: '', colField: '', valueField: '', agg: opts.agg || 'sum',
+      rowGroups: 0, colGroups: 0, skippedNonNumeric: 0, blankValues: 0, delimiter: ',',
+      raggedRows: 0, grandTotal: null, autoPicked: [] };
+    if (!String(text == null ? '' : text).trim()) {
+      warnings.push('The input is empty — paste CSV or choose a file first.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    var prep = prepare(text, opts.header !== false);
+    stats.delimiter = prep.delim;
+    stats.inputRows = prep.data.length;
+    if (prep.unclosed) warnings.push('A quoted field was never closed, so the last value may have swallowed following rows.');
+    if (!prep.names.length || !prep.data.length) {
+      warnings.push('No data rows found under the header.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    var dupNames = prep.names.filter(function (n, i) { return prep.names.indexOf(n) !== i; });
+    if (dupNames.length) warnings.push('Duplicate column name(s): ' + dupNames.join(', ') + ' — the first match is used; use #n to pick another.');
+
+    var profiles = prep.names.map(function (_, i) { return profile(prep, i); });
+    var rowIdx = resolve(prep, opts.rowField, warnings);
+    var colWant = String(opts.colField == null ? '' : opts.colField).trim();
+    var colIdx = /^none$/i.test(colWant) ? -1 : resolve(prep, opts.colField, warnings);
+    var valIdx = resolve(prep, opts.valueField, warnings);
+    if (rowIdx === -2 || colIdx === -2 || valIdx === -2) return { output: '', stats: stats, warnings: warnings };
+
+    // Auto-pick: value = first mostly-numeric column; rows/columns =
+    // lowest-cardinality non-numeric columns not already used.
+    if (valIdx < 0 && stats.agg !== 'count') {
+      for (var i = 0; i < prep.names.length; i++) {
+        if (profiles[i].nonBlank && profiles[i].numeric / profiles[i].nonBlank >= 0.8) { valIdx = i; break; }
+      }
+      if (valIdx < 0) {
+        warnings.push('No mostly-numeric column was found to aggregate. Pick a value field, or switch the aggregate to "count rows". Columns: ' + prep.names.join(', ') + '.');
+        return { output: '', stats: stats, warnings: warnings };
+      }
+      stats.autoPicked.push('values=' + prep.names[valIdx]);
+    }
+    function autoGroup(exclude) {
+      var best = -1, bestScore = Infinity;
+      prep.names.forEach(function (_, i) {
+        if (exclude.indexOf(i) >= 0) return;
+        var pr = profiles[i];
+        if (!pr.nonBlank) return;
+        var mostlyNumeric = pr.numeric / pr.nonBlank >= 0.8;
+        var score = pr.distinct + (mostlyNumeric ? 100000 : 0);
+        if (score < bestScore) { bestScore = score; best = i; }
+      });
+      return best;
+    }
+    if (rowIdx < 0) {
+      rowIdx = autoGroup([valIdx]);
+      if (rowIdx < 0) { warnings.push('Could not pick a row field automatically — name one.'); return { output: '', stats: stats, warnings: warnings }; }
+      stats.autoPicked.push('rows=' + prep.names[rowIdx]);
+    }
+    if (colIdx < 0 && !/^none$/i.test(colWant)) {
+      colIdx = autoGroup([valIdx, rowIdx]);
+      if (colIdx >= 0) stats.autoPicked.push('columns=' + prep.names[colIdx]);
+    }
+    if (rowIdx === colIdx) warnings.push('Row and column fields are the same column, so the pivot is a diagonal — that is probably not what you meant.');
+    if (valIdx >= 0 && (valIdx === rowIdx || valIdx === colIdx) && stats.agg !== 'count')
+      warnings.push('The value field is also a grouping field; each cell aggregates only its own group.');
+
+    stats.rowField = prep.names[rowIdx];
+    stats.colField = colIdx >= 0 ? prep.names[colIdx] : '';
+    stats.valueField = valIdx >= 0 ? prep.names[valIdx] : '';
+
+    var rowKeys = [], colKeys = [], rowSeen = new Map(), colSeen = new Map();
+    var cells = new Map(), rowTotals = new Map(), colTotals = new Map(), grand = newCell();
+    function keyOf(v) { return v === '' ? '\u0000blank' : 'v:' + v; }
+    function labelOf(k) { return k === '\u0000blank' ? '(blank)' : k.slice(2); }
+    prep.data.forEach(function (r) {
+      if (r.length !== prep.names.length) stats.raggedRows++;
+      var rv = rowIdx < r.length ? r[rowIdx] : '';
+      var cv = colIdx >= 0 ? (colIdx < r.length ? r[colIdx] : '') : '\u0000all';
+      var rk = keyOf(rv), ck = colIdx >= 0 ? keyOf(cv) : cv;
+      if (!rowSeen.has(rk)) { rowSeen.set(rk, true); rowKeys.push(rk); }
+      if (!colSeen.has(ck)) { colSeen.set(ck, true); colKeys.push(ck); }
+      var num = null;
+      if (valIdx >= 0) {
+        var raw = valIdx < r.length ? r[valIdx] : '';
+        if (raw.trim() === '') stats.blankValues++;
+        else {
+          num = parseNumber(raw);
+          if (num === null && stats.agg !== 'count') stats.skippedNonNumeric++;
+        }
+      }
+      var id = rk + '\u0001' + ck;
+      if (!cells.has(id)) cells.set(id, newCell());
+      if (!rowTotals.has(rk)) rowTotals.set(rk, newCell());
+      if (!colTotals.has(ck)) colTotals.set(ck, newCell());
+      add(cells.get(id), num); add(rowTotals.get(rk), num);
+      add(colTotals.get(ck), num); add(grand, num);
+    });
+    stats.rowGroups = rowKeys.length;
+    stats.colGroups = colIdx >= 0 ? colKeys.length : 0;
+    if (rowKeys.length > 500 || colKeys.length > 100) {
+      warnings.push('That pivot would be ' + rowKeys.length + ' rows × ' + colKeys.length + ' columns — too wide to read. Group by a low-cardinality field (region, status, month), not an ID or email column.');
+      return { output: '', stats: stats, warnings: warnings };
+    }
+    if (stats.skippedNonNumeric) warnings.push(stats.skippedNonNumeric + ' non-numeric value(s) in "' + stats.valueField + '" were skipped (not treated as zero).');
+    if (stats.blankValues && stats.agg !== 'count') warnings.push(stats.blankValues + ' blank value(s) in "' + stats.valueField + '" contributed nothing to ' + stats.agg + '.');
+    if (stats.raggedRows) warnings.push(stats.raggedRows + ' row(s) had a different number of fields than the header; missing fields were treated as blank.');
+    if (rowSeen.has('v:(blank)') && rowSeen.has('\u0000blank')) warnings.push('A literal "(blank)" label and real blanks both appear as (blank) rows — they are separate groups; rename one in the source to tell them apart.');
+    if (rowSeen.has('v:Total')) warnings.push('A group is literally named "Total", next to the computed Total row — check you are reading the right one.');
+    stats.grandTotal = valueOf(grand, stats.agg);
+
+    var sort = opts.sort || 'first';
+    if (sort === 'value') rowKeys.sort(function (a, b) { return labelOf(a).localeCompare(labelOf(b), undefined, { numeric: true }); });
+    else if (sort === 'total') rowKeys.sort(function (a, b) {
+      var va = valueOf(rowTotals.get(a), stats.agg), vb = valueOf(rowTotals.get(b), stats.agg);
+      return (vb === null ? -Infinity : vb) - (va === null ? -Infinity : va);
+    });
+    if (opts.sortColumns === 'value') colKeys.sort(function (a, b) { return labelOf(a).localeCompare(labelOf(b), undefined, { numeric: true }); });
+
+    var guardOn = opts.guardFormula !== false;
+    var corner = stats.rowField + (colIdx >= 0 ? ' \\ ' + stats.colField : '');
+    var head = [corner].concat(colIdx >= 0 ? colKeys.map(function (ck) { return guard(labelOf(ck), guardOn); }) : [stats.agg + (stats.valueField ? ' of ' + stats.valueField : '')]);
+    if (colIdx >= 0) head.push('Total');
+    var lines = [head.map(esc).join(',')];
+    rowKeys.forEach(function (rk) {
+      var line = [guard(labelOf(rk), guardOn)];
+      colKeys.forEach(function (ck) { line.push(fmt(valueOf(cells.get(rk + '\u0001' + ck), stats.agg))); });
+      if (colIdx >= 0) line.push(fmt(valueOf(rowTotals.get(rk), stats.agg)));
+      lines.push(line.map(esc).join(','));
+    });
+    var totalLine = ['Total'];
+    colKeys.forEach(function (ck) { totalLine.push(fmt(valueOf(colTotals.get(ck), stats.agg))); });
+    if (colIdx >= 0) totalLine.push(fmt(stats.grandTotal));
+    lines.push(totalLine.map(esc).join(','));
+    return { output: lines.join('\n') + '\n', stats: stats, warnings: warnings };
+  }
+  return { pivot: pivot, columnsOf: columnsOf, parseNumber: parseNumber };
+})();
+/* PIVOT-END */
+(function () {
+  var root = document.querySelector('[data-pivot]');
+  if (!root) return;
+  function q(sel) { return root.querySelector(sel); }
+  var input = q('[data-pv-input]'), output = q('[data-pv-output]'), status = q('[data-pv-status]');
+  function setStatus(msg) { status.textContent = msg; }
+  q('[data-pv-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { setStatus('That file is over 5 MB — paste a sample, or use the offline toolkit for batch files.'); return; }
+    f.text().then(function (t) { input.value = t; setStatus('Loaded ' + f.name + ' (' + f.size + ' bytes). Nothing was uploaded.'); });
+  });
+  q('[data-pv-cols]').addEventListener('click', function () {
+    var cols = MicroCsvPivot.columnsOf(input.value, q('[data-pv-header]').checked);
+    setStatus(cols.length ? 'Columns: ' + cols.map(function (c, i) { return '#' + (i + 1) + ' ' + c; }).join(' · ') : 'Paste CSV first, then show columns.');
+  });
+  q('[data-pv-run]').addEventListener('click', function () {
+    var r = MicroCsvPivot.pivot(input.value, {
+      rowField: q('[data-pv-row]').value, colField: q('[data-pv-col]').value,
+      valueField: q('[data-pv-val]').value, agg: q('[data-pv-agg]').value,
+      sort: q('[data-pv-sort]').value, header: q('[data-pv-header]').checked,
+      guardFormula: q('[data-pv-guard]').checked
+    });
+    output.value = r.output;
+    if (!r.output) { setStatus(r.warnings.join(' ')); return; }
+    var s = r.stats;
+    var msg = 'Pivot of ' + s.inputRows + ' row(s): ' + s.rowGroups + ' row group(s)' +
+      (s.colField ? ' × ' + s.colGroups + ' column group(s)' : ' (one-way)') +
+      ', ' + s.agg + (s.valueField ? ' of ' + s.valueField : '') +
+      ', grand total ' + (s.grandTotal === null ? '(none)' : s.grandTotal) + '.';
+    if (s.autoPicked.length) msg += ' Auto-picked: ' + s.autoPicked.join(', ') + '.';
+    if (r.warnings.length) msg += ' ' + r.warnings.join(' ');
+    setStatus(msg);
+  });
+  q('[data-pv-download]').addEventListener('click', function () {
+    if (!output.value) { setStatus('Build the pivot first, then download.'); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'pivot.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  q('[data-pv-copy]').addEventListener('click', function () {
+    if (!output.value) { setStatus('Build the pivot first, then copy.'); return; }
+    navigator.clipboard.writeText(output.value).then(function () { setStatus('Copied the pivot table.'); });
+  });
+})();
+</script>
+
 </body>
 </html>
