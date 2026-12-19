@@ -96,6 +96,7 @@ ANNA@example.com,Anna N." aria-label="CSV input"></textarea>
   <div id="error" role="alert"></div>
   <section id="result">
     <div class="stats" id="stats"></div>
+    <p class="hint" id="nearNote"></p>
     <h2>Deduped CSV</h2>
     <textarea id="outputText" readonly aria-label="Output"></textarea>
     <div class="tablewrap" id="previewWrap" style="display:none"><table id="preview"></table></div>
@@ -118,6 +119,7 @@ ANNA@example.com,Anna N." aria-label="CSV input"></textarea>
       <details><summary>Is my CSV uploaded to a server?</summary><p>No. Deduping runs entirely in your browser tab; this page sends nothing and stores nothing.</p></details>
       <details><summary>What happens to rows with a blank key?</summary><p>They are always kept. Two rows with no email are not proven to be the same person, so deleting one would lose data.</p></details>
       <details><summary>First or last — which should I keep?</summary><p>First keeps the original record; last keeps the most recent update, which is usually right for CRM exports sorted oldest to newest.</p></details>
+      <details><summary>Is 00123 a duplicate of 123?</summary><p>No — they are kept as different keys, but the tool warns you when key values differ only by leading zeros. One system may have stripped the zeros, so check which form your source uses before merging anything by hand.</p></details>
       <details><summary>Is ANNA@example.com a duplicate of anna@example.com?</summary><p>With &quot;ignore case&quot; on (the default), yes. Turn it off if case genuinely distinguishes your keys, like some product codes.</p></details>
   </section>
   <div class="cta">
@@ -210,12 +212,29 @@ var MicroCsvDedupe = (function () {
       return ci ? v.toLowerCase() : v;
     }
     var seen = {}, keptIdx = {}, blankKept = 0, i, k;
+    var variantsByNorm = {}, normOrder = [];
     for (i = 0; i < t.rows.length; i++) {
       k = keyOf(t.rows[i]);
       if (k === '') { blankKept++; continue; }
-      if (!Object.prototype.hasOwnProperty.call(seen, k)) seen[k] = i;
-      else if (keepLast) seen[k] = i;
+      if (!Object.prototype.hasOwnProperty.call(seen, k)) {
+        seen[k] = i;
+        // Near-duplicates: distinct all-digit keys colliding only after
+        // stripping leading zeros (00123 vs 123). Warn, never merge.
+        if (/^\d+$/.test(k)) {
+          var norm = k.replace(/^0+/, '') || '0';
+          if (!variantsByNorm[norm]) { variantsByNorm[norm] = []; normOrder.push(norm); }
+          variantsByNorm[norm].push({ key: String(t.rows[i][idx]).trim(), lines: [] });
+        }
+      } else if (keepLast) seen[k] = i;
+      if (/^\d+$/.test(k)) {
+        var nv = variantsByNorm[k.replace(/^0+/, '') || '0'];
+        for (var vi = 0; vi < nv.length; vi++) if (nv[vi].key.toLowerCase() === k) nv[vi].lines.push(i + 2);
+      }
     }
+    var nearDuplicates = normOrder
+      .map(function (n) { return variantsByNorm[n]; })
+      .filter(function (v) { return v.length > 1; })
+      .map(function (v) { return { variants: v }; });
     Object.keys(seen).forEach(function(key){ keptIdx[seen[key]] = true; });
     var outRows = [], removedRows = [];
     t.rows.forEach(function(row, ri){
@@ -224,7 +243,7 @@ var MicroCsvDedupe = (function () {
     var rows = [t.headers].concat(outRows);
     return { rows: rows, csv: rowsToCsv(rows), headers: t.headers, column: t.headers[idx],
              kept: outRows.length, removed: removedRows.length, removedRows: removedRows,
-             blankKept: blankKept, uniqueKeys: Object.keys(seen).length, delimiter: t.delimiter };
+             blankKept: blankKept, nearDuplicates: nearDuplicates, uniqueKeys: Object.keys(seen).length, delimiter: t.delimiter };
   }
 
   return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter, parseTable: parseTable, csvCell: csvCell, rowsToCsv: rowsToCsv, dedupeByColumn: dedupeByColumn };
@@ -291,6 +310,16 @@ if (typeof document !== 'undefined') (function () {
     statCards(document.getElementById('stats'), [
       [r.kept,'rows kept','good'], [r.removed,'duplicates removed', r.removed?'bad':''],
       [r.uniqueKeys,'unique ' + r.column + ' values',''], [r.blankKept,'blank-key rows kept',''] ]);
+    var nearNote = document.getElementById('nearNote');
+    if (r.nearDuplicates && r.nearDuplicates.length) {
+      var examples = r.nearDuplicates.slice(0, 5).map(function (nd) {
+        return nd.variants.map(function (v) {
+          return '"' + v.key + '" (row' + (v.lines.length > 1 ? 's ' : ' ') + v.lines.join(', ') + ')';
+        }).join(' vs ');
+      }).join('; ');
+      nearNote.textContent = 'Near-duplicate warning: ' + r.nearDuplicates.length + ' key group(s) differ only by leading zeros — ' +
+        examples + '. Both were kept: 00123 and 123 may be different IDs, so they are never merged automatically. Check which form your source system uses.';
+    } else nearNote.textContent = '';
     document.getElementById('outputText').value = r.csv;
     renderTable(document.getElementById('preview'), r.rows, 50);
     document.getElementById('previewWrap').style.display='block';
