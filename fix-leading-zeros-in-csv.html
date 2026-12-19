@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fix leading zeros stripped from a CSV | CSV Doctor</title>
-<meta name="description" content="ZIP codes, phone numbers and IDs lose their leading zeros in spreadsheets. Here is how to protect and restore them.">
+<meta name="description" content="Free in-browser tool: pad ZIP codes, IDs and phone numbers back to a fixed width, flag over-length values, and never upload your CSV.">
 <link rel="canonical" href="https://csv.mybug.dev/fix-leading-zeros-in-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fix leading zeros stripped from a CSV | CSV Doctor">
-<meta property="og:description" content="ZIP codes, phone numbers and IDs lose their leading zeros in spreadsheets. Here is how to protect and restore them.">
+<meta property="og:description" content="Free in-browser tool: pad ZIP codes, IDs and phone numbers back to a fixed width, flag over-length values, and never upload your CSV.">
 <meta property="og:url" content="https://csv.mybug.dev/fix-leading-zeros-in-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fix leading zeros stripped from a CSV | CSV Doctor">
-<meta name="twitter:description" content="ZIP codes, phone numbers and IDs lose their leading zeros in spreadsheets. Here is how to protect and restore them.">
+<meta name="twitter:description" content="Free in-browser tool: pad ZIP codes, IDs and phone numbers back to a fixed width, flag over-length values, and never upload your CSV.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,121 @@
 <h1>Fix leading zeros stripped from a CSV</h1>
 <p>Open a CSV in Excel and 00123 becomes 123, a phone number loses its first 0, and a ZIP code stops matching the postal database. The zeros were in the file — the spreadsheet guessed the column was numeric and threw them away.</p>
 <p>The fix has two halves: stop the loss on import by treating the column as text, and restore zeros that are already gone by padding values back to a known width. Padding only works when every value should share the same length, which is true for ZIPs and most ID schemes.</p>
+
+<h2>Restore leading zeros now — free, in your browser</h2>
+<p>Paste or upload a CSV, name the column (or give its 1-based number), set the fixed width every value should have, and pad. Nothing is uploaded: the file never leaves this page. Over-length and non-digit values are kept unchanged and counted, never truncated or guessed.</p>
+<section data-pad-zeros style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:18px 0">
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name,zip&#10;Ana,123&#10;Ben,4567&#10;Cid,89012"></textarea></label>
+<p><label>File <input type="file" data-file accept=".csv,.txt,text/csv"></label></p>
+<p><label>Column name or number <input data-column type="text" value="zip" style="max-width:180px"></label>
+<label>Pad to width <input data-width type="number" min="1" max="64" value="5" style="width:70px"></label>
+<label><input data-header type="checkbox" checked> First row is a header</label></p>
+<label>CSV output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p data-status class="note" aria-live="polite"></p>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download CSV</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+</section>
+<script>
+/* PAD-ZEROS-START */
+function parseCsvRowsPad(text) {
+  var rows = [], row = [], cell = '', quoted = false, i, ch;
+  text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  for (i = 0; i < text.length; i++) {
+    ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else cell += ch;
+    } else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += ch;
+  }
+  if (quoted) throw new Error('Unclosed quoted field in CSV input.');
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function csvCellPad(v) {
+  v = String(v == null ? '' : v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function padLeadingZeros(text, opts) {
+  opts = opts || {};
+  var width = Math.floor(Number(opts.width));
+  if (!(width >= 1 && width <= 64)) throw new Error('Width must be between 1 and 64.');
+  var hasHeader = opts.hasHeader !== false;
+  var rows = parseCsvRowsPad(text).filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  if (!rows.length) throw new Error('Paste or upload a CSV first.');
+  var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+  var wanted = String(opts.column == null ? '' : opts.column).trim();
+  var idx = -1;
+  if (hasHeader && wanted) {
+    rows[0].forEach(function (h, i) { if (idx < 0 && h.trim().toLowerCase() === wanted.toLowerCase()) idx = i; });
+  }
+  if (idx < 0 && /^\d+$/.test(wanted)) idx = Number(wanted) - 1;
+  if (idx < 0 && !wanted) idx = 0;
+  if (idx < 0 || idx >= cols) throw new Error('Column not found: ' + (wanted || '(empty)') + '. Use a header name or a 1-based column number.');
+  var padded = 0, overLength = 0, nonDigit = 0, blank = 0, ragged = 0;
+  var seen = {}, collisions = 0;
+  rows.forEach(function (r, ri) {
+    if (r.length !== cols) ragged++;
+    while (r.length < cols) r.push('');
+    if (hasHeader && ri === 0) return;
+    var v = r[idx];
+    if (v === '') { blank++; return; }
+    if (!/^\d+$/.test(v)) { nonDigit++; return; }
+    if (v.length > width) { overLength++; }
+    else if (v.length < width) { r[idx] = ('0'.repeat(width) + v).slice(-width); padded++; }
+    if (seen[r[idx]] && seen[r[idx]] !== v) collisions++;
+    if (!seen[r[idx]]) seen[r[idx]] = v;
+  });
+  return {
+    output: rows.map(function (r) { return r.map(csvCellPad).join(','); }).join('\n') + '\n',
+    padded: padded, overLength: overLength, nonDigit: nonDigit, blank: blank,
+    ragged: ragged, collisions: collisions,
+    columnName: hasHeader ? (rows[0][idx] || ('column ' + (idx + 1))) : ('column ' + (idx + 1))
+  };
+}
+/* PAD-ZEROS-END */
+(function () {
+  var box = document.querySelector('[data-pad-zeros]');
+  if (!box) return;
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]'),
+      status = box.querySelector('[data-status]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = ''; return; }
+    try {
+      var r = padLeadingZeros(input.value, {
+        column: box.querySelector('[data-column]').value,
+        width: box.querySelector('[data-width]').value,
+        hasHeader: box.querySelector('[data-header]').checked
+      });
+      output.value = r.output;
+      status.textContent = 'Column "' + r.columnName + '": padded ' + r.padded +
+        ', over-length kept ' + r.overLength + ', non-digit kept ' + r.nonDigit +
+        ', blank ' + r.blank + (r.ragged ? ', ragged rows ' + r.ragged : '') +
+        (r.collisions ? '. Warning: padding made ' + r.collisions + ' value(s) collide with a different original (e.g. 123 and 00123) — check before importing.' : '.');
+    } catch (e) { output.value = ''; status.textContent = e.message; }
+  }
+  ['input', 'change'].forEach(function (ev) { box.addEventListener(ev, run); });
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'leading-zeros-restored.csv'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (output.value) navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Output copied to clipboard.'; });
+  });
+})();
+</script>
+
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>zip
