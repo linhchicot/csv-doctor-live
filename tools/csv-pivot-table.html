@@ -101,6 +101,7 @@ North,Jan,1200" aria-label="CSV input"></textarea>
   <div id="error" role="alert"></div>
   <section id="result">
     <div class="stats" id="stats"></div>
+    <p class="hint" id="nearNote" role="alert"></p>
     <h2>Pivot table (CSV)</h2>
     <textarea id="outputText" readonly aria-label="Output"></textarea>
     <div class="tablewrap" id="previewWrap" style="display:none"><table id="preview"></table></div>
@@ -123,6 +124,7 @@ North,Jan,1200" aria-label="CSV input"></textarea>
       <details><summary>Is my CSV uploaded to a server?</summary><p>No. The pivot is computed entirely in your browser tab; this page sends nothing and stores nothing.</p></details>
       <details><summary>What happens to non-numeric values in the value field?</summary><p>For sum and average they are skipped and counted in the stats, so a stray &quot;n/a&quot; never silently becomes zero. Count mode counts rows instead.</p></details>
       <details><summary>Are currency symbols and thousands separators handled?</summary><p>Yes — values like $1,200.50 are read as 1200.5. Keep one currency per file; symbols are stripped, not converted.</p></details>
+      <details><summary>Are 00123 and 123 the same group?</summary><p>No — they stay separate row/column groups, but the tool warns you when group values differ only by leading zeros. One system may have stripped the zeros, so check which form your source uses before combining anything by hand.</p></details>
       <details><summary>Why is my pivot refused as too wide?</summary><p>Pivots over 500 rows or 100 columns are unreadable and usually mean an ID field was picked. Choose fields with fewer distinct values.</p></details>
   </section>
   <div class="cta">
@@ -204,6 +206,20 @@ var MicroCsvPivot = (function () {
     var r = Math.round(n * 100) / 100;
     return String(r);
   }
+  // Distinct all-digit group keys colliding only after stripping leading
+  // zeros (00123 vs 123) usually mean one source stripped the zeros.
+  // Warn, never merge: they may genuinely be different IDs.
+  function nearKeyGroups(keys, field) {
+    var byNorm = {}, order = [];
+    keys.forEach(function(k){
+      if (!/^\d+$/.test(k)) return;
+      var norm = k.replace(/^0+/, '') || '0';
+      if (!byNorm[norm]) { byNorm[norm] = []; order.push(norm); }
+      byNorm[norm].push(k);
+    });
+    return order.filter(function(n){ return byNorm[n].length > 1; })
+      .map(function(n){ return { field: field, values: byNorm[n] }; });
+  }
   // opts: {rowField, colField, valueField, agg: 'sum'|'count'|'average'}
   function pivotCsv(text, opts) {
     opts = opts || {};
@@ -248,6 +264,7 @@ var MicroCsvPivot = (function () {
     out.push(['Total'].concat(colTotals.map(function(t){ return fmtNum(agg==='average' ? t.sum/t.n : t.sum); }))
       .concat([fmtNum(agg==='average' ? grand.sum/grand.n : grand.sum)]));
     return { rows: out, csv: rowsToCsv(out), rowKeys: rowKeys, colKeys: colKeys,
+             nearKeyGroups: nearKeyGroups(rowKeys, opts.rowField).concat(nearKeyGroups(colKeys, opts.colField)),
              used: used, skipped: skipped, delimiter: table.delimiter, headers: table.headers };
   }
 
@@ -320,6 +337,14 @@ if (typeof document !== 'undefined') (function () {
       [r.used,'rows aggregated','good'],
       [r.rowKeys.length+' × '+r.colKeys.length,'pivot rows × columns',''],
       [r.skipped,'non-numeric rows skipped', r.skipped?'bad':''] ]);
+    var nearNote = document.getElementById('nearNote');
+    if (r.nearKeyGroups && r.nearKeyGroups.length) {
+      var examples = r.nearKeyGroups.slice(0, 5).map(function (g) {
+        return g.field + ': ' + g.values.map(function (v) { return '"' + v + '"'; }).join(' vs ');
+      }).join('; ');
+      nearNote.textContent = 'Near-duplicate warning: ' + r.nearKeyGroups.length + ' group(s) differ only by leading zeros — ' +
+        examples + '. They were kept as separate groups: 00123 and 123 may be different IDs, so they are never merged automatically. Check which form your source system uses.';
+    } else nearNote.textContent = '';
     document.getElementById('outputText').value = r.csv;
     renderTable(document.getElementById('preview'), r.rows, 100);
     document.getElementById('previewWrap').style.display='block';
