@@ -58,6 +58,16 @@
 <h1>Convert CSV to YAML</h1>
 <p>YAML is where configuration, test fixtures and static-site data live, but the source data often starts life as a spreadsheet. Converting CSV to YAML by hand invites the format&#x27;s famous traps: a value like &quot;yes&quot; becoming a boolean, &quot;0123&quot; losing its leading zero, or a colon in a note breaking the document structure.</p>
 <p>A careful converter emits one mapping per row, keys from the header, and quotes any string YAML might reinterpret — booleans, nulls, numbers-as-text, values containing colons or leading special characters. The result drops straight into a config file or data directory without a debugging session.</p>
+<section data-yaml-converter aria-label="Convert CSV to YAML right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert CSV to YAML right here — free, in your browser</h2>
+<p class="note">Headers become keys and each row becomes one list item. Values YAML might reinterpret are quoted automatically: <code>yes</code>/<code>no</code>/<code>on</code>/<code>off</code> (the Norway problem — country code <code>NO</code> included), <code>null</code>, leading-zero codes like <code>00123</code>, long ID numbers, dates and times like <code>12:30</code>. Duplicate or blank headers are renamed so no column is lost. Nothing is uploaded; the file never leaves this tab.</p>
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name,plan,code,country&#10;Ana,Pro,00123,NO"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,text/csv"></p>
+<p><label><input type="checkbox" data-typed checked> Infer numbers, true/false and null for empty cells (uncheck to keep every value as a string)</label></p>
+<label>YAML output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download .yaml</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p class="note" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,plan,code
@@ -91,5 +101,116 @@ Becomes:
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_convert_csv_to_yaml">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li><li><a href="add-prefix-to-csv-column.html">Add a prefix or suffix to a CSV column</a></li></ul></nav>
+<script>
+/* YAML-CONVERTER-START */
+function parseCsvRowsYaml(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, started = false;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === ',') { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = ''; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function yamlNeedsQuote(s) {
+  if (s === '') return true;
+  if (/^\s|\s$/.test(s)) return true;
+  // Words YAML 1.1/1.2 parsers reinterpret (Norway problem included).
+  if (/^(y|yes|n|no|true|false|on|off|null|~)$/i.test(s)) return true;
+  // Number-like text: leading-zero codes, hex/octal, inf/nan, sexagesimal times.
+  if (/^[-+]?(\d[\d_]*(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/.test(s)) return true;
+  if (/^[-+]?0[xX][0-9a-fA-F_]+$/.test(s) || /^[-+]?0[oO][0-7_]+$/.test(s)) return true;
+  if (/^[-+]?(\.inf|\.nan)$/i.test(s)) return true;
+  if (/^\d+:\d{2}(:\d{2})?$/.test(s)) return true;
+  // Date/timestamp-like text parses as a date in many YAML loaders.
+  if (/^\d{4}-\d{2}-\d{2}([ tT]\d{2}:\d{2}.*)?$/.test(s)) return true;
+  // Leading indicator characters, or a lone - ? : , break plain scalars.
+  if (/^[!&*?|>%@`"'\#,\[\]{}]/.test(s)) return true;
+  if (/^[-?:](\s|$)/.test(s)) return true;
+  if (s === '-' || s === '?' || s === ':' || s === '...' || s === '---') return true;
+  if (/:(\s|$)/.test(s) || /\s#/.test(s)) return true;
+  if (/[\[\]{},]/.test(s)) return true;
+  if (/[\u0000-\u001f\u007f]/.test(s)) return true;
+  return false;
+}
+function yamlScalar(s, counter) {
+  if (yamlNeedsQuote(s)) { if (counter) counter.quoted++; return JSON.stringify(s); }
+  return s;
+}
+function csvToYaml(text, opts) {
+  var typed = !opts || opts.typed !== false;
+  var rows = parseCsvRowsYaml(text).filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  if (!rows.length) return { output: '', records: 0, cols: 0, ragged: 0, renamed: 0, quoted: 0 };
+  var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+  var seen = {}, renamed = 0, headers = [];
+  for (var c = 0; c < cols; c++) {
+    var h = (rows[0][c] === undefined ? '' : rows[0][c].trim()) || ('column_' + (c + 1));
+    if (seen[h]) { renamed++; var n = 2; while (seen[h + '_' + n]) n++; h = h + '_' + n; }
+    seen[h] = true; headers.push(h);
+  }
+  var counter = { quoted: 0 }, ragged = 0, lines = [];
+  rows.slice(1).forEach(function (r) {
+    if (r.length !== cols) ragged++;
+    headers.forEach(function (h, i) {
+      var v = r[i] === undefined ? '' : r[i], t = v.trim(), rendered;
+      if (typed && t === '') rendered = 'null';
+      else if (typed && (t === 'true' || t === 'false')) rendered = t;
+      else if (typed && /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(t) && t.replace(/[^0-9]/g, '').length <= 15)
+        rendered = String(Number(t));
+      else rendered = yamlScalar(v, counter);
+      lines.push((i === 0 ? '- ' : '  ') + yamlScalar(h, null) + ': ' + rendered);
+    });
+  });
+  return { output: lines.length ? lines.join('\n') + '\n' : '[]\n', records: rows.length - 1,
+           cols: cols, ragged: ragged, renamed: renamed, quoted: counter.quoted };
+}
+/* YAML-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-yaml-converter]');
+  if (!box) return;
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]'), typedBox = box.querySelector('[data-typed]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = csvToYaml(input.value, { typed: !typedBox || typedBox.checked });
+      output.value = r.output;
+      status.textContent = r.records + ' record(s), ' + r.cols + ' column(s) converted.' +
+        (r.quoted ? ' ' + r.quoted + ' value(s) quoted so YAML parsers keep them as text (yes/no, 00123-style codes, dates, times).' : '') +
+        (r.ragged ? ' Warning: ' + r.ragged + ' row(s) differ from the header width — missing cells became ' + (typedBox && typedBox.checked ? 'null' : 'empty strings') + '.' : '') +
+        (r.renamed ? ' ' + r.renamed + ' duplicate/blank header(s) renamed so no key is lost.' : '');
+    } catch (e) { output.value = ''; status.textContent = 'Could not parse: ' + e.message; }
+  }
+  input.addEventListener('input', run);
+  if (typedBox) typedBox.addEventListener('change', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/yaml;charset=utf-8' }));
+    a.download = 'data.yaml'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to copy yet — paste data first.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'YAML copied to clipboard.'; });
+  });
+  run();
+})();
+</script>
 </body>
 </html>
