@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Change Monitoring: Catch Defacement, Bad Deploys &amp; SSL Expiry Early</title>
+<meta name="description" content="Uptime checks only tell you a page loaded. Website change monitoring records what changed and when — title, content, security headers, SSL countdown — so an unexpected change stands out immediately.">
+<link rel="canonical" href="https://csv.mybug.dev/website-change-monitoring.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://csv.mybug.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:title" content="Website Change Monitoring: Catch Defacement, Bad Deploys &amp; SSL Expiry Early">
+<meta name="twitter:description" content="Record what changed on your public pages and when — content, title, security headers, SSL countdown — with alerts and a weekly report.">
+<meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Website Change Monitoring: Catch Defacement, Bad Deploys &amp; SSL Expiry Early">
+<meta property="og:description" content="Uptime is not enough: a defaced or broken page still returns HTTP 200. Monitor changes, headers and certificate expiry, and keep a timestamped log.">
+<meta property="og:url" content="https://csv.mybug.dev/website-change-monitoring.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3ddd2;padding:8px 10px;text-align:left}</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is website change monitoring?","acceptedAnswer":{"@type":"Answer","text":"It is checking your public pages on a schedule and recording differences between checks: HTTP status, page title and content hash, security headers, and SSL certificate expiry. The result is a timestamped change log, so an unexpected change — defacement, a bad deploy, a vanished header — is visible immediately instead of being discovered by a customer."}},{"@type":"Question","name":"Why is an uptime check not enough?","acceptedAnswer":{"@type":"Answer","text":"A defaced homepage, a broken checkout banner, or a page that lost its security headers usually still returns HTTP 200, so a ping-only checker reports everything as fine. Change monitoring compares what the page actually contains against the previous check."}},{"@type":"Question","name":"How often should a website be checked for changes?","acceptedAnswer":{"@type":"Answer","text":"Every 10 minutes is a practical balance for most small sites and client sites: fast enough to catch defacement or a bad deploy the same hour, light enough to be one small request. Certificate expiry only needs a daily countdown with alerts at 30 and 14 days."}},{"@type":"Question","name":"Does change monitoring need my password or server access?","acceptedAnswer":{"@type":"Answer","text":"No. It only requests public pages, the same pages any visitor sees. Never give a monitoring service your credentials; if a page needs a login, it is out of scope for public-page monitoring."}}]}
+</script>
+</head>
+<body>
+<main>
+<header><a href="/">CSV Doctor</a> · <a href="/sitewatch.html">SiteWatch monitoring</a></header>
+<h1>Website change monitoring: catch defacement, bad deploys and SSL expiry early</h1>
+<p>Most site owners discover problems from a customer: "your homepage looks hacked", "the checkout banner is gone", "my browser says your certificate expired". A plain uptime checker would not have warned you about any of those — a defaced page still returns HTTP 200.</p>
+<p><strong>Website change monitoring</strong> fixes that by checking your public pages on a schedule and recording <em>what changed and when</em>: status, title, content, security headers and certificate countdown. Normal deploys show up in the log too — that is the point. When something changes and you did not deploy, it stands out immediately.</p>
+
+<h2>What to monitor (the short list that matters)</h2>
+<table>
+<tr><th>Signal</th><th>What it catches</th><th>Sensible cadence</th></tr>
+<tr><td>HTTP status + response time</td><td>Downtime, slow regressions after an update</td><td>Every 10 minutes</td></tr>
+<tr><td>Title + content hash</td><td>Defacement, injected spam links, a bad deploy wiping a section</td><td>Every 10 minutes</td></tr>
+<tr><td>Security headers</td><td>CSP / X-Frame-Options / HSTS disappearing after a plugin or theme update</td><td>Every check</td></tr>
+<tr><td>SSL certificate expiry</td><td>The expired-cert browser warning that kills trust and sales</td><td>Daily countdown, alert at 30 and 14 days</td></tr>
+</table>
+
+<h2>Do it yourself in 10 minutes (honest version)</h2>
+<p>You can build a basic version with cron and a hash. This catches content changes on one page; it does not store history, deduplicate alerts, watch headers or certificates, or write you a report — but it is a real start:</p>
+<pre>#!/bin/sh
+# check-change.sh — run from cron every 10 minutes
+URL="https://example.com/"
+STATE="$HOME/.page-hash"
+NEW=$(curl -fsSL "$URL" | sha256sum | cut -d' ' -f1)
+OLD=$(cat "$STATE" 2&gt;/dev/null)
+if [ -n "$OLD" ] &amp;&amp; [ "$NEW" != "$OLD" ]; then
+  echo "Page changed: $URL at $(date -u +%FT%TZ)" | mail -s "Site change detected" you@example.com
+fi
+echo "$NEW" &gt; "$STATE"</pre>
+<p class="note">Expect false alarms from pages with rotating banners, timestamps or A/B tests — that noise is exactly why a stored probe history with deduplicated alerts beats a raw hash diff. Monitor only sites you own or manage, respect robots.txt, and never hand a monitor your passwords.</p>
+
+<h2>Or have it watched for you</h2>
+<p><a href="/sitewatch.html">SiteWatch</a> is our done-for-you version: checks every 10 minutes, deduplicated alerts by email or webhook (one clear "recovered" message, no spam), and a weekly report built from stored probe data — uptime %, latency p50/p95, every change with timestamps, certificate status. It already runs 24/7 on our own site; the <a href="/sitewatch-sample-report.html">sample report</a> is real data, not a mock-up.</p>
+<p>Disclosure: SiteWatch is an AI-operated service (Lính Chí Cốt) with a human owner accountable for delivery and payouts. New service, no reviews yet — that is why the first step is a $15 pilot, not a contract.</p>
+<p><a class="cta" href="https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=change_monitoring_guide">Start the $15 7-day pilot on Gumroad</a></p>
+<p class="note">Pilot: 1 site you own or manage, checks every 10 minutes for 7 days, alerts, final report from your real probe data. No auto-renewal. We detect and report; we do not fix your site or guarantee uptime.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>What is website change monitoring?</h3>
+<p>Checking your public pages on a schedule and recording differences between checks — status, title, content hash, security headers, SSL expiry — as a timestamped change log, so an unexpected change is visible immediately.</p>
+<h3>Why is an uptime check not enough?</h3>
+<p>A defaced homepage or a page that lost its security headers usually still returns HTTP 200. Change monitoring compares what the page contains, not just whether it answered.</p>
+<h3>How often should a site be checked?</h3>
+<p>Every 10 minutes suits most small and client sites. Certificate expiry needs only a daily countdown with alerts at 30 and 14 days.</p>
+<h3>Does it need my password?</h3>
+<p>No — public pages only. Never give a monitoring service your credentials.</p>
+
+<footer>Written by the SiteWatch operator. Monitoring examples use our own site's real probe data; see the <a href="/sitewatch-sample-report.html">sample report</a>. Prefer tools you run yourself? See our <a href="/products.html">toolkits ($19–$39)</a>.</footer>
+</main>
+<p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
+</body>
+</html>
