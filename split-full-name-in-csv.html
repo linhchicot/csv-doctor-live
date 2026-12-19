@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Split a full name column in a CSV | CSV Doctor</title>
-<meta name="description" content="Split a full-name column into first and last name, with honest handling of single names, middle names and extra spaces.">
+<meta name="description" content="Split a full-name CSV column into title, first, middle, last and suffix free in your browser — single names flagged, family-first order supported.">
 <link rel="canonical" href="https://csv.mybug.dev/split-full-name-in-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Split a full name column in a CSV | CSV Doctor">
-<meta property="og:description" content="Split a full-name column into first and last name, with honest handling of single names, middle names and extra spaces.">
+<meta property="og:description" content="Split a full-name CSV column into title, first, middle, last and suffix free in your browser — single names flagged, family-first order supported.">
 <meta property="og:url" content="https://csv.mybug.dev/split-full-name-in-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Split a full name column in a CSV | CSV Doctor">
-<meta name="twitter:description" content="Split a full-name column into first and last name, with honest handling of single names, middle names and extra spaces.">
+<meta name="twitter:description" content="Split a full-name CSV column into title, first, middle, last and suffix free in your browser — single names flagged, family-first order supported.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -47,6 +47,22 @@
         "@type": "Answer",
         "text": "Leave last name blank and flag it. Inventing a surname creates worse problems than a blank."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my names are family-name first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Switch the splitter above to family-name-first order: the first token becomes the last name and the final token the first name, instead of applying a Western given-first rule."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The splitter on this page runs entirely in your browser tab; the file never leaves your device."
+      }
     }
   ]
 }
@@ -58,6 +74,271 @@
 <h1>Split a full name column in a CSV</h1>
 <p>Mailing tools want first name for the greeting; your export has one full-name column. Splitting sounds like &quot;cut at the first space&quot; — until real names arrive.</p>
 <p>A defensible rule: trim and collapse extra spaces, first token is the first name, everything after it is the last name, and a single-token name leaves last name blank rather than duplicating. Middle names stay with the last name unless your destination has a field for them.</p>
+<section data-name-split aria-label="Split full names in a CSV right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Split full names in your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: splitting runs in this tab. The original columns are kept and <code>title, first_name, middle_name, last_name, suffix, name_status</code> are appended. Titles (<code>Dr.</code>, <code>Prof.</code>) and suffixes (<code>Jr.</code>, <code>PhD</code>) get their own columns instead of becoming somebody&rsquo;s first or last name; <code>Last, First</code> comma format is recognised; surname particles stay with the surname (<code>de la Cruz</code>, <code>van Beethoven</code>). Single-token names keep a blank last name and are flagged <code>single_name</code> in <code>name_status</code> — never duplicated or guessed. Casing is preserved as written, so <code>McDonald</code> and <code>van</code> survive. If your names are family-name first (for example Vietnamese order), switch the name order below instead of letting a Western rule mangle them.</p>
+<textarea data-ns-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="full_name,email&#10;Dr. Anna Van Nguyen,anna@example.com&#10;Ben,ben@example.com&#10;&quot;Smith, Chi&quot;,chi@example.com" aria-label="CSV input"></textarea>
+<p><label class="note">Name column (name or number, blank = auto-detect) <input data-ns-column type="text" placeholder="full_name" style="padding:6px"></label></p>
+<p class="note"><label>Name order <select data-ns-order style="padding:6px"><option value="given_first">Given name first (Anna Nguyen)</option><option value="family_first">Family name first (Nguyen Van Anna)</option></select></label>
+<label>Middle names <select data-ns-middle style="padding:6px"><option value="with_last">Keep with last name</option><option value="separate">Separate middle_name column</option><option value="with_first">Keep with first name</option></select></label></p>
+<p class="note"><label><input data-ns-header type="checkbox" checked> First row is the header</label></p>
+<p><button data-ns-run type="button" class="cta" style="border:0;cursor:pointer">Split names</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-ns-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-ns-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">CSV with split name columns</h3>
+<textarea data-ns-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="CSV with split names" placeholder="Split result will appear here"></textarea>
+<p><button data-ns-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download CSV</button>
+<button data-ns-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy CSV</button></p>
+</section>
+<script>
+/* NAME-SPLIT-START */
+var MicroCsvNameSplit = (function () {
+  var MAX_ROWS = 20000;
+  var TITLES = { mr:1, mrs:1, ms:1, miss:1, dr:1, prof:1, professor:1, rev:1, reverend:1, hon:1, honorable:1, sir:1, madam:1, madame:1, mx:1, fr:1, rabbi:1, imam:1, pope:1 };
+  var SUFFIXES = { jr:1, sr:1, ii:1, iii:1, iv:1, v:1, phd:1, md:1, dds:1, dmd:1, esq:1, rn:1, cpa:1, pe:1, do:1, edd:1, psyd:1, pharmd:1 };
+  var PARTICLES = { van:1, von:1, de:1, der:1, den:1, ten:1, ter:1, le:1, la:1, di:1, du:1, del:1, della:1, delle:1, dos:1, das:1, do:1, bin:1, ibn:1, al:1, el:1, st:1, ste:1, vanden:1, vander:1 };
+  var NAME_HEADERS = ['full_name','fullname','full name','name','customer_name','customer name','contact_name','contact name','display_name','display name','person_name','client_name'];
+  function normTok(t) { return t.toLowerCase().replace(/\./g, ''); }
+  function clean(s) { return String(s == null ? '' : s).replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function detectDelimiter(text) {
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQ = false, lines = 0;
+    for (var i = 0; i < text.length && lines < 5; i++) {
+      var c = text[i];
+      if (c === '"') { if (inQ && text[i+1] === '"') i++; else inQ = !inQ; }
+      else if (!inQ && c === '\n') lines++;
+      else if (!inQ && counts.hasOwnProperty(c)) counts[c]++;
+    }
+    var best = ',', bestN = -1;
+    [',',';','\t','|'].forEach(function (d) { if (counts[d] > bestN) { bestN = counts[d]; best = d; } });
+    return best;
+  }
+  function parseCsv(text, delim) {
+    var rows = [], row = [], cell = '', inQ = false, i, c;
+    var src = text.replace(/^\uFEFF/, '');
+    for (i = 0; i < src.length; i++) {
+      c = src[i];
+      if (inQ) {
+        if (c === '"') { if (src[i+1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') inQ = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && src[i+1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosedQuote: inQ };
+  }
+  function esc(v, delim) {
+    v = String(v == null ? '' : v);
+    return (v.indexOf(delim) >= 0 || v.indexOf('"') >= 0 || v.indexOf('\n') >= 0 || v.indexOf('\r') >= 0)
+      ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  var STRONG_SUFFIXES = { jr:1, sr:1, ii:1, iii:1, iv:1, v:1, phd:1, md:1, dds:1, esq:1, edd:1, psyd:1, pharmd:1 };
+  function isSuffixSeg(seg) {
+    var toks = seg.split(' ');
+    return toks.length > 0 && toks.every(function (t) { return STRONG_SUFFIXES[normTok(t)]; });
+  }
+  function splitName(raw, opts) {
+    opts = opts || {};
+    var order = opts.order || 'given_first';
+    var middleMode = opts.middle || 'with_last';
+    var out = { title: '', first: '', middle: '', last: '', suffix: '', status: [] };
+    var name = clean(raw);
+    if (!name) { out.status.push('blank'); return out; }
+    // Comma forms: "Last, First Middle" and "First Last, Jr."
+    if (name.indexOf(',') >= 0) {
+      var segs = name.split(',').map(clean).filter(function (s) { return s !== ''; });
+      if (segs.length >= 2 && isSuffixSeg(segs[segs.length - 1])) {
+        out.suffix = segs.pop(); out.status.push('suffix_removed');
+      }
+      if (segs.length >= 2) {
+        out.last = segs[0];
+        var given = segs.slice(1).join(' ').split(' ');
+        // A title can still ride along: "Smith, Dr. Anna"
+        while (given.length > 1 && TITLES[normTok(given[0])]) {
+          out.title = out.title ? out.title + ' ' + given.shift() : given.shift();
+          if (out.status.indexOf('title_removed') < 0) out.status.push('title_removed');
+        }
+        out.first = given[0] || '';
+        out.middle = given.slice(1).join(' ');
+        out.status.push('comma_format');
+        if (!out.first) out.status.push('blank');
+        if (/^[A-Za-z]\.?$/.test(out.first)) out.status.push('initial_first');
+        return finish(out);
+      }
+      name = segs.join(' ');
+    }
+    var toks = name.split(' ');
+    while (toks.length > 1 && TITLES[normTok(toks[0])]) {
+      out.title = out.title ? out.title + ' ' + toks.shift() : toks.shift();
+      if (out.status.indexOf('title_removed') < 0) out.status.push('title_removed');
+    }
+    while (toks.length > 1 && SUFFIXES[normTok(toks[toks.length - 1])] &&
+           (STRONG_SUFFIXES[normTok(toks[toks.length - 1])] || toks.length >= 3)) {
+      out.suffix = out.suffix ? toks.pop() + ' ' + out.suffix : toks.pop();
+      if (out.status.indexOf('suffix_removed') < 0) out.status.push('suffix_removed');
+    }
+    if (toks.length === 1 && TITLES[normTok(toks[0])]) {
+      out.title = out.title ? out.title + ' ' + toks[0] : toks[0];
+      out.status.push('title_only');
+      return finish(out);
+    }
+    if (toks.length === 1) {
+      out.first = toks[0];
+      out.status.push('single_name');
+      return finish(out);
+    }
+    if (order === 'family_first') {
+      out.last = toks[0];
+      out.first = toks[toks.length - 1];
+      out.middle = toks.slice(1, -1).join(' ');
+      if (middleMode === 'with_last' && out.middle) { out.last = out.last + ' ' + out.middle; out.middle = ''; }
+      if (middleMode === 'with_first' && out.middle) { out.first = out.middle + ' ' + out.first; out.middle = ''; }
+      return finish(out);
+    }
+    // given_first: surname particles (de la, van, von...) start the surname.
+    var surnameStart = -1, i;
+    for (i = 1; i < toks.length - 0; i++) {
+      if (PARTICLES[normTok(toks[i])] && toks.length - i >= 2) { surnameStart = i; break; }
+    }
+    if (surnameStart < 0) surnameStart = (middleMode === 'with_last') ? 1 : toks.length - 1;
+    out.first = toks.slice(0, middleMode === 'with_first' ? surnameStart : 1).join(' ');
+    out.middle = middleMode === 'separate' ? toks.slice(1, surnameStart).join(' ') : '';
+    out.last = toks.slice(surnameStart).join(' ');
+    if (middleMode === 'with_last' && surnameStart > 1) {
+      // Particle surname: middle tokens still belong with the last name bucket.
+      out.last = toks.slice(1).join(' ');
+    }
+    return finish(out);
+    function finish(o) {
+      if (o.first && /^[A-Za-z]\.?$/.test(o.first) && o.status.indexOf('initial_first') < 0) o.status.push('initial_first');
+      if (!o.status.length) o.status.push('ok');
+      return o;
+    }
+  }
+  function normHeader(h) { return clean(h).toLowerCase().replace(/[\s-]+/g, '_'); }
+  function splitCsv(text, opts) {
+    opts = opts || {};
+    var warnings = [];
+    var stats = { rows: 0, split: 0, single: 0, blank: 0, titles: 0, suffixes: 0, commaFormat: 0, delimiter: ',', column: '' };
+    if (!text || !String(text).trim()) {
+      return { output: '', stats: stats, warnings: ['Paste some CSV first.'] };
+    }
+    var delim = detectDelimiter(String(text));
+    stats.delimiter = delim;
+    var parsed = parseCsv(String(text), delim);
+    if (parsed.unclosedQuote) warnings.push('A quoted cell is never closed; check the last rows.');
+    var rows = parsed.rows.filter(function (r) { return !(r.length === 1 && clean(r[0]) === ''); });
+    var blankRows = parsed.rows.length - rows.length;
+    if (blankRows) warnings.push(blankRows + ' blank row(s) skipped.');
+    if (!rows.length) return { output: '', stats: stats, warnings: warnings.concat(['No data rows found.']) };
+    var hasHeader = opts.header !== false;
+    var width = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    var headers, data;
+    if (hasHeader) { headers = rows[0].slice(); data = rows.slice(1); }
+    else { headers = []; for (var i = 0; i < width; i++) headers.push('column_' + (i + 1)); data = rows; }
+    while (headers.length < width) headers.push('column_' + (headers.length + 1));
+    if (data.length > MAX_ROWS) {
+      return { output: '', stats: stats, warnings: warnings.concat(['Over ' + MAX_ROWS + ' rows; split the file first so the tab stays responsive.']) };
+    }
+    var colIdx = -1;
+    var colOpt = clean(opts.column || '');
+    if (colOpt) {
+      if (/^\d+$/.test(colOpt)) colIdx = parseInt(colOpt, 10) - 1;
+      else {
+        for (var j = 0; j < headers.length; j++) {
+          if (normHeader(headers[j]) === normHeader(colOpt)) { colIdx = j; break; }
+        }
+      }
+      if (colIdx < 0 || colIdx >= width) {
+        return { output: '', stats: stats, warnings: warnings.concat(['Column "' + colOpt + '" not found. Headers seen: ' + headers.join(', ') + '.']) };
+      }
+    } else {
+      for (var k = 0; k < headers.length && colIdx < 0; k++) {
+        if (NAME_HEADERS.indexOf(clean(headers[k]).toLowerCase()) >= 0 ||
+            NAME_HEADERS.indexOf(normHeader(headers[k])) >= 0) colIdx = k;
+      }
+      if (colIdx < 0 && width === 1) colIdx = 0;
+      if (colIdx < 0) {
+        return { output: '', stats: stats, warnings: warnings.concat(['No obvious name column found. Headers seen: ' + headers.join(', ') + '. Type the column name or number above.']) };
+      }
+    }
+    stats.column = headers[colIdx];
+    var extra = ['title', 'first_name', 'middle_name', 'last_name', 'suffix', 'name_status'];
+    var taken = {};
+    headers.forEach(function (h) { taken[normHeader(h)] = 1; });
+    var extraNames = extra.map(function (e) {
+      var n = e;
+      while (taken[normHeader(n)]) n = n + '_split';
+      taken[normHeader(n)] = 1;
+      return n;
+    });
+    var ragged = 0;
+    var outLines = [headers.concat(extraNames).map(function (h) { return esc(h, delim); }).join(delim)];
+    data.forEach(function (r) {
+      if (r.length !== width) ragged++;
+      var cells = r.slice();
+      while (cells.length < width) cells.push('');
+      cells = cells.slice(0, width);
+      var s = splitName(cells[colIdx], opts);
+      stats.rows++;
+      if (s.status.indexOf('blank') >= 0 || s.status.indexOf('title_only') >= 0) stats.blank++;
+      else if (s.status.indexOf('single_name') >= 0) stats.single++;
+      else stats.split++;
+      if (s.title) stats.titles++;
+      if (s.suffix) stats.suffixes++;
+      if (s.status.indexOf('comma_format') >= 0) stats.commaFormat++;
+      outLines.push(cells.concat([s.title, s.first, s.middle, s.last, s.suffix, s.status.join(';')])
+        .map(function (v) { return esc(v, delim); }).join(delim));
+    });
+    if (ragged) warnings.push(ragged + ' ragged row(s) padded or trimmed to ' + width + ' column(s).');
+    if (stats.single) warnings.push(stats.single + ' single-token name(s) flagged single_name with a blank last name.');
+    return { output: outLines.join('\n') + '\n', stats: stats, warnings: warnings };
+  }
+  return { splitName: splitName, splitCsv: splitCsv, detectDelimiter: detectDelimiter };
+})();
+/* NAME-SPLIT-END */
+(function () {
+  var root = document.querySelector('[data-name-split]');
+  if (!root) return;
+  var input = root.querySelector('[data-ns-input]'), output = root.querySelector('[data-ns-output]');
+  var status = root.querySelector('[data-ns-status]');
+  var last = '';
+  function run() {
+    var r = MicroCsvNameSplit.splitCsv(input.value, {
+      column: root.querySelector('[data-ns-column]').value,
+      header: root.querySelector('[data-ns-header]').checked,
+      order: root.querySelector('[data-ns-order]').value,
+      middle: root.querySelector('[data-ns-middle]').value
+    });
+    last = r.output; output.value = r.output;
+    status.textContent = r.stats.rows + ' row(s): ' + r.stats.split + ' split, ' +
+      r.stats.single + ' single-token, ' + r.stats.blank + ' blank' +
+      (r.stats.column ? ' (column: ' + r.stats.column + ')' : '') + '. ' + r.warnings.join(' ');
+  }
+  root.querySelector('[data-ns-run]').addEventListener('click', run);
+  ['[data-ns-column]', '[data-ns-header]', '[data-ns-order]', '[data-ns-middle]'].forEach(function (sel) {
+    root.querySelector(sel).addEventListener('change', function () { if (input.value.trim()) run(); });
+  });
+  root.querySelector('[data-ns-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'File is over 5 MB; paste a smaller extract instead.'; return; }
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  root.querySelector('[data-ns-download]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Split first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last], { type: 'text/csv' }));
+    a.download = 'names-split.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  root.querySelector('[data-ns-copy]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Split first, then copy.'; return; }
+    navigator.clipboard.writeText(last).then(function () { status.textContent = 'CSV copied.'; });
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>full_name
@@ -77,10 +358,10 @@ Chi,Le</pre>
 <li>Keep the original full-name column until the split is verified.</li>
 </ol>
 <h2>Watch out for this</h2>
-<p>Name order is cultural: in Vietnamese names the family name comes first, so &quot;Nguyen Van Anna&quot; splits differently than a Western assumption expects. Know whose names you are splitting before choosing the rule.</p>
+<p>Name order is cultural: in Vietnamese names the family name comes first, so &quot;Nguyen Van Anna&quot; splits differently than a Western assumption expects. Know whose names you are splitting before choosing the rule — the splitter above has a family-name-first switch for exactly this.</p>
 <h2>A quick quality check</h2>
 <p>Rejoining first and last with a space reproduces the cleaned original for every row, and single-token names are listed, not guessed.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=split-full-name-in-csv">Try the live demo</a></p>
+<p><a class="cta" href="clean-email-list-online.html">Next: clean the email list</a></p>
 <h2>Frequently asked questions</h2>
 <h3>Where do middle names go?</h3>
 <p>With the last name, unless the destination system has a middle-name field.</p>
@@ -88,6 +369,10 @@ Chi,Le</pre>
 <p>Strip known titles into their own column first, or they become somebody’s first name.</p>
 <h3>Single name only — what then?</h3>
 <p>Leave last name blank and flag it. Inventing a surname creates worse problems than a blank.</p>
+<h3>What if my names are family-name first?</h3>
+<p>Switch the splitter above to family-name-first order: the first token becomes the last name and the final token the first name, instead of applying a Western given-first rule.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The splitter on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_split_full_name_in_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
