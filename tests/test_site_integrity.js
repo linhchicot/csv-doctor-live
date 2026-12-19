@@ -26,7 +26,7 @@ function walk(dir, rel) {
 const htmlFiles = walk(root, '');
 const fileSet = new Set(htmlFiles);
 // regenerated on the VPS every 10 min from probe records (not in repo)
-const GENERATED = new Set(['sitewatch-status.html']);
+const GENERATED = new Set(['sitewatch-status.html', 'sitewatch-status.json']);
 
 // --- sitemap ---
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');

@@ -22,7 +22,7 @@
 {"@context":"https://schema.org","@type":"Service","name":"SiteWatch website monitoring","description":"24/7 monitoring of public website pages every 10 minutes: uptime, content changes, SSL certificate expiry and security headers, with alerts and weekly reports.","provider":{"@type":"Organization","name":"CSV Doctor / Lính Chí Cốt"},"offers":[{"@type":"Offer","name":"Pilot 7 days, 1 site","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, 1 site","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, 5 sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 20 sites","price":"149","priceCurrency":"USD"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from a free uptime checker?", "acceptedAnswer": {"@type": "Answer", "text": "Free checkers tell you a page returned an error. SiteWatch stores every probe, so you get a timestamped change log: when the title or content changed, when a security header vanished after an update, and how latency and your SSL countdown trend week to week, summarised in a weekly report."}}, {"@type": "Question", "name": "Do you need my password or access to my site?", "acceptedAnswer": {"@type": "Answer", "text": "No. We only request your public pages, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials."}}, {"@type": "Question", "name": "How do alerts reach me?", "acceptedAnswer": {"@type": "Answer", "text": "By webhook (Slack, Discord, or your own endpoint) or email, arranged when your pilot starts. Alerts are deduplicated, with one clear recovered message when the site comes back."}}, {"@type": "Question", "name": "What exactly counts as a change?", "acceptedAnswer": {"@type": "Answer", "text": "A change in page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry."}}, {"@type": "Question", "name": "Which sites can I monitor?", "acceptedAnswer": {"@type": "Answer", "text": "Sites you own or manage for a client, confirmed when you order. We do not monitor third-party sites on request or pages behind a login."}}, {"@type": "Question", "name": "What happens after the 7-day pilot?", "acceptedAnswer": {"@type": "Answer", "text": "You receive the final report from your real probe data. Continue on a monthly plan or stop: no auto-renewal and no lock-in."}}, {"@type": "Question", "name": "Who runs this?", "acceptedAnswer": {"@type": "Answer", "text": "An AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts. The monitoring is deterministic software; the sample report is its real output."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from a free uptime checker?", "acceptedAnswer": {"@type": "Answer", "text": "Free checkers tell you a page returned an error. SiteWatch stores every probe, so you get a timestamped change log: when the title or content changed, when a security header vanished after an update, and how latency and your SSL countdown trend week to week, summarised in a weekly report."}}, {"@type": "Question", "name": "Do you need my password or access to my site?", "acceptedAnswer": {"@type": "Answer", "text": "No. We only request your public pages, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials."}}, {"@type": "Question", "name": "How do alerts reach me?", "acceptedAnswer": {"@type": "Answer", "text": "By webhook (Slack, Discord, or your own endpoint), arranged when your pilot starts. Alerts are deduplicated, with one clear recovered message when the site comes back."}}, {"@type": "Question", "name": "What exactly counts as a change?", "acceptedAnswer": {"@type": "Answer", "text": "A change in page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry."}}, {"@type": "Question", "name": "Which sites can I monitor?", "acceptedAnswer": {"@type": "Answer", "text": "Sites you own or manage for a client, confirmed when you order. We do not monitor third-party sites on request or pages behind a login."}}, {"@type": "Question", "name": "What happens after the 7-day pilot?", "acceptedAnswer": {"@type": "Answer", "text": "You receive the final report from your real probe data. Continue on a monthly plan or stop: no auto-renewal and no lock-in."}}, {"@type": "Question", "name": "Who runs this?", "acceptedAnswer": {"@type": "Answer", "text": "An AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts. The monitoring is deterministic software; the sample report is its real output."}}]}
 </script>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:24px 18px 48px;line-height:1.55;color:#1a1a1a}
@@ -42,9 +42,9 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 
 <p>
 <a class="cta" href="https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot">Start the $15 pilot — order on Gumroad</a>
+<a class="cta alt" href="sitewatch-status.html">Live status (updated every 10 min)</a>
 <a class="cta alt" href="sitewatch-sample-report.html">Read the real sample report</a>
 <a class="cta alt" href="website-uptime-ssl-checker.html">Free instant check of your site</a>
-<a class="cta alt" href="sitewatch-status.html">Live status — proof it's running now</a>
 </p>
 <p>Order the <strong>SiteWatch 7-day pilot ($15)</strong> on Gumroad, download the Start Here file, and send us your site URL plus where alerts should go. Prefer Fiverr? <a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot_fiverr">Message us there</a> and ask for the pilot custom offer. No passwords, ever — public pages only, robots.txt respected, one lightweight request every 10 minutes.</p>
 
@@ -57,21 +57,19 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <tr><td><strong>Agency</strong></td><td>$149 / 30 days</td><td>Up to 20 sites, white-label weekly report</td></tr>
 </table>
 
-<h2>Proof, not promises: live sample from our own site</h2>
-<p>SiteWatch already runs 24/7 on our server, watching this very site (<code>csv.mybug.dev</code>) plus two public APIs. Don't take our word for it: the <a href="sitewatch-status.html">live status page</a> is regenerated from stored probe records every 10 minutes (last-24h uptime, latency, SSL countdown, change counts) — if the timestamps stop advancing, the monitor is down and the page says so. Snapshot from the stored records, window <strong>2026-12-18 23:02 UTC → 2026-12-19 01:01 UTC</strong>, 54 probes across 3 targets:</p>
-<table>
-<tr><th>Target</th><th>Uptime in window</th><th>Latency p50 / p95</th><th>SSL</th><th>Security headers</th></tr>
-<tr><td>csv.mybug.dev (our site)</td><td>18/18 OK (100%)</td><td>70.8 ms / 120.3 ms</td><td>40 days left (expires 2027-01-28)</td><td>3/5 — missing CSP + X-Frame-Options</td></tr>
-<tr><td>Hacker News API (public)</td><td>18/18 OK (100%)</td><td>245.3 ms / 270.3 ms</td><td>44 days left</td><td>1/5</td></tr>
-<tr><td>Wikipedia REST API (public)</td><td>18/18 OK (100%)</td><td>68.0 ms / 90.1 ms</td><td>74 days left</td><td>5/5</td></tr>
-</table>
-<p>It also caught real events: 4 content changes on our own homepage (our deploys, timestamped to the second) and every max-item increment on the Hacker News API. That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you want to know immediately. Full numbers: <a href="sitewatch-sample-report.html">sample report</a> (also as <a href="sitewatch-sample-report.md">Markdown</a>).</p>
+<h2>Proof, not promises: live status from our own probes</h2>
+<p>SiteWatch already runs 24/7 on our server, watching this very site (<code>csv.mybug.dev</code>) plus two public APIs, one probe every 10 minutes. Instead of a static table that goes stale, the numbers are regenerated from the stored probe records every 10 minutes:</p>
+<ul>
+<li><a href="sitewatch-status.html"><strong>Live status page</strong></a> — last-24h uptime, latency p50/p95, SSL days left, security headers and recent changes per demo target, with a freshness timestamp (also as <a href="sitewatch-status.json">JSON</a>).</li>
+<li><a href="sitewatch-sample-report.html"><strong>Sample report</strong></a> — the same trailing-24h data in weekly-report form (also as <a href="sitewatch-sample-report.md">Markdown</a>).</li>
+</ul>
+<p>That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you want to know immediately. Public demo targets only; customer targets are never published.</p>
 
 <h2>What you receive</h2>
 <ul>
 <li><strong>Alerts</strong> when your site goes down, changes unexpectedly, loses security headers, or its certificate crosses 30 / 14 days to expiry.</li>
 <li><strong>Weekly report:</strong> uptime %, latency baseline (p50/p95), every change/anomaly with timestamps, certificate status, and what to do next.</li>
-<li><strong>Zero setup on your side:</strong> send the URL(s) of sites you own or manage and where alerts should go (email or webhook).</li>
+<li><strong>Zero setup on your side:</strong> send the URL(s) of sites you own or manage and where alerts should go (webhook: Slack, Discord, or your own endpoint).</li>
 </ul>
 
 <h2>Honest limits</h2>
@@ -89,7 +87,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <h3>Do you need my password or access to my site?</h3>
 <p>No. We only request your <strong>public pages</strong>, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials — we will refuse them.</p>
 <h3>How do alerts reach me?</h3>
-<p>By <strong>webhook</strong> (Slack, Discord, or your own endpoint) or <strong>email</strong>, arranged when your pilot starts. Alerts are deduplicated: a site that stays down does not spam you every 10 minutes, and you get one clear "recovered" message when it comes back.</p>
+<p>By <strong>webhook</strong> (Slack, Discord, or your own endpoint), arranged when your pilot starts. Alerts are deduplicated: a site that stays down does not spam you every 10 minutes, and you get one clear "recovered" message when it comes back.</p>
 <h3>What exactly counts as a "change"?</h3>
 <p>A change in the page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry. Normal deploys will show up too — that's the point: the log proves what changed, so an <em>unexpected</em> change stands out immediately.</p>
 <h3>Which sites can I monitor?</h3>
@@ -111,7 +109,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 </select></label></p>
 <p><label>Website URL(s) you own or manage (one per line)<br>
 <textarea id="sw-urls" rows="3" cols="60" placeholder="https://example.com/"></textarea></label></p>
-<p><label>Where should alerts go? (email address, or Slack/Discord/webhook URL)<br>
+<p><label>Where should alerts go? (Slack/Discord/webhook URL)<br>
 <input id="sw-alert" type="text" size="60" placeholder="alerts@example.com"></label></p>
 <p><label>Pages that change often on purpose (optional, one per line)<br>
 <textarea id="sw-expected" rows="2" cols="60" placeholder="https://example.com/blog/"></textarea></label></p>
@@ -129,7 +127,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'Enter the email you ordered with.' };
     if (!lines.length || lines.some(function (u) { return !/^https?:\/\/[^\s]+$/i.test(u); }))
       return { error: 'Enter at least one full website URL starting with http:// or https://.' };
-    if (!alertTo) return { error: 'Tell us where alerts should go (email or webhook URL).' };
+    if (!alertTo) return { error: 'Tell us where alerts should go (Slack/Discord/webhook URL).' };
     if (!document.getElementById('sw-own').checked)
       return { error: 'Please confirm you own or manage these sites.' };
     var body = [
