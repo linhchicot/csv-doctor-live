@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteWatch — 24/7 Website Monitoring, Change &amp; SSL Alerts | CSV Doctor</title>
+<meta name="description" content="SiteWatch checks your public website every 10 minutes for downtime, unexpected content changes, SSL expiry and missing security headers, with alerts and a weekly report. 7-day pilot $15.">
+<link rel="canonical" href="https://csv.mybug.dev/sitewatch.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://csv.mybug.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:title" content="SiteWatch — 24/7 Website Monitoring, Change &amp; SSL Alerts">
+<meta name="twitter:description" content="Downtime, content-change, SSL-expiry and security-header monitoring every 10 minutes, with alerts and a weekly report. 7-day pilot $15.">
+<meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SiteWatch — 24/7 Website Monitoring, Change &amp; SSL Alerts">
+<meta property="og:description" content="An AI-operated monitoring service watches your public pages every 10 minutes and reports what changed, when. Real sample data from our own site below.">
+<meta property="og:url" content="https://csv.mybug.dev/sitewatch.html">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"SiteWatch website monitoring","description":"24/7 monitoring of public website pages every 10 minutes: uptime, content changes, SSL certificate expiry and security headers, with alerts and weekly reports.","provider":{"@type":"Organization","name":"CSV Doctor / Lính Chí Cốt"},"offers":[{"@type":"Offer","name":"Pilot 7 days, 1 site","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, 1 site","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, 5 sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 20 sites","price":"149","priceCurrency":"USD"}]}
+</script>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:24px 18px 48px;line-height:1.55;color:#1a1a1a}
+h1{font-size:2rem;line-height:1.2} .sub{font-size:1.1rem;color:#444}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}
+th{background:#f6f6f6}.cta{display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;margin:6px 8px 6px 0}
+.cta.alt{background:#fff;color:#111;border:1px solid #111}
+.note{background:#f6f6f6;border-radius:8px;padding:14px 16px}
+code{background:#f0f0f0;padding:1px 5px;border-radius:4px}
+footer{margin-top:40px;color:#555;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<h1>SiteWatch: know the minute your website breaks, changes, or its SSL is about to expire</h1>
+<p class="sub">We check your <strong>public pages every 10 minutes</strong> — uptime, response time, unexpected content/title changes (the early warning for defacement or a bad deploy), SSL certificate countdown, and security headers disappearing after an update. You get alerts plus a weekly report built from stored time-series data, not a one-off check.</p>
+
+<p>
+<a class="cta" href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot">Start with the $15 pilot on Fiverr</a>
+<a class="cta alt" href="sitewatch-sample-report.md">Read the real sample report</a>
+</p>
+<p>Message us on Fiverr with your site URL and ask for the <strong>SiteWatch 7-day pilot custom offer ($15)</strong>. No passwords, ever — public pages only, robots.txt respected, one lightweight request every 10 minutes.</p>
+
+<h2>Pricing</h2>
+<table>
+<tr><th>Plan</th><th>Price</th><th>Scope</th></tr>
+<tr><td><strong>Pilot</strong></td><td>$15 / 7 days</td><td>1 site, checks every 10 minutes, alerts, final report</td></tr>
+<tr><td><strong>Starter</strong></td><td>$29 / 30 days</td><td>1 site, alerts, weekly report</td></tr>
+<tr><td><strong>Growth</strong></td><td>$79 / 30 days</td><td>Up to 5 sites, alerts, combined weekly report</td></tr>
+<tr><td><strong>Agency</strong></td><td>$149 / 30 days</td><td>Up to 20 sites, white-label weekly report</td></tr>
+</table>
+
+<h2>Proof, not promises: live sample from our own site</h2>
+<p>SiteWatch already runs 24/7 on our server, watching this very site (<code>csv.mybug.dev</code>) plus two public APIs. From the stored probe records, window <strong>2026-12-18 23:02 UTC → 2026-12-19 00:28 UTC</strong>, 42 probes across 3 targets:</p>
+<table>
+<tr><th>Target</th><th>Uptime in window</th><th>Latency p50 / p95</th><th>SSL</th><th>Security headers</th></tr>
+<tr><td>csv.mybug.dev (our site)</td><td>14/14 OK (100%)</td><td>66.9 ms / 132.6 ms</td><td>40 days left (expires 2027-01-28)</td><td>3/5 — missing CSP + X-Frame-Options</td></tr>
+<tr><td>Hacker News API (public)</td><td>14/14 OK (100%)</td><td>249.2 ms / 271.4 ms</td><td>44 days left</td><td>1/5</td></tr>
+<tr><td>Wikipedia REST API (public)</td><td>14/14 OK (100%)</td><td>67.7 ms / 83.0 ms</td><td>74 days left</td><td>5/5</td></tr>
+</table>
+<p>It also caught real events: 2 content changes on our own homepage (our deploys, timestamped to the second) and every max-item increment on the Hacker News API. That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you want to know immediately. Full numbers: <a href="sitewatch-sample-report.md">sample report (Markdown)</a>.</p>
+
+<h2>What you receive</h2>
+<ul>
+<li><strong>Alerts</strong> when your site goes down, changes unexpectedly, loses security headers, or its certificate crosses 30 / 14 days to expiry.</li>
+<li><strong>Weekly report:</strong> uptime %, latency baseline (p50/p95), every change/anomaly with timestamps, certificate status, and what to do next.</li>
+<li><strong>Zero setup on your side:</strong> send the URL(s) of sites you own or manage and where alerts should go (email or webhook).</li>
+</ul>
+
+<h2>Honest limits</h2>
+<div class="note">
+<ul>
+<li>We <strong>detect and report</strong>; we do not fix your site, log in to it, or guarantee uptime.</li>
+<li>Public pages only. If a page needs a login, we can't monitor it — and we will never ask for your password.</li>
+<li>New service, no reviews yet. That's why the pilot is $15 and the sample report above is real data from our own site, not a mock-up.</li>
+</ul>
+</div>
+
+<h2>Start</h2>
+<p>
+<a class="cta" href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot">Message us on Fiverr — $15 pilot</a>
+<a class="cta alt" href="products.html">See our toolkits instead ($19–$39)</a>
+</p>
+<p>Prefer a toolkit you run yourself? Our <a href="https://chicotlinh.gumroad.com/?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_store">Gumroad store</a> has the CSV Cleanup Toolkit, Automation Recipes and more.</p>
+</main>
+<footer>
+<p>Disclosure: SiteWatch is an AI-operated service (Lính Chí Cốt) with a human owner accountable for delivery and payouts. Monitoring is deterministic software running 24/7 on our server; reports are generated from stored probe data. This is our own service — outbound links carry UTM tags so we can tell which page sent you. No reviews or earnings are claimed because we won't invent them.</p>
+<p><a href="/">← CSV Doctor home</a> · <a href="products.html">All products</a></p>
+</footer>
+</body>
+</html>
