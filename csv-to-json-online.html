@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV to JSON online | CSV Doctor</title>
-<meta name="description" content="Convert CSV to JSON online: headers become keys, quoted commas survive, and numbers stay readable for APIs and scripts.">
+<meta name="description" content="Convert CSV to JSON online, free in your browser: headers become keys, quoted commas survive, leading-zero codes stay strings, nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-to-json-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CSV to JSON online | CSV Doctor">
-<meta property="og:description" content="Convert CSV to JSON online: headers become keys, quoted commas survive, and numbers stay readable for APIs and scripts.">
+<meta property="og:description" content="Convert CSV to JSON online, free in your browser: headers become keys, quoted commas survive, leading-zero codes stay strings, nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-to-json-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CSV to JSON online | CSV Doctor">
-<meta name="twitter:description" content="Convert CSV to JSON online: headers become keys, quoted commas survive, and numbers stay readable for APIs and scripts.">
+<meta name="twitter:description" content="Convert CSV to JSON online, free in your browser: headers become keys, quoted commas survive, leading-zero codes stay strings, nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,16 @@
 <h1>CSV to JSON online</h1>
 <p>Turning a spreadsheet export into JSON is usually the last step before data enters an API, a seed file, or a small web app. Done by hand, the job invites exactly the errors JSON parsers punish: a comma inside a quoted address splits a field, an empty cell becomes a missing key, and every value arrives as a string even when it is clearly a price or a quantity.</p>
 <p>A careful converter reads the header row first and uses those names as object keys, so the output is self-describing. It respects quoted fields, keeps empty cells as empty strings or null by a rule you choose, and lets you decide whether obvious numbers and true/false values should be typed or left as text for the receiving system to interpret.</p>
+<section data-json-converter data-direction="csv-to-json" aria-label="Convert CSV to JSON right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert CSV to JSON right here — free, in your browser</h2>
+<p class="note">Headers become keys, quoted commas and line breaks are parsed properly, duplicate or blank headers are renamed so no column is lost, and leading-zero codes like 007 stay strings even when typing is on. Nothing is uploaded; the file never leaves this tab.</p>
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name,qty,code&#10;Ana,12,007"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,text/csv"></p>
+<p><label><input type="checkbox" data-typed checked> Infer numbers, true/false and null for empty cells (uncheck to keep every value as text)</label></p>
+<label>JSON output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download .json</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p class="note" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,city,orders
@@ -89,5 +99,151 @@ Becomes: [{&quot;name&quot;:&quot;Ana&quot;,&quot;city&quot;:&quot;District 1, H
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_to_json_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="json-to-csv-online.html">JSON to CSV online</a></li><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li></ul></nav>
+<script>
+/* JSON-CONVERTER-START */
+function parseCsvRows(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, started = false;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === ',') { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = ''; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function emitCsvRows(rows) {
+  return rows.map(function (row) {
+    return row.map(function (f) {
+      f = String(f);
+      if (f.indexOf(',') !== -1 || f.indexOf('"') !== -1 || f.indexOf('\n') !== -1 || f.indexOf('\r') !== -1)
+        return '"' + f.replace(/"/g, '""') + '"';
+      return f;
+    }).join(',');
+  }).join('\n') + (rows.length ? '\n' : '');
+}
+function typedValue(v) {
+  var t = v.trim();
+  if (t === '') return null;
+  if (t === 'true') return true;
+  if (t === 'false') return false;
+  // Leading-zero codes (007, 0123) and very long integers stay strings:
+  // typing them would destroy the code or lose numeric precision.
+  if (/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(t) && t.replace(/[^0-9]/g, '').length <= 15)
+    return Number(t);
+  return v;
+}
+function csvToJson(text, opts) {
+  var typed = !opts || opts.typed !== false;
+  var rows = parseCsvRows(text).filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  if (!rows.length) return { output: '', records: 0, cols: 0, ragged: 0, renamed: 0 };
+  var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+  var seen = {}, renamed = 0, headers = [];
+  for (var c = 0; c < cols; c++) {
+    var h = (rows[0][c] === undefined ? '' : rows[0][c].trim()) || ('column_' + (c + 1));
+    if (seen[h]) { renamed++; var n = 2; while (seen[h + '_' + n]) n++; h = h + '_' + n; }
+    seen[h] = true; headers.push(h);
+  }
+  var ragged = 0, records = rows.slice(1).map(function (r) {
+    if (r.length !== cols) ragged++;
+    var obj = {};
+    headers.forEach(function (h, i) {
+      var v = r[i] === undefined ? '' : r[i];
+      obj[h] = typed ? typedValue(v) : v;
+    });
+    return obj;
+  });
+  return { output: JSON.stringify(records, null, 2) + '\n', records: records.length,
+           cols: cols, ragged: ragged, renamed: renamed };
+}
+function jsonCell(v, counter) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') { counter.nested++; return JSON.stringify(v); }
+  return String(v);
+}
+function jsonToCsv(text) {
+  var t = text.replace(/^\uFEFF/, '').trim();
+  if (!t) return { output: '', records: 0, cols: 0, nested: 0 };
+  var data;
+  try { data = JSON.parse(t); }
+  catch (e) {
+    // Fall back to NDJSON: one JSON value per line.
+    var lines = t.split(/\r?\n/).filter(function (l) { return l.trim(); });
+    try { data = lines.map(function (l) { return JSON.parse(l); }); }
+    catch (e2) { throw new Error('Invalid JSON — ' + e.message); }
+    if (lines.length < 2) throw new Error('Invalid JSON — ' + e.message);
+  }
+  if (!Array.isArray(data)) data = [data];
+  if (!data.length) throw new Error('Empty JSON array — nothing to convert.');
+  var counter = { nested: 0 };
+  if (data.every(function (d) { return Array.isArray(d); })) {
+    var rowsA = data.map(function (r) { return r.map(function (v) { return jsonCell(v, counter); }); });
+    return { output: emitCsvRows(rowsA), records: rowsA.length,
+             cols: rowsA.reduce(function (m, r) { return Math.max(m, r.length); }, 0), nested: counter.nested };
+  }
+  if (data.every(function (d) { return d === null || typeof d !== 'object'; })) {
+    var rowsP = [['value']].concat(data.map(function (d) { return [jsonCell(d, counter)]; }));
+    return { output: emitCsvRows(rowsP), records: data.length, cols: 1, nested: counter.nested };
+  }
+  var keys = [], seenK = {};
+  data.forEach(function (d) {
+    if (d && typeof d === 'object' && !Array.isArray(d))
+      Object.keys(d).forEach(function (k) { if (!seenK[k]) { seenK[k] = true; keys.push(k); } });
+  });
+  if (!keys.length) throw new Error('No object keys found in the JSON.');
+  var rows = [keys].concat(data.map(function (d) {
+    return keys.map(function (k) {
+      return jsonCell(d && typeof d === 'object' && !Array.isArray(d) ? d[k] : undefined, counter);
+    });
+  }));
+  return { output: emitCsvRows(rows), records: data.length, cols: keys.length, nested: counter.nested };
+}
+/* JSON-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-json-converter]');
+  if (!box) return;
+  var toJson = box.getAttribute('data-direction') === 'csv-to-json';
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]'), typedBox = box.querySelector('[data-typed]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = toJson ? csvToJson(input.value, { typed: !typedBox || typedBox.checked }) : jsonToCsv(input.value);
+      output.value = r.output;
+      status.textContent = r.records + ' record(s), ' + r.cols + ' column(s) converted.' +
+        (r.ragged ? ' Warning: ' + r.ragged + ' row(s) differ from the header width — missing cells became ' + (typedBox && typedBox.checked ? 'null' : 'empty') + '.' : '') +
+        (r.renamed ? ' ' + r.renamed + ' duplicate/blank header(s) renamed so no key is lost.' : '') +
+        (r.nested ? ' ' + r.nested + ' nested value(s) kept as JSON text in their cell.' : '');
+    } catch (e) { output.value = ''; status.textContent = 'Could not parse: ' + e.message; }
+  }
+  input.addEventListener('input', run);
+  if (typedBox) typedBox.addEventListener('change', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/plain;charset=utf-8' }));
+    a.download = toJson ? 'data.json' : 'data.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) return;
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied to clipboard.'; });
+  });
+  run();
+})();
+</script>
 </body>
 </html>
