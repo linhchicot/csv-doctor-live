@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Count unique values in a CSV column | CSV Doctor</title>
-<meta name="description" content="Count distinct values in a CSV column, with blanks handled explicitly, to sanity-check categories, statuses and IDs.">
+<meta name="description" content="Count distinct values in a CSV column free in your browser, with blanks reported separately and frequencies you can download — nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/count-unique-values-in-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Count unique values in a CSV column | CSV Doctor">
-<meta property="og:description" content="Count distinct values in a CSV column, with blanks handled explicitly, to sanity-check categories, statuses and IDs.">
+<meta property="og:description" content="Count distinct values in a CSV column free in your browser, with blanks reported separately and frequencies you can download — nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/count-unique-values-in-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Count unique values in a CSV column | CSV Doctor">
-<meta name="twitter:description" content="Count distinct values in a CSV column, with blanks handled explicitly, to sanity-check categories, statuses and IDs.">
+<meta name="twitter:description" content="Count distinct values in a CSV column free in your browser, with blanks reported separately and frequencies you can download — nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -42,6 +42,14 @@
     },
     {
       "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The counter on this page runs entirely in your browser tab; your file is never sent to a server."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What does a huge unique count tell me?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -58,6 +66,27 @@
 <h1>Count unique values in a CSV column</h1>
 <p>&quot;How many distinct cities, statuses or customer IDs are in this file?&quot; is a five-second question that prevents hour-long mistakes — like importing a category column with 400 values that should have had 6.</p>
 <p>Counting uniques is only trustworthy with rules stated up front: are blanks a value or ignored, is Hanoi the same as hanoi, and do trailing spaces make a new category? Decide, then count, then look at the long tail of values that appear once — that is where typos live.</p>
+
+<section data-unique aria-label="Count unique values right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Count unique values right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file, name a column such as <code>city</code> (or <code>#2</code>), then click <strong>Count uniques</strong>. Leave the column box blank to get a distinct/blank/singleton summary for <strong>every</strong> column at once. Counting is exact text by default, so <code>00123</code> never merges with <code>123</code> and <code>Hanoi</code> stays separate from <code>hanoi </code> — values that differ only by spaces or letter case are reported as near-duplicates instead of being silently merged, unless you tick trim / ignore-case. <strong>Blanks are counted separately</strong> and never folded into the distinct count unless you ask for that. You get each value with its count, share and first-seen row, plus how many values occur only once (where typos hide). The delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is detected, quoted commas and line breaks survive, and nothing is uploaded — everything runs in this tab.</p>
+<textarea data-uc-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="city,status&#10;Hanoi,paid&#10;Hue,paid&#10;Hanoi,pending&#10;,paid" aria-label="CSV input"></textarea>
+<p class="note"><label>Column <input data-uc-column type="text" placeholder="city, or #1 — blank = summary of every column" style="min-width:300px"></label>
+<label>Sort <select data-uc-sort aria-label="Sort order"><option value="count">most frequent first</option><option value="value">value A–Z</option><option value="first">first seen</option></select></label></p>
+<p class="note"><label><input data-uc-trim type="checkbox"> Trim spaces before counting</label>
+<label><input data-uc-case type="checkbox"> Ignore letter case</label>
+<label><input data-uc-blanks type="checkbox"> Count blank as a value</label>
+<label><input data-uc-header type="checkbox" checked> First row is a header</label></p>
+<p><button data-uc-run type="button" class="cta" style="border:0;cursor:pointer">Count uniques</button>
+<button data-uc-cols type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Show columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-uc-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label><input data-uc-guard type="checkbox" checked> Guard formula-like values with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<textarea data-uc-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Unique value counts" placeholder="Value counts will appear here"></textarea>
+<p><button data-uc-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download counts.csv</button>
+<button data-uc-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-uc-status class="note" role="status"></p>
+</section>
+
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>city
@@ -79,12 +108,14 @@ Hanoi ×2, Hue ×1, Da Nang ×1, blank ×1</pre>
 <p>A distinct count close to the row count in a category column usually means free text crept in. In an ID column, the opposite — fewer uniques than rows — means duplicates.</p>
 <h2>A quick quality check</h2>
 <p>Frequencies sum to the row count, blanks are reported separately, and singleton values have been eyeballed.</p>
-<p><a class="cta" href="https://csv.mybug.dev/?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=count-unique-values-in-csv">Try the live demo</a></p>
+<p><a class="cta" href="extract-unique-values-from-csv.html?utm_source=seo&amp;utm_medium=landing&amp;utm_campaign=count-unique-values-in-csv">Next: extract the unique values</a></p>
 <h2>Frequently asked questions</h2>
 <h3>Do blanks count as a unique value?</h3>
 <p>Report them separately. Folding blanks into the distinct count hides missing data inside a tidy number.</p>
 <h3>Is Hanoi the same as hanoi?</h3>
 <p>For category columns, usually yes — normalise case and trim spaces before counting, and say so in your notes.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The counter on this page runs entirely in your browser tab; your file is never sent to a server.</p>
 <h3>What does a huge unique count tell me?</h3>
 <p>Either the column is an identifier, or a category field has been polluted with free text and typos.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
@@ -92,5 +123,237 @@ Hanoi ×2, Hue ×1, Da Nang ×1, blank ×1</pre>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_count_unique_values_in_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="extract-unique-values-from-csv.html">Extract unique values from a CSV column</a></li><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li></ul></nav>
+
+<script>
+/* UNIQUE-START */
+var MicroCsvUnique = (function () {
+  function parseCsv(text, delim) {
+    var rows = [], row = [], cell = '', inQuotes = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; } else inQuotes = false;
+        } else cell += c;
+      } else if (c === '"' && cell === '') inQuotes = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    var unclosed = inQuotes;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function detectDelimiter(text) {
+    var candidates = [',', ';', '\t', '|'], best = ',', bestScore = -1;
+    candidates.forEach(function (d) {
+      var rows = parseCsv(text, d).rows;
+      var freq = {};
+      rows.forEach(function (r) { freq[r.length] = (freq[r.length] || 0) + 1; });
+      var mode = 1, modeCount = 0;
+      Object.keys(freq).forEach(function (w) {
+        if (+w > 1 && freq[w] > modeCount) { mode = +w; modeCount = freq[w]; }
+      });
+      var score = mode > 1 ? modeCount * 1000 + mode : 0;
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function esc(v) {
+    v = String(v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function guard(v, on) {
+    return on && /^[=+@]/.test(v) ? "'" + v : v;
+  }
+  function prepare(text, header) {
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text);
+    var parsed = parseCsv(text, delim);
+    var rows = parsed.rows;
+    var names, data;
+    if (!rows.length) { names = []; data = []; }
+    else if (header) { names = rows[0].slice(); data = rows.slice(1); }
+    else {
+      var width = 0;
+      rows.forEach(function (r) { width = Math.max(width, r.length); });
+      names = [];
+      for (var i = 0; i < width; i++) names.push('column_' + (i + 1));
+      data = rows;
+    }
+    return { delim: delim, names: names, data: data, unclosed: parsed.unclosed };
+  }
+  function columnsOf(text, header) {
+    if (!String(text || '').trim()) return [];
+    return prepare(text, header !== false).names;
+  }
+  function tally(prep, idx, opts) {
+    var map = new Map(), blanks = 0, ragged = 0;
+    prep.data.forEach(function (r, ri) {
+      if (r.length !== prep.names.length) ragged++;
+      var raw = idx < r.length ? r[idx] : '';
+      var v = opts.trim ? raw.trim() : raw;
+      if (v === '') { blanks++; return; }
+      var key = opts.caseInsensitive ? v.toLowerCase() : v;
+      var e = map.get(key);
+      if (e) e.count++;
+      else map.set(key, { value: v, count: 1, firstRow: ri + 1 });
+    });
+    return { map: map, blanks: blanks, ragged: ragged };
+  }
+  function nearGroups(map, opts) {
+    if (opts.trim && opts.caseInsensitive) return 0;
+    var groups = {};
+    map.forEach(function (e) {
+      var k = e.value.trim().toLowerCase();
+      groups[k] = (groups[k] || 0) + 1;
+    });
+    var n = 0;
+    Object.keys(groups).forEach(function (k) { if (groups[k] > 1) n++; });
+    return n;
+  }
+  function countUnique(text, opts) {
+    opts = opts || {};
+    var header = opts.header !== false;
+    var warnings = [];
+    var stats = { inputRows: 0, mode: 'column', columnName: '', distinct: 0, blankCount: 0,
+      singletonCount: 0, topValue: '', topCount: 0, delimiter: ',', raggedRows: 0,
+      nearDuplicateGroups: 0, columns: [] };
+    if (!String(text == null ? '' : text).trim()) {
+      warnings.push('The input is empty — paste CSV or choose a file first.');
+      return { output: '', stats: stats, warnings: warnings, singletons: [] };
+    }
+    var prep = prepare(text, header);
+    stats.delimiter = prep.delim;
+    stats.inputRows = prep.data.length;
+    if (prep.unclosed) warnings.push('A quoted field was never closed, so the last value may have swallowed following rows.');
+    var want = String(opts.column == null ? '' : opts.column).trim();
+    var guardOn = opts.guardFormula !== false;
+
+    if (!want) {
+      stats.mode = 'all';
+      var lines = ['column,distinct_values,blank_count,singleton_values,top_value,top_count,total_rows'];
+      prep.names.forEach(function (name, idx) {
+        var t = tally(prep, idx, opts);
+        stats.raggedRows = t.ragged;
+        var top = null, singles = 0;
+        t.map.forEach(function (e) {
+          if (e.count === 1) singles++;
+          if (!top || e.count > top.count) top = e;
+        });
+        var row = { name: name, distinct: t.map.size, blanks: t.blanks, singletons: singles,
+          topValue: top ? top.value : '', topCount: top ? top.count : 0 };
+        stats.columns.push(row);
+        lines.push([esc(guard(name, guardOn)), row.distinct, row.blanks, row.singletons,
+          esc(guard(row.topValue, guardOn)), row.topCount, stats.inputRows].join(','));
+      });
+      if (stats.raggedRows) warnings.push(stats.raggedRows + ' row(s) do not have ' + prep.names.length + ' fields; missing cells were counted as blank.');
+      return { output: lines.join('\n') + '\n', stats: stats, warnings: warnings, singletons: [] };
+    }
+
+    var idx = -1;
+    var m = want.match(/^#(\d+)$/);
+    if (m) idx = +m[1] - 1;
+    else {
+      var lower = want.toLowerCase();
+      prep.names.forEach(function (n, i) { if (idx < 0 && n.trim().toLowerCase() === lower) idx = i; });
+    }
+    if (idx < 0 || idx >= prep.names.length) {
+      warnings.push('Column "' + want + '" was not found. Available columns: ' + prep.names.join(', ') + ' (or use #1, #2, …).');
+      return { output: '', stats: stats, warnings: warnings, singletons: [] };
+    }
+    stats.columnName = prep.names[idx];
+    var t = tally(prep, idx, opts);
+    stats.blankCount = t.blanks;
+    stats.raggedRows = t.ragged;
+    stats.distinct = t.map.size;
+    stats.nearDuplicateGroups = nearGroups(t.map, opts);
+    var entries = Array.from(t.map.values());
+    entries.forEach(function (e) {
+      if (e.count === 1) stats.singletonCount++;
+      if (e.count > stats.topCount) { stats.topCount = e.count; stats.topValue = e.value; }
+    });
+    var singletons = entries.filter(function (e) { return e.count === 1; })
+      .map(function (e) { return e.value; });
+    var sort = opts.sort || 'count';
+    entries.sort(function (a, b) {
+      if (sort === 'value') return a.value < b.value ? -1 : a.value > b.value ? 1 : a.firstRow - b.firstRow;
+      if (sort === 'first') return a.firstRow - b.firstRow;
+      return b.count - a.count || a.firstRow - b.firstRow;
+    });
+    var lines = ['value,count,share_percent,first_seen_row'];
+    entries.forEach(function (e) {
+      var share = stats.inputRows ? (e.count / stats.inputRows * 100).toFixed(2) : '0.00';
+      lines.push([esc(guard(e.value, guardOn)), e.count, share, e.firstRow].join(','));
+    });
+    if (opts.includeBlanks && t.blanks) {
+      var bShare = stats.inputRows ? (t.blanks / stats.inputRows * 100).toFixed(2) : '0.00';
+      lines.push(['', t.blanks, bShare, ''].join(','));
+      stats.distinct += 1;
+    }
+    if (t.blanks && !opts.includeBlanks) warnings.push(t.blanks + ' blank value(s) were reported separately and not counted as a distinct value.');
+    if (stats.nearDuplicateGroups) warnings.push(stats.nearDuplicateGroups + ' group(s) of values differ only by spaces or letter case; tick trim / ignore-case if they are really the same value.');
+    if (stats.raggedRows) warnings.push(stats.raggedRows + ' row(s) do not have ' + prep.names.length + ' fields; missing cells were counted as blank.');
+    if (stats.inputRows && stats.distinct === stats.inputRows && !t.blanks) warnings.push('Every row has a different value — this looks like an ID column, or a category field polluted with free text.');
+    return { output: lines.join('\n') + '\n', stats: stats, warnings: warnings, singletons: singletons };
+  }
+  return { countUnique: countUnique, columnsOf: columnsOf };
+})();
+/* UNIQUE-END */
+
+(function () {
+  var root = document.querySelector('[data-unique]');
+  if (!root) return;
+  function el(sel) { return root.querySelector(sel); }
+  var input = el('[data-uc-input]'), output = el('[data-uc-output]'), status = el('[data-uc-status]');
+  function setStatus(msg) { status.textContent = msg; }
+  el('[data-uc-run]').addEventListener('click', function () {
+    var r = MicroCsvUnique.countUnique(input.value, {
+      column: el('[data-uc-column]').value,
+      sort: el('[data-uc-sort]').value,
+      trim: el('[data-uc-trim]').checked,
+      caseInsensitive: el('[data-uc-case]').checked,
+      includeBlanks: el('[data-uc-blanks]').checked,
+      header: el('[data-uc-header]').checked,
+      guardFormula: el('[data-uc-guard]').checked
+    });
+    output.value = r.output;
+    var st = r.stats, msg;
+    if (!r.output) msg = 'No result yet.';
+    else if (st.mode === 'all') msg = 'Done: ' + st.inputRows + ' data row(s), ' + st.columns.length + ' column(s) summarised. ' +
+      st.columns.map(function (c) { return c.name + ': ' + c.distinct + ' distinct, ' + c.blanks + ' blank'; }).join('; ') + '.';
+    else msg = 'Done: column "' + st.columnName + '" has ' + st.distinct + ' distinct value(s) across ' + st.inputRows +
+      ' data row(s), ' + st.blankCount + ' blank, ' + st.singletonCount + ' occurring once' +
+      (st.topValue ? '; most frequent: ' + st.topValue + ' ×' + st.topCount : '') + '.';
+    if (r.singletons.length && r.singletons.length <= 8) msg += ' Singletons: ' + r.singletons.join(', ') + '.';
+    if (r.warnings.length) msg += ' ' + r.warnings.join(' ');
+    setStatus(msg);
+  });
+  el('[data-uc-cols]').addEventListener('click', function () {
+    var cols = MicroCsvUnique.columnsOf(input.value, el('[data-uc-header]').checked);
+    setStatus(cols.length ? ('Columns: ' + cols.map(function (c, i) { return (i + 1) + '. ' + c; }).join('  ')) : 'Paste CSV first, then show columns.');
+  });
+  el('[data-uc-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { setStatus('That file is over 5 MB; this in-browser tool is capped at 5 MB so the tab stays responsive.'); return; }
+    f.text().then(function (t) { input.value = t; setStatus('Loaded ' + f.name + ' locally. Nothing was uploaded.'); });
+  });
+  el('[data-uc-download]').addEventListener('click', function () {
+    if (!output.value) { setStatus('Run the tool first, then download.'); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'counts.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  el('[data-uc-copy]').addEventListener('click', function () {
+    if (!output.value) { setStatus('Run the tool first, then copy.'); return; }
+    navigator.clipboard.writeText(output.value).then(function () { setStatus('Copied the counts.'); });
+  });
+})();
+</script>
+
 </body>
 </html>
