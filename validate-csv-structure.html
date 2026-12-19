@@ -58,6 +58,163 @@
 <h1>Validate csv structure</h1>
 <p>A CSV can look fine in a text editor and still be structurally broken: one row with an extra comma, an unclosed quote swallowing the next ten lines, or a header count that disagrees with the data. Imports then fail halfway, or silently misalign.</p>
 <p>Structural validation checks the rules parsers rely on: consistent field counts per row, balanced quotes, a single header row, and no stray delimiters. Reporting the exact line numbers of problems turns a mysterious import failure into a five-minute fix.</p>
+
+<section data-validate aria-label="Validate CSV structure right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Validate your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: checking runs in this tab. Comma, semicolon, tab and pipe files are detected; you get exact line numbers for ragged rows, unclosed quotes, blank or duplicate headers, blank rows, formula-like cells and leading-zero IDs a spreadsheet would strip.</p>
+<textarea data-validate-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="id,name,city&#10;00123,Ana,Hanoi&#10;2,Ben" aria-label="CSV input"></textarea>
+<p><button data-validate-run type="button" class="cta" style="border:0;cursor:pointer">Validate structure</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-validate-file type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></label></p>
+<p data-validate-status class="note" role="status"></p>
+<textarea data-validate-output rows="12" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" aria-label="Validation report" placeholder="Your validation report will appear here"></textarea>
+<p><button data-validate-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download report.md</button>
+<button data-validate-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy report</button></p>
+</section>
+<script>
+/* CSV-VALIDATOR-START */
+var MicroCsvValidate = (function () {
+  var MAX_ROWS = 20000;
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) { c = firstLine[i];
+      if (c === '"') { if (inQuotes && firstLine[i+1] === '"') i++; else inQuotes = !inQuotes; }
+      else if (!inQuotes && c in counts) counts[c]++; }
+    var best = ',', bestCount = 0;
+    [',',';','\t','|'].forEach(function(d){ if (counts[d] > bestCount) { best = d; bestCount = counts[d]; } });
+    return best;
+  }
+  // Parses keeping the physical start line of each record, so a quoted
+  // field spanning lines still reports where the record began.
+  function parseWithLines(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, fieldQuoted = false,
+        afterQuote = false, line = 1, rowLine = 1, quoteLine = 0, stray = [], i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    function endField() { row.push(field); field = ''; fieldQuoted = false; afterQuote = false; }
+    function endRow() { endField(); rows.push({ cells: row, line: rowLine }); row = []; }
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else { inQuotes = false; afterQuote = true; } }
+        else { if (c === '\n') line++; field += c; }
+      }
+      else if (c === '"' && field === '' && !afterQuote) { inQuotes = true; fieldQuoted = true; quoteLine = line; }
+      else if (c === '"') { stray.push(line); field += c; }
+      else if (c === delimiter) endField();
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i+1] === '\n') i++;
+        endRow(); line++; rowLine = line;
+      }
+      else { if (afterQuote && c !== ' ' && c !== '\t') stray.push(line); field += c; }
+    }
+    var unclosedLine = inQuotes ? quoteLine : 0;
+    if (field !== '' || row.length || fieldQuoted) endRow();
+    if (rows.length && rows[rows.length-1].cells.length === 1 && rows[rows.length-1].cells[0] === '') rows.pop();
+    return { rows: rows, unclosedLine: unclosedLine, strayQuoteLines: stray };
+  }
+  function validateCsv(text) {
+    text = String(text || '');
+    if (!text.trim()) return { error: 'Paste some CSV first, or choose a file.' };
+    var issues = [];
+    function add(sev, line, msg) { issues.push({ severity: sev, line: line || 0, message: msg }); }
+    if (/^\uFEFF/.test(text)) add('warning', 1, 'File starts with a UTF-8 BOM; some importers glue it to the first header name.');
+    var crlf = (text.match(/\r\n/g) || []).length, lfOnly = (text.replace(/\r\n/g, '').match(/\n/g) || []).length;
+    if (crlf && lfOnly) add('warning', 0, 'Mixed line endings: ' + crlf + ' CRLF and ' + lfOnly + ' LF-only lines.');
+    var delimiter = detectDelimiter(text);
+    var parsed = parseWithLines(text, delimiter), rows = parsed.rows;
+    if (!rows.length) return { error: 'No rows found in that input.' };
+    if (rows.length - 1 > MAX_ROWS) return { error: 'This free validator handles up to ' + MAX_ROWS.toLocaleString('en-US') + ' data rows (yours has ' + (rows.length-1).toLocaleString('en-US') + '). The $19 Toolkit runs offline with no row limit.' };
+    if (parsed.unclosedLine) add('error', parsed.unclosedLine, 'Unclosed quote: the quoted field opened on this line never closes, so everything after it is swallowed into one field.');
+    if (parsed.strayQuoteLines.length) add('warning', parsed.strayQuoteLines[0], 'Stray quote character(s) inside unquoted fields on ' + parsed.strayQuoteLines.length + ' occasion(s), first on this line.');
+    var header = rows[0].cells, width = header.length;
+    if (width === 1) add('warning', rows[0].line, 'Only one column detected. If this file should have several, the delimiter may be different (detected: ' + (delimiter === '\t' ? 'tab' : delimiter) + ').');
+    var seen = {};
+    header.forEach(function(h, i) {
+      var name = String(h).trim(), key = name.toLowerCase();
+      if (!name) add('error', rows[0].line, 'Header column ' + (i+1) + ' is blank; many importers reject or rename it unpredictably.');
+      else if (seen[key]) add('error', rows[0].line, 'Duplicate header "' + name + '" (columns ' + seen[key] + ' and ' + (i+1) + '); one of them will shadow the other on import.');
+      else seen[key] = i + 1;
+      if (name && h !== name) add('warning', rows[0].line, 'Header "' + name + '" has leading/trailing spaces; lookups by exact name will miss it.');
+    });
+    var blankRows = [], ragged = 0, formula = 0, leadingZero = 0, padded = 0, dataRows = 0;
+    rows.slice(1).forEach(function(r) {
+      if (r.cells.length === 1 && String(r.cells[0]).trim() === '') { blankRows.push(r.line); return; }
+      dataRows++;
+      if (r.cells.length !== width) { ragged++;
+        if (ragged <= 20) add('error', r.line, 'Ragged row: ' + r.cells.length + ' field(s), header has ' + width + '.'); }
+      r.cells.forEach(function(v) {
+        var s = String(v);
+        if (/^[=@]/.test(s) || (/^[+\-]/.test(s) && !/^[+\-]?\d+(\.\d+)?$/.test(s))) formula++;
+        if (/^0\d+$/.test(s.trim())) leadingZero++;
+        if (s !== s.trim() && s.trim() !== '') padded++;
+      });
+    });
+    if (ragged > 20) add('error', 0, '...and ' + (ragged - 20) + ' more ragged row(s) beyond the 20 listed.');
+    if (blankRows.length) add('warning', blankRows[0], blankRows.length + ' blank row(s) in the data (lines ' + blankRows.slice(0, 10).join(', ') + (blankRows.length > 10 ? ', ...' : '') + '); some importers stop at the first one.');
+    if (!dataRows) add('error', 0, 'Header only: there are no data rows to import.');
+    if (formula) add('warning', 0, formula + ' formula-like cell(s) starting with =, +, - or @; opening this in a spreadsheet could execute them. Prefix with an apostrophe before sharing.');
+    if (leadingZero) add('warning', 0, leadingZero + ' leading-zero value(s) like 00123; a spreadsheet or numeric import will strip the zeros and 00123 will no longer match 123.');
+    if (padded) add('warning', 0, padded + ' cell(s) have leading/trailing spaces; exact-match joins and lookups will miss them.');
+    var errors = issues.filter(function(x){ return x.severity === 'error'; }).length;
+    var warnings = issues.length - errors;
+    var verdict = errors ? 'INVALID' : (warnings ? 'VALID WITH WARNINGS' : 'VALID');
+    var delimName = delimiter === '\t' ? 'tab' : delimiter === ';' ? 'semicolon' : delimiter === '|' ? 'pipe' : 'comma';
+    var lines = ['# CSV structure report', '',
+      'Verdict: ' + verdict,
+      'Delimiter detected: ' + delimName,
+      'Columns (header): ' + width,
+      'Data rows: ' + dataRows,
+      'Errors: ' + errors + ' · Warnings: ' + warnings, ''];
+    if (!issues.length) lines.push('No structural problems found: consistent field counts, balanced quotes, sane headers.');
+    issues.forEach(function(x) {
+      lines.push('- [' + x.severity.toUpperCase() + ']' + (x.line ? ' line ' + x.line + ':' : '') + ' ' + x.message);
+    });
+    lines.push('', 'Checked locally in your browser by CSV Doctor (csv.mybug.dev). Structure only: values can still be factually wrong.');
+    return { verdict: verdict, errors: errors, warnings: warnings, issues: issues,
+             delimiter: delimiter, width: width, dataRows: dataRows,
+             ragged: ragged, blankRows: blankRows.length, formulaCells: formula,
+             leadingZeroCells: leadingZero, report: lines.join('\n') + '\n' };
+  }
+  return { MAX_ROWS: MAX_ROWS, detectDelimiter: detectDelimiter, parseWithLines: parseWithLines, validateCsv: validateCsv };
+})();
+/* CSV-VALIDATOR-END */
+(function () {
+  var box = document.querySelector('[data-validate]');
+  if (!box) return;
+  var input = box.querySelector('[data-validate-input]'), output = box.querySelector('[data-validate-output]'),
+      status = box.querySelector('[data-validate-status]'), last = null;
+  function run() {
+    var r = MicroCsvValidate.validateCsv(input.value);
+    if (r.error) { last = null; output.value = ''; status.textContent = r.error; return; }
+    last = r; output.value = r.report;
+    status.textContent = r.verdict + ': ' + r.dataRows + ' data row(s), ' + r.width +
+      ' column(s), ' + r.errors + ' error(s), ' + r.warnings + ' warning(s).';
+  }
+  box.querySelector('[data-validate-run]').addEventListener('click', run);
+  box.querySelector('[data-validate-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over the 5 MB free limit. The $19 Toolkit runs offline with no size limit.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result); run(); };
+    reader.onerror = function () { status.textContent = 'Could not read that file. Try saving it as UTF-8 text.'; };
+    reader.readAsText(f);
+  });
+  box.querySelector('[data-validate-download]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Validate first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last.report], { type: 'text/markdown' }));
+    a.download = 'csv-structure-report.md'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  box.querySelector('[data-validate-copy]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Validate first, then copy.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.report).then(function () { status.textContent = 'Report copied.'; },
+        function () { output.select(); status.textContent = 'Copy failed; the report is selected, press Ctrl+C.'; });
+    } else { output.select(); status.textContent = 'Report selected; press Ctrl+C to copy.'; }
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
 <pre>id,name,city
@@ -81,6 +238,8 @@ Row two is missing a field and row three has one too many; both would break a st
 <h2>Frequently asked questions</h2>
 <h3>What does structural validation check?</h3>
 <p>Field counts, quote balance, header sanity, and delimiter consistency.</p>
+<h3>Why is a problem reported on a different line than I see?</h3>
+<p>Line numbers are physical file lines where each record starts. A quoted field containing a line break is one record spanning two visual lines, so later records start further down than a row count suggests.</p>
 <h3>Can a file pass validation but still be wrong?</h3>
 <p>Yes, structure can be perfect while values are factually incorrect.</p>
 <h3>Why do imports fail halfway?</h3>
