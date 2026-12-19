@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON API Drift Checker — Find Breaking Changes, No Upload</title>
+<meta name="description" content="Compare two JSON API responses in your browser and flag breaking changes: removed fields, type changes, new nulls and format drift. Nothing is uploaded.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://csv.mybug.dev/tools/json-api-drift-checker.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://csv.mybug.dev/og-image.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JSON API Drift Checker — Find Breaking Changes, No Upload">
+<meta property="og:description" content="Your API still returns 200. Did a field disappear, turn into a string, or start returning null? Paste before/after JSON and get a breaking-change report locally.">
+<meta property="og:url" content="https://csv.mybug.dev/tools/json-api-drift-checker.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
+<meta name="twitter:title" content="JSON API Drift Checker — Find Breaking Changes, No Upload">
+<meta name="twitter:description" content="Compare two JSON API responses locally and flag removed fields, type changes and new nulls. Nothing is uploaded.">
+<style>
+:root{--navy:#0f2040;--orange:#f5821f;--bg:#f7f5f1;--card:#fff;--ink:#1c2430;--muted:#5b6572;--bad:#b3261e;--warn:#9a6200;--good:#177245;--line:#e3ddd2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:44px 20px 36px;text-align:center}
+header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12}header h1 .hl{color:var(--orange)}
+header p{margin:0 auto;max-width:680px;color:#cfd9ea;font-size:17px;line-height:1.5}
+.badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badges span{border:1px solid #3c5a8a;border-radius:999px;padding:5px 13px;font-size:13px;color:#e8eef8}
+main{max-width:980px;margin:0 auto;padding:26px 16px 60px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+label{font-weight:700;color:var(--navy);display:block;margin:0 0 7px}
+textarea{width:100%;min-height:220px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+textarea[readonly]{min-height:180px;background:#fbf9f5}
+input[type=text]{width:100%;font:inherit;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:700;border-radius:11px;padding:13px 20px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+button.alt{background:var(--card);color:var(--navy)}button.primary{background:var(--orange);border-color:var(--orange)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.hint{color:var(--muted);font-size:14px;line-height:1.6}
+#error{display:none;background:#fdecea;border:1px solid #f3c2bf;color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:16px;line-height:1.5}
+#result{display:none;margin-top:26px}
+.verdict{border-radius:16px;padding:20px;font-size:20px;font-weight:800;background:var(--card);border:2px solid var(--line)}
+.verdict.breaking{border-color:var(--bad);color:var(--bad)}.verdict.warning{border-color:var(--warn);color:var(--warn)}.verdict.compatible{border-color:var(--good);color:var(--good)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font-size:27px;color:var(--navy)}.stat span{color:var(--muted);font-size:13px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1ece2;color:var(--navy)}td.path{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.sev-breaking{color:var(--bad);font-weight:800}.sev-warning{color:var(--warn);font-weight:800}.sev-info{color:var(--good);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:26px}
+.card h2{margin-top:0;color:var(--navy)}.card li,.card p{line-height:1.65}
+details{border-top:1px solid var(--line);padding:12px 0}details summary{cursor:pointer;font-weight:700;color:var(--navy)}details p{color:var(--muted);line-height:1.6}
+.cta{margin-top:38px;background:var(--navy);color:#fff;border-radius:16px;padding:26px 22px}
+.cta h2{color:#fff;margin-top:0}.cta p{color:#cfd9ea;line-height:1.6}.cta .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.cta a{background:var(--orange);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px 18px}
+.cta a.alt{background:transparent;border:2px solid #7d97bd;color:#e8eef8}
+footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"JSON API Drift Checker — Find Breaking Changes, No Upload","description":"Compare two JSON API responses in your browser and flag breaking changes: removed fields, type changes, new nulls and format drift. Nothing is uploaded.","url":"https://csv.mybug.dev/tools/json-api-drift-checker.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<header>
+<h1>Still HTTP 200.<br><span class="hl">Already broken?</span></h1>
+<p>APIs rarely announce the change that breaks your client: a field disappears, a number becomes a string, a value starts returning <code>null</code>. Paste the before and after JSON — get a breaking-change report, locally.</p>
+<div class="badges"><span>No sign-up</span><span>Runs 100% in your browser</span><span>Responses are never uploaded</span></div>
+</header>
+<main>
+<div class="row" style="margin:0 0 16px">
+<button class="alt" id="sampleBtn" type="button">▶ Try the fictional sample</button>
+<span class="hint">Sample data is invented (example.com). Your pasted JSON never leaves this tab.</span>
+</div>
+<div class="grid">
+<div><label for="oldText">Before — known-good response</label><textarea id="oldText" placeholder='{"id": 123, "total": 49.5, "status": "paid"}' aria-label="Before JSON"></textarea></div>
+<div><label for="newText">After — current response</label><textarea id="newText" placeholder='{"id": "123", "status": "paid", "currency": "USD"}' aria-label="After JSON"></textarea></div>
+</div>
+<div style="margin-top:14px">
+<label for="ignoreText">Ignore paths (optional, comma-separated)</label>
+<input type="text" id="ignoreText" placeholder="$.meta.request_id, $.generated_at, *.timestamp">
+<p class="hint">Use this for request IDs and timestamps. Patterns: exact path <code>$.meta.request_id</code>, any-depth key <code>*.timestamp</code>, or prefix <code>$.meta.*</code>.</p>
+</div>
+<div class="row">
+<button class="primary" id="runBtn" type="button">Check for breaking drift</button>
+<button class="alt" id="swapBtn" type="button">Swap before / after</button>
+</div>
+<div id="error" role="alert"></div>
+<section id="result">
+<div class="verdict" id="verdict"></div>
+<div class="stats" id="stats"></div>
+<div class="tablewrap"><table id="changeTable"></table></div>
+<h2 style="color:var(--navy)">Markdown report</h2>
+<textarea id="reportText" readonly aria-label="Markdown report"></textarea>
+<div class="row">
+<button id="copyBtn" type="button">Copy report</button>
+<button class="alt" id="dlBtn" type="button">⬇ Download api-drift-report.md</button>
+<span class="hint" id="copyNote"></span>
+</div>
+</section>
+
+<section class="card">
+<h2>What counts as breaking here?</h2>
+<ul>
+<li><b>Breaking:</b> a field disappears, a value changes JSON type (number → string is the classic), a non-null value becomes <code>null</code>, an object/array swaps shape, or a field that was present in every array item is now missing from some items.</li>
+<li><b>Warning:</b> string format drift (UUID → plain text, ISO date → epoch-like string), an enum-like <code>status</code>/<code>state</code>/<code>type</code> value changes, or an array that used to have items now comes back empty — the item shape can no longer be verified.</li>
+<li><b>Info:</b> a new field appears. Usually safe, unless your client validates strictly and rejects unknown fields.</li>
+<li><b>Ignored on purpose:</b> ordinary value changes. Prices, names and counts change every day; shape is what breaks clients. That is the difference between a JSON diff and a drift check.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Honest limits</h2>
+<details open><summary>One sample is not a contract</summary><p>This compares two responses, not a schema. A field that is optional may be absent from one sample by chance, and an empty array hides its item shape. For a verdict you can defend, compare several before/after pairs — or monitor the endpoint continuously so drift is caught the hour it ships, not the week a customer complains.</p></details>
+<details><summary>Is my JSON uploaded?</summary><p>No. Parsing and comparison run in this tab. That matters: real API responses carry customer data, internal IDs and sometimes tokens. Do not paste production secrets into any online tool — including this one — unless you have verified it stays local. Here, view-source is the audit.</p></details>
+<details><summary>Why not just diff the two files?</summary><p>A text diff drowns you in value noise: every price, timestamp and ID lights up, so the one removed field hides in 400 changed lines. This checker compares <i>shape</i> — types, presence, nullability, formats — and ranks what would actually break a client.</p></details>
+</section>
+
+<section class="cta">
+<h2>Catch the next drift before your users do</h2>
+<p>SiteWatch watches your pages and endpoints for silent changes — content, headers, SSL — and alerts by webhook. Start with the free checker, or run a 7-day pilot on your real URLs.</p>
+<div class="row2">
+<a href="../website-uptime-ssl-checker.html?utm_source=tool&amp;utm_medium=cta&amp;utm_campaign=api_drift">Free website checker</a>
+<a class="alt" href="../sitewatch.html?utm_source=tool&amp;utm_medium=cta&amp;utm_campaign=api_drift">SiteWatch 7-day pilot — $15</a>
+</div>
+</section>
+</main>
+<footer>Built by Lính Chí Cốt. Free tool, no upload, no sign-up. Verdicts are heuristic guidance from two samples, not a substitute for contract tests.</footer>
+
+<script>
+/*PURE-START*/
+var ApiDrift = (function () {
+  'use strict';
+  function typeOf(v) {
+    if (v === null) return 'null';
+    if (Array.isArray(v)) return 'array';
+    return typeof v; // object, string, number, boolean
+  }
+  function formatOf(s) {
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return 'uuid';
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/.test(s)) return 'iso-datetime';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return 'iso-date';
+    if (/^https?:\/\/\S+$/.test(s)) return 'url';
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return 'email';
+    if (/^-?\d+$/.test(s)) return 'integer-string';
+    if (/^-?\d+\.\d+$/.test(s)) return 'decimal-string';
+    return 'text';
+  }
+  function parseIgnore(text) {
+    return String(text || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function isIgnored(path, patterns) {
+    for (var i = 0; i < patterns.length; i++) {
+      var p = patterns[i];
+      if (p === path) return true;
+      if (p.slice(-2) === '.*' && path.indexOf(p.slice(0, -1)) === 0) return true;
+      if (p.slice(0, 2) === '*.') {
+        var key = p.slice(2);
+        if (path === '$.' + key || path.slice(-(key.length + 1)) === '.' + key) return true;
+      }
+    }
+    return false;
+  }
+  var ENUM_KEYS = { status: 1, state: 1, type: 1, kind: 1, result: 1, code: 1 };
+  function keyOf(path) {
+    var m = path.match(/\.([A-Za-z_$][\w$]*)(\[\])?$/);
+    return m ? m[1] : '';
+  }
+  // Merge array items into one representative shape: union of keys,
+  // tracking in how many items each key appeared.
+  function mergeItems(items) {
+    var merged = {}, counts = {}, total = items.length;
+    items.forEach(function (it) {
+      if (it && typeof it === 'object' && !Array.isArray(it)) {
+        Object.keys(it).forEach(function (k) {
+          counts[k] = (counts[k] || 0) + 1;
+          if (!(k in merged)) merged[k] = it[k];
+        });
+      }
+    });
+    return { merged: merged, counts: counts, total: total };
+  }
+  function compare(oldV, newV, opts) {
+    opts = opts || {};
+    var patterns = parseIgnore(opts.ignore);
+    var changes = [];
+    function add(sev, path, kind, detail) {
+      if (!isIgnored(path, patterns)) changes.push({ severity: sev, path: path, kind: kind, detail: detail });
+    }
+    function walk(o, n, path) {
+      if (isIgnored(path, patterns)) return;
+      var ot = typeOf(o), nt = typeOf(n);
+      if (ot !== 'null' && nt === 'null') {
+        add('breaking', path, 'became-null', 'was ' + ot + ', now null — clients reading this value will crash or misbehave');
+        return;
+      }
+      if (ot === 'null' && nt !== 'null') {
+        add('info', path, 'no-longer-null', 'was null, now ' + nt);
+        return;
+      }
+      if (ot !== nt) {
+        add('breaking', path, 'type-change', ot + ' -> ' + nt);
+        return;
+      }
+      if (ot === 'object') {
+        Object.keys(o).forEach(function (k) {
+          var p = path + '.' + k;
+          if (!(k in n)) add('breaking', p, 'removed-field', 'field present before is gone');
+          else walk(o[k], n[k], p);
+        });
+        Object.keys(n).forEach(function (k) {
+          if (!(k in o)) add('info', path + '.' + k, 'added-field', 'new field (' + typeOf(n[k]) + ') — safe unless clients reject unknown fields');
+        });
+      } else if (ot === 'array') {
+        if (o.length > 0 && n.length === 0) {
+          add('warning', path, 'array-now-empty', 'array had ' + o.length + ' item(s), now empty — item shape cannot be verified');
+          return;
+        }
+        if (o.length === 0 && n.length > 0) {
+          add('info', path, 'array-now-populated', 'array was empty, now has ' + n.length + ' item(s)');
+          return;
+        }
+        if (o.length === 0) return;
+        var om = mergeItems(o), nm = mergeItems(n);
+        var oAllObjects = o.every(function (x) { return typeOf(x) === 'object'; });
+        var nAllObjects = n.every(function (x) { return typeOf(x) === 'object'; });
+        if (oAllObjects && nAllObjects) {
+          Object.keys(om.merged).forEach(function (k) {
+            var p = path + '[].' + k;
+            if (!(k in nm.merged)) {
+              add('breaking', p, 'removed-field', 'field present in array items before is gone');
+            } else {
+              if (om.counts[k] === om.total && nm.counts[k] < nm.total) {
+                add('breaking', p, 'became-optional', 'present in every item before (' + om.total + '/' + om.total + '), now only ' + nm.counts[k] + '/' + nm.total);
+              }
+              walk(om.merged[k], nm.merged[k], p);
+            }
+          });
+          Object.keys(nm.merged).forEach(function (k) {
+            if (!(k in om.merged)) add('info', path + '[].' + k, 'added-field', 'new field in array items (' + typeOf(nm.merged[k]) + ')');
+          });
+        } else {
+          walk(o[0], n[0], path + '[]');
+        }
+      } else if (ot === 'string') {
+        var of = formatOf(o), nf = formatOf(n);
+        if (of !== nf && of !== 'text' && nf !== 'text') {
+          add('warning', path, 'format-change', 'string format ' + of + ' -> ' + nf);
+        } else if (of !== 'text' && nf === 'text') {
+          add('warning', path, 'format-change', 'string format ' + of + ' -> free text');
+        }
+        if (ENUM_KEYS[keyOf(path)] && o !== n) {
+          add('warning', path, 'enum-value-change', 'enum-like value "' + o + '" -> "' + n + '" — check client switch/match handling');
+        }
+      }
+      // numbers/booleans: value changes are normal, shape unchanged
+    }
+    walk(oldV, newV, '$');
+    var counts = { breaking: 0, warning: 0, info: 0 };
+    changes.forEach(function (c) { counts[c.severity]++; });
+    var verdict = counts.breaking > 0 ? 'breaking' : (counts.warning > 0 ? 'warning' : 'compatible');
+    return { changes: changes, counts: counts, verdict: verdict };
+  }
+  function compareText(oldText, newText, opts) {
+    var o, n;
+    try { o = JSON.parse(oldText); } catch (e) { return { error: 'Before JSON is invalid: ' + e.message }; }
+    try { n = JSON.parse(newText); } catch (e) { return { error: 'After JSON is invalid: ' + e.message }; }
+    var r = compare(o, n, opts);
+    r.report = toMarkdown(r);
+    return r;
+  }
+  function toMarkdown(r) {
+    var lines = ['# API drift report', '',
+      'Verdict: **' + r.verdict.toUpperCase() + '** — ' + r.counts.breaking + ' breaking, ' +
+      r.counts.warning + ' warning, ' + r.counts.info + ' info', ''];
+    if (!r.changes.length) lines.push('No shape changes detected between the two samples.');
+    r.changes.forEach(function (c) {
+      lines.push('- [' + c.severity.toUpperCase() + '] `' + c.path + '` ' + c.kind + ': ' + c.detail);
+    });
+    lines.push('', 'Generated locally by https://csv.mybug.dev/tools/json-api-drift-checker.html — responses were not uploaded.');
+    return lines.join('\n');
+  }
+  return { compare: compare, compareText: compareText, formatOf: formatOf, typeOf: typeOf, toMarkdown: toMarkdown };
+})();
+/*PURE-END*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SAMPLE_OLD = JSON.stringify({
+    id: 123, total: 49.5, status: 'paid', currency: 'USD',
+    customer: { id: '9f1c2a44-3b7e-4c1a-9d2f-0123456789ab', email: 'ana@example.com' },
+    items: [{ sku: 'A-1', price: 24.75, qty: 2 }, { sku: 'B-2', price: 0, qty: 1 }],
+    meta: { request_id: 'req_old', generated_at: '2026-12-18T10:00:00Z' }
+  }, null, 2);
+  var SAMPLE_NEW = JSON.stringify({
+    id: '123', status: 'completed', currency: 'USD', discount: 5,
+    customer: { id: 'cust_881', email: null },
+    items: [{ sku: 'A-1', price: '24.75' }, { sku: 'B-2', price: '0', qty: 1 }],
+    meta: { request_id: 'req_new', generated_at: '2026-12-19T10:00:00Z' }
+  }, null, 2);
+  $('sampleBtn').addEventListener('click', function () {
+    $('oldText').value = SAMPLE_OLD; $('newText').value = SAMPLE_NEW;
+    $('ignoreText').value = '$.meta.request_id, $.meta.generated_at';
+    run();
+  });
+  $('swapBtn').addEventListener('click', function () {
+    var t = $('oldText').value; $('oldText').value = $('newText').value; $('newText').value = t;
+  });
+  $('runBtn').addEventListener('click', run);
+  function el(tag, text) { var e = document.createElement(tag); e.textContent = text; return e; }
+  function run() {
+    var err = $('error'); err.style.display = 'none';
+    var r = ApiDrift.compareText($('oldText').value, $('newText').value, { ignore: $('ignoreText').value });
+    if (r.error) { err.textContent = r.error; err.style.display = 'block'; $('result').style.display = 'none'; return; }
+    $('result').style.display = 'block';
+    var v = $('verdict');
+    v.className = 'verdict ' + r.verdict;
+    v.textContent = r.verdict === 'breaking' ? '✖ BREAKING — clients can break on this change'
+      : r.verdict === 'warning' ? '⚠ WARNING — no hard break, but review the drift'
+      : '✔ COMPATIBLE — no shape changes detected';
+    var stats = $('stats'); stats.textContent = '';
+    [['Breaking', r.counts.breaking], ['Warnings', r.counts.warning], ['Info', r.counts.info]].forEach(function (pair) {
+      var d = document.createElement('div'); d.className = 'stat';
+      d.appendChild(el('b', String(pair[1]))); d.appendChild(el('span', pair[0])); stats.appendChild(d);
+    });
+    var table = $('changeTable'); table.textContent = '';
+    var head = document.createElement('tr');
+    ['Severity', 'Path', 'Change', 'Detail'].forEach(function (h) { head.appendChild(el('th', h)); });
+    table.appendChild(head);
+    if (!r.changes.length) {
+      var tr = document.createElement('tr'); var td = el('td', 'No shape changes between the two samples.');
+      td.colSpan = 4; tr.appendChild(td); table.appendChild(tr);
+    }
+    r.changes.forEach(function (c) {
+      var tr = document.createElement('tr');
+      var sev = el('td', c.severity.toUpperCase()); sev.className = 'sev-' + c.severity;
+      var p = el('td', c.path); p.className = 'path';
+      tr.appendChild(sev); tr.appendChild(p); tr.appendChild(el('td', c.kind)); tr.appendChild(el('td', c.detail));
+      table.appendChild(tr);
+    });
+    $('reportText').value = r.report;
+  }
+  $('copyBtn').addEventListener('click', function () {
+    var t = $('reportText'); t.select();
+    var done = function () { $('copyNote').textContent = 'Copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, function () { document.execCommand('copy'); done(); });
+    else { document.execCommand('copy'); done(); }
+  });
+  $('dlBtn').addEventListener('click', function () {
+    var blob = new Blob([$('reportText').value], { type: 'text/markdown' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'api-drift-report.md'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+})();
+</script>
+</body>
+</html>
