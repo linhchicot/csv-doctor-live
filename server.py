@@ -30,7 +30,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qsl, urljoin, urlsplit
+from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 
 BOT_MARKERS = (
     "bot", "crawl", "spider", "slurp", "bingpreview", "facebookexternalhit",
@@ -58,6 +58,31 @@ def clean_path(raw: str) -> str:
     if utm:
         return parts.path + "?" + "&".join(f"{k}={v}" for k, v in utm)
     return parts.path
+
+
+def is_blocked_dotfile_path(raw: str) -> bool:
+    """True if any URL path segment is a dotfile/dot-directory.
+
+    The web root is a git checkout, so /.git/config, /.env and friends
+    must never be served. The path is URL-decoded repeatedly (encoded
+    and double-encoded dots/slashes included) and backslashes are
+    treated as separators before checking each segment. The sole
+    exception is a leading .well-known segment (RFC 8615); dot
+    segments nested under it are still blocked.
+    """
+    path = urlsplit(raw or "/").path
+    for _ in range(3):
+        decoded = unquote(path)
+        if decoded == path:
+            break
+        path = decoded
+    segments = [s for s in path.replace("\\", "/").split("/") if s]
+    for index, segment in enumerate(segments):
+        if segment.startswith("."):
+            if index == 0 and segment == ".well-known":
+                continue
+            return True
+    return False
 
 
 def ref_host(referrer: str) -> str:
@@ -378,11 +403,30 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+    def _blocked_dotfile(self):
+        if not is_blocked_dotfile_path(self.path):
+            return False
+        body = b"404 Not Found\n"
+        self.send_response(404)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+        return True
+
     def do_GET(self):
+        if self._blocked_dotfile():
+            return
         if urlsplit(self.path).path == "/api/check":
             self.handle_check()
             return
         super().do_GET()
+
+    def do_HEAD(self):
+        if self._blocked_dotfile():
+            return
+        super().do_HEAD()
 
     def _send_json(self, code, payload):
         body = json.dumps(payload).encode()
