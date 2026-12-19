@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Remove duplicate columns from a CSV | CSV Doctor</title>
-<meta name="description" content="Drop repeated columns from a CSV export: detect exact duplicate headers and identical column contents before deleting anything.">
+<meta name="description" content="Free in-browser tool: drop repeated CSV columns by duplicate header (Email vs email counts) or identical contents, with a differing-rows report. No upload.">
 <link rel="canonical" href="https://csv.mybug.dev/remove-duplicate-columns-csv.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Remove duplicate columns from a CSV | CSV Doctor">
-<meta property="og:description" content="Drop repeated columns from a CSV export: detect exact duplicate headers and identical column contents before deleting anything.">
+<meta property="og:description" content="Free in-browser tool: drop repeated CSV columns by duplicate header (Email vs email counts) or identical contents, with a differing-rows report. No upload.">
 <meta property="og:url" content="https://csv.mybug.dev/remove-duplicate-columns-csv.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Remove duplicate columns from a CSV | CSV Doctor">
-<meta name="twitter:description" content="Drop repeated columns from a CSV export: detect exact duplicate headers and identical column contents before deleting anything.">
+<meta name="twitter:description" content="Free in-browser tool: drop repeated CSV columns by duplicate header (Email vs email counts) or identical contents, with a differing-rows report. No upload.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,30 @@
 <h1>Remove duplicate columns from a CSV</h1>
 <p>Merged exports love to repeat themselves: two email columns, the same status column twice, a notes column copied under a slightly different name. Duplicate columns break imports that map by header name.</p>
 <p>There are two kinds to hunt. Duplicate headers are easy to spot. Duplicate contents under different headers need a comparison of the actual values, row by row — and a decision about which copy is the source of truth when they disagree in a few rows.</p>
+
+<section data-dedupe-columns aria-label="Remove duplicate columns right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Remove duplicate columns right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. <strong>Duplicate headers</strong> are matched ignoring case and surrounding spaces (<code>Email</code> vs <code> email </code> counts, as most importers treat them as one name); blank headers are never dropped by name, because they have no name to clash. <strong>Identical contents</strong> compares every data cell exactly — <code>00123</code> and <code>123</code> are different columns, and header-only files are never deduped by content. Before a same-named column is dropped, the report counts the rows where it disagrees with the copy you keep, so fresher data is not deleted blind. Nothing is uploaded: this runs in your tab and the delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is kept.</p>
+<textarea data-dc-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="id,email,Email,status&#10;1,anna@example.com,anna@example.com,paid" aria-label="CSV input"></textarea>
+<p><label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-dc-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label>Drop columns that are
+<select data-dc-mode>
+<option value="header" selected>duplicate headers</option>
+<option value="content">identical in content</option>
+<option value="either">duplicate headers OR identical in content</option>
+</select></label>
+<label>Keep
+<select data-dc-keep>
+<option value="first" selected>the first copy</option>
+<option value="last">the last copy</option>
+</select></label></p>
+<p><button data-dc-run type="button" class="cta" style="border:0;cursor:pointer">Remove duplicate columns</button></p>
+<p data-dc-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Cleaned CSV</h3>
+<textarea data-dc-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="CSV without duplicate columns" placeholder="Cleaned result will appear here"></textarea>
+<p><button data-dc-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download CSV</button>
+<button data-dc-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy CSV</button></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>id,email,email,status
@@ -89,5 +113,161 @@ id,email,status
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_remove_duplicate_columns_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="remove-duplicate-emails-from-csv.html">Remove duplicate emails from CSV</a></li><li><a href="remove-duplicate-rows-csv-online.html">Remove duplicate rows csv online</a></li><li><a href="merge-two-columns-in-csv.html">Merge two columns in a CSV</a></li></ul></nav>
+
+<script>
+/* DEDUPE-COLUMNS-START */
+var MicroCsvDedupeColumns = (function () {
+  function detectDelimiter(text) {
+    var first = text.split(/\r\n|\r|\n/)[0] || '', counts = {',':0,';':0,'\t':0,'|':0}, q = false;
+    for (var i = 0; i < first.length; i++) {
+      var c = first[i];
+      if (c === '"') { if (q && first[i+1] === '"') i++; else q = !q; }
+      else if (!q && counts.hasOwnProperty(c)) counts[c]++;
+    }
+    var best = ',', bestN = 0;
+    [',',';','\t','|'].forEach(function (d) { if (counts[d] > bestN) { best = d; bestN = counts[d]; } });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, unclosed = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i+1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (q) unclosed = true;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function esc(v, delim) {
+    v = String(v == null ? '' : v);
+    return (v.indexOf(delim) >= 0 || v.indexOf('"') >= 0 || /[\r\n]/.test(v) || /^\s|\s$/.test(v))
+      ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  // opts.mode: 'header' | 'content' | 'either'; opts.keep: 'first' | 'last'
+  function dedupeColumns(text, opts) {
+    opts = opts || {};
+    var mode = opts.mode || 'header', keepLast = opts.keep === 'last';
+    var stats = { columnsBefore: 0, columnsAfter: 0, rows: 0, dropped: [], delimiter: ',' };
+    var warnings = [];
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!text.trim()) { warnings.push('Paste some CSV first.'); return { output: '', warnings: warnings, stats: stats }; }
+    var delim = detectDelimiter(text); stats.delimiter = delim;
+    var parsed = parse(text, delim), rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the rest of the file was read as one cell.');
+    while (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    if (!rows.length) { warnings.push('No rows found.'); return { output: '', warnings: warnings, stats: stats }; }
+    var width = 0, ragged = 0;
+    rows.forEach(function (r) { width = Math.max(width, r.length); });
+    rows.forEach(function (r) { if (r.length !== width) ragged++; while (r.length < width) r.push(''); });
+    if (ragged) warnings.push(ragged + ' ragged row(s) padded with empty cells so columns stay aligned.');
+    var headers = rows[0].slice(), dataRows = rows.length - 1;
+    stats.columnsBefore = width; stats.rows = dataRows;
+    function label(i) { return '"' + (headers[i] === '' ? '(blank header)' : headers[i]) + '" (#' + (i + 1) + ')'; }
+    function blankCount(i) { var n = 0; for (var r = 1; r < rows.length; r++) if (rows[r][i] === '') n++; return n; }
+    function diffRows(a, b) {
+      var n = 0, first = [];
+      for (var r = 1; r < rows.length; r++) if (rows[r][a] !== rows[r][b]) { n++; if (first.length < 5) first.push(r); }
+      return { count: n, first: first };
+    }
+    var drop = {}; // index -> reason string
+    if (mode === 'header' || mode === 'either') {
+      var groups = {};
+      headers.forEach(function (h, i) {
+        var key = h.trim().toLowerCase();
+        if (key === '') return; // blank headers have no name to clash; never dropped by name
+        (groups[key] = groups[key] || []).push(i);
+      });
+      var blanks = headers.filter(function (h) { return h.trim() === ''; }).length;
+      if (blanks > 1) warnings.push(blanks + ' blank-header columns kept: blank is not a duplicate name. Use identical-content mode if they really are copies.');
+      Object.keys(groups).forEach(function (key) {
+        var idxs = groups[key];
+        if (idxs.length < 2) return;
+        var kept = keepLast ? idxs[idxs.length - 1] : idxs[0];
+        idxs.forEach(function (i) {
+          if (i === kept) return;
+          drop[i] = 'duplicate header of ' + label(kept);
+          var d = diffRows(kept, i);
+          if (d.count) warnings.push(label(i) + ' disagrees with kept ' + label(kept) + ' in ' + d.count +
+            ' of ' + dataRows + ' data row(s) (first at data row ' + d.first.join(', ') + '); blanks: kept ' +
+            blankCount(kept) + ', dropped ' + blankCount(i) + '. Check the dropped copy is not the fresher one.');
+        });
+      });
+    }
+    if (mode === 'content' || mode === 'either') {
+      if (dataRows === 0) {
+        warnings.push('Header only: identical-content dedupe skipped, because with no data rows every column would look identical.');
+      } else {
+        if (dataRows === 1) warnings.push('Only 1 data row: identical contents may be coincidence, not duplication. Check each dropped column.');
+        var order = [];
+        for (var i = 0; i < width; i++) order.push(i);
+        if (keepLast) order.reverse();
+        var seen = {}; // content signature -> kept index
+        order.forEach(function (i) {
+          if (drop[i]) return;
+          var sig = JSON.stringify(rows.slice(1).map(function (r) { return r[i]; }));
+          if (seen.hasOwnProperty(sig)) {
+            drop[i] = 'identical contents to ' + label(seen[sig]);
+            if (blankCount(i) === dataRows) warnings.push(label(i) + ' is entirely blank and identical to ' + label(seen[sig]) + '; dropped as a copy, not merely for being blank.');
+          } else seen[sig] = i;
+        });
+      }
+    }
+    var keptIdx = [];
+    for (var j = 0; j < width; j++) if (!drop[j]) keptIdx.push(j);
+    stats.columnsAfter = keptIdx.length;
+    stats.dropped = Object.keys(drop).map(Number).sort(function (a, b) { return a - b; })
+      .map(function (i) { return { index: i, header: headers[i], reason: drop[i] }; });
+    if (!stats.dropped.length) warnings.push('No duplicate columns found under the selected rule; output is the file unchanged.');
+    var out = rows.map(function (r) {
+      return keptIdx.map(function (i) { return esc(r[i], delim); }).join(delim);
+    });
+    return { output: out.join('\n') + '\n', warnings: warnings, stats: stats };
+  }
+  return { dedupeColumns: dedupeColumns };
+})();
+/* DEDUPE-COLUMNS-END */
+(function () {
+  var input = document.querySelector('[data-dc-input]'), output = document.querySelector('[data-dc-output]'),
+      status = document.querySelector('[data-dc-status]');
+  if (!input) return;
+  document.querySelector('[data-dc-run]').addEventListener('click', function () {
+    var r = MicroCsvDedupeColumns.dedupeColumns(input.value, {
+      mode: document.querySelector('[data-dc-mode]').value,
+      keep: document.querySelector('[data-dc-keep]').value
+    });
+    output.value = r.output;
+    status.textContent = r.output
+      ? (r.stats.columnsBefore + ' column(s) in, ' + r.stats.columnsAfter + ' out, ' + r.stats.rows + ' data row(s). ' +
+         (r.stats.dropped.length
+           ? 'Dropped: ' + r.stats.dropped.map(function (d) { return '"' + (d.header || '(blank header)') + '" (#' + (d.index + 1) + ', ' + d.reason + ')'; }).join('; ') + '. '
+           : '') +
+         r.warnings.join(' '))
+      : r.warnings.join(' ');
+  });
+  document.querySelector('[data-dc-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'File is over 5 MB; paste a smaller extract instead.'; return; }
+    f.text().then(function (t) { input.value = t; status.textContent = 'File loaded. Choose a rule, then remove duplicate columns.'; });
+  });
+  document.querySelector('[data-dc-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Remove duplicates first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'no-duplicate-columns.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.querySelector('[data-dc-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Remove duplicates first, then copy.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied.'; });
+  });
+})();
+</script>
 </body>
 </html>
