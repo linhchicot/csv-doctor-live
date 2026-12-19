@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare two CSV files online | CSV Doctor</title>
-<meta name="description" content="Compare two CSV files by a key column: find added, removed, and changed rows instead of eyeballing both files.">
+<meta name="description" content="Compare two CSV files by a key column: find added, removed, and changed rows in your browser — nothing uploaded, leading-zero near-keys flagged.">
 <link rel="canonical" href="https://csv.mybug.dev/compare-two-csv-files.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Compare two CSV files online | CSV Doctor">
-<meta property="og:description" content="Compare two CSV files by a key column: find added, removed, and changed rows instead of eyeballing both files.">
+<meta property="og:description" content="Compare two CSV files by a key column: find added, removed, and changed rows in your browser — nothing uploaded, leading-zero near-keys flagged.">
 <meta property="og:url" content="https://csv.mybug.dev/compare-two-csv-files.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -58,6 +58,153 @@
 <h1>Compare two CSV files online</h1>
 <p>Two versions of the same export, and one question: what changed? Opening both in a spreadsheet and scanning is how changes hide. A row-by-row diff in file order is barely better, because a single inserted row shifts everything below it into false differences.</p>
 <p>Key-based comparison matches rows by a stable identifier — customer ID, SKU, email — then reports three sets: rows only in the new file, rows only in the old, and rows present in both whose other columns differ, naming the fields that changed. That report is the difference between &#x27;the file changed&#x27; and knowing exactly what to approve.</p>
+<h2>Compare two CSVs now — free, in your browser</h2>
+<p>Paste or upload the old and new files, name the key column (or give its 1-based number), and get added, removed, changed and unchanged rows — changed rows name each field with old and new values. Nothing is uploaded: both files stay in this page. Keys that differ only by leading zeros (00123 vs 123) are <strong>not</strong> matched; they are flagged as near-keys so an Excel-stripped ID cannot silently turn into a delete-plus-add.</p>
+<section data-compare-csv style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:18px 0">
+<label>Old CSV<br><textarea data-old rows="6" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="id,city&#10;3,Hanoi&#10;7,Hanoi"></textarea></label>
+<p><label>Old file <input type="file" data-old-file accept=".csv,.txt,text/csv"></label></p>
+<label>New CSV<br><textarea data-new rows="6" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="id,city&#10;7,Hue&#10;9,Danang"></textarea></label>
+<p><label>New file <input type="file" data-new-file accept=".csv,.txt,text/csv"></label></p>
+<p><label>Key column name or number <input data-key type="text" value="id" style="max-width:180px"></label></p>
+<label>Comparison report<br><textarea data-out rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p data-status class="note" aria-live="polite"></p>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download report</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy report</button></p>
+</section>
+<script>
+/* COMPARE-CSV-START */
+function parseCsvRowsCmp(text) {
+  text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  var firstLine = text.split(/\r\n|\r|\n/)[0] || '';
+  var counts = { ',': 0, ';': 0, '\t': 0 }, q = false, i, ch;
+  for (i = 0; i < firstLine.length; i++) {
+    ch = firstLine[i];
+    if (ch === '"') q = !q;
+    else if (!q && counts.hasOwnProperty(ch)) counts[ch]++;
+  }
+  var delim = ',', best = counts[','];
+  if (counts[';'] > best) { delim = ';'; best = counts[';']; }
+  if (counts['\t'] > best) { delim = '\t'; }
+  var rows = [], row = [], cell = '', quoted = false;
+  for (i = 0; i < text.length; i++) {
+    ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else cell += ch;
+    } else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += ch;
+  }
+  if (quoted) throw new Error('Unclosed quote in CSV');
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+}
+function indexCsvCmp(text, keySpec, label) {
+  var rows = parseCsvRowsCmp(text);
+  if (!rows.length) throw new Error(label + ' CSV is empty');
+  var header = rows[0].map(function (s) { return String(s).trim(); });
+  var ki = -1, spec = String(keySpec == null ? '' : keySpec).trim();
+  if (/^\d+$/.test(spec)) ki = parseInt(spec, 10) - 1;
+  else for (var i = 0; i < header.length; i++) if (header[i].toLowerCase() === spec.toLowerCase()) { ki = i; break; }
+  if (ki < 0 || ki >= header.length) throw new Error('Key column not found in ' + label + ' CSV: ' + spec);
+  var map = {}, order = [], dup = 0, blank = 0, ragged = 0;
+  for (var r = 1; r < rows.length; r++) {
+    var cells = rows[r].slice();
+    if (cells.length !== header.length) ragged++;
+    while (cells.length < header.length) cells.push('');
+    var key = String(cells[ki] == null ? '' : cells[ki]).trim();
+    if (key === '') { blank++; continue; }
+    if (map.hasOwnProperty(key)) { dup++; continue; }
+    map[key] = cells; order.push(key);
+  }
+  return { header: header, keyIndex: ki, map: map, order: order, dup: dup, blank: blank, ragged: ragged, total: rows.length - 1 };
+}
+function compareCsv(oldText, newText, opts) {
+  opts = opts || {};
+  var o = indexCsvCmp(oldText, opts.key, 'old'), n = indexCsvCmp(newText, opts.key, 'new');
+  var common = o.header.filter(function (h, i) {
+    return i !== o.keyIndex && n.header.some(function (x) { return x.toLowerCase() === h.toLowerCase(); });
+  });
+  var onlyOldCols = o.header.filter(function (h) { return !n.header.some(function (x) { return x.toLowerCase() === h.toLowerCase(); }); });
+  var onlyNewCols = n.header.filter(function (h) { return !o.header.some(function (x) { return x.toLowerCase() === h.toLowerCase(); }); });
+  function idx(header, name) { for (var i = 0; i < header.length; i++) if (header[i].toLowerCase() === name.toLowerCase()) return i; return -1; }
+  var added = [], removed = [], changed = [], unchanged = 0;
+  n.order.forEach(function (k) { if (!o.map.hasOwnProperty(k)) added.push(k); });
+  o.order.forEach(function (k) {
+    if (!n.map.hasOwnProperty(k)) { removed.push(k); return; }
+    var diffs = [];
+    common.forEach(function (col) {
+      var ov = String(o.map[k][idx(o.header, col)] == null ? '' : o.map[k][idx(o.header, col)]);
+      var nv = String(n.map[k][idx(n.header, col)] == null ? '' : n.map[k][idx(n.header, col)]);
+      if (ov !== nv) diffs.push(col + ': ' + ov + ' -> ' + nv);
+    });
+    if (diffs.length) changed.push(k + ' (' + diffs.join('; ') + ')'); else unchanged++;
+  });
+  var near = [];
+  removed.forEach(function (rk) {
+    if (!/^\d+$/.test(rk)) return;
+    added.forEach(function (ak) {
+      if (/^\d+$/.test(ak) && ak.replace(/^0+(?=\d)/, '') === rk.replace(/^0+(?=\d)/, '') && ak !== rk) near.push(rk + ' (old) vs ' + ak + ' (new)');
+    });
+  });
+  var lines = [
+    'Old rows: ' + o.total + ' | New rows: ' + n.total,
+    'Added: ' + added.length + (added.length ? ' — ' + added.join(', ') : ''),
+    'Removed: ' + removed.length + (removed.length ? ' — ' + removed.join(', ') : ''),
+    'Changed: ' + changed.length
+  ];
+  changed.forEach(function (c) { lines.push('  ' + c); });
+  lines.push('Unchanged: ' + unchanged);
+  if (near.length) lines.push('WARNING near-keys differing only by leading zeros (not matched): ' + near.join('; '));
+  if (o.dup || n.dup) lines.push('WARNING duplicate keys ignored after first occurrence: old ' + o.dup + ', new ' + n.dup);
+  if (o.blank || n.blank) lines.push('Blank-key rows skipped: old ' + o.blank + ', new ' + n.blank);
+  if (o.ragged || n.ragged) lines.push('Ragged rows (wrong column count, padded): old ' + o.ragged + ', new ' + n.ragged);
+  if (onlyOldCols.length) lines.push('Columns only in old: ' + onlyOldCols.join(', '));
+  if (onlyNewCols.length) lines.push('Columns only in new: ' + onlyNewCols.join(', '));
+  return { report: lines.join('\n'), added: added.length, removed: removed.length, changed: changed.length,
+    unchanged: unchanged, nearKeys: near.length, dupOld: o.dup, dupNew: n.dup };
+}
+/* COMPARE-CSV-END */
+(function () {
+  var root = document.querySelector('[data-compare-csv]');
+  if (!root) return;
+  var oldEl = root.querySelector('[data-old]'), newEl = root.querySelector('[data-new]'),
+      keyEl = root.querySelector('[data-key]'), out = root.querySelector('[data-out]'),
+      status = root.querySelector('[data-status]');
+  function run() {
+    if (!oldEl.value.trim() || !newEl.value.trim()) { out.value = ''; status.textContent = 'Paste or upload both CSVs to compare.'; return; }
+    try {
+      var r = compareCsv(oldEl.value, newEl.value, { key: keyEl.value });
+      out.value = r.report;
+      status.textContent = r.added + ' added, ' + r.removed + ' removed, ' + r.changed + ' changed, ' + r.unchanged + ' unchanged' + (r.nearKeys ? ' — ' + r.nearKeys + ' near-key warning(s), check leading zeros.' : '.');
+    } catch (e) { out.value = ''; status.textContent = e.message; }
+  }
+  function wireFile(input, target) {
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0]; if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () { target.value = String(reader.result || ''); run(); };
+      reader.readAsText(f);
+    });
+  }
+  wireFile(root.querySelector('[data-old-file]'), oldEl);
+  wireFile(root.querySelector('[data-new-file]'), newEl);
+  [oldEl, newEl, keyEl].forEach(function (el) { el.addEventListener('input', run); });
+  root.querySelector('[data-download]').addEventListener('click', function () {
+    if (!out.value) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.value], { type: 'text/plain' }));
+    a.download = 'csv-comparison-report.txt'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  root.querySelector('[data-copy]').addEventListener('click', function () {
+    if (out.value && navigator.clipboard) navigator.clipboard.writeText(out.value);
+  });
+  run();
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>Old: id 7, city Hanoi. New: id 7, city Hue; id 9 appears; id 3 vanished.
@@ -80,6 +227,8 @@ Report: 1 changed (city), 1 added, 1 removed.</pre>
 <p>Insertions shift row order and create false differences; keys match the same record wherever it sits.</p>
 <h3>What counts as changed?</h3>
 <p>Same key in both files but at least one other column differs; the report names those columns.</p>
+<h3>What if a key lost its leading zeros, like 00123 becoming 123?</h3>
+<p>The two keys are not matched — that would be guessing. The report flags them as near-keys differing only by leading zeros, so you can fix the ID format at the source and re-run instead of approving a phantom delete-plus-add.</p>
 <h3>Can I compare without a key?</h3>
 <p>Only as whole-row set difference, which cannot tell an edit from a delete-plus-add.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
