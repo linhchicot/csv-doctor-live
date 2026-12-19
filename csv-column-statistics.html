@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV column statistics | CSV Doctor</title>
-<meta name="description" content="Profile each CSV column: type, blank count, distinct values, min, max and average before you trust the data.">
+<meta name="description" content="Free in-browser CSV column profiler: type, blanks, distinct values, min, max, mean, median and honest warnings. Nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-column-statistics.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CSV column statistics | CSV Doctor">
-<meta property="og:description" content="Profile each CSV column: type, blank count, distinct values, min, max and average before you trust the data.">
+<meta property="og:description" content="Free in-browser CSV column profiler: type, blanks, distinct values, min, max, mean, median and honest warnings. Nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-column-statistics.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CSV column statistics | CSV Doctor">
-<meta name="twitter:description" content="Profile each CSV column: type, blank count, distinct values, min, max and average before you trust the data.">
+<meta name="twitter:description" content="Free in-browser CSV column profiler: type, blanks, distinct values, min, max, mean, median and honest warnings. Nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "Yes if it runs locally in your browser. Column stats describe the data without sending the data anywhere."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The profiler on this page runs entirely in your browser tab; the file never leaves your device."
+      }
     }
   ]
 }
@@ -58,6 +66,412 @@
 <h1>CSV column statistics</h1>
 <p>Before analysing a CSV, you should know what is actually in it. Column statistics answer the questions that prevent embarrassing mistakes: how many blanks hide in the email column, is amount really numeric or full of &quot;n/a&quot;, how many distinct statuses exist, and does the date column span the period you think it does?</p>
 <p>A quick profile per column — inferred type, blank count, distinct count, numeric min/max/average, and a few sample values — turns an unknown export into a known quantity in seconds. It also catches the classic traps: IDs stored as numbers losing leading zeros, a column that is 98% empty, and free-text fields masquerading as categories.</p>
+<section data-column-stats aria-label="Profile CSV columns right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Profile your CSV columns right here — free, in your browser</h2>
+<p class="note">Paste CSV (first row = headers) or choose a file. Nothing is uploaded: profiling runs in this tab. Delimiter (comma, semicolon, tab, pipe) is auto-detected and quoted cells, quoted line breaks and a UTF-8 BOM are honoured. Per column you get inferred type, blank count and %, exact distinct count (<code>Paid</code>, <code>paid</code> and <code>PAID </code> are three different values), top values, text length range, and — only when the data honestly supports it — numeric min/max/mean/median/population stdev/sum or ISO date range. Traps are flagged, not guessed: leading-zero IDs like <code>00123</code> and IDs over 15 digits stay text with no average, European numbers like <code>1.234,56</code> and slash dates like <code>03/04/2026</code> are reported as ambiguous text, impossible dates like <code>2026-02-30</code> are called out, and a column that is 98% numeric with 2% <code>n/a</code> is reported as mixed with the offending examples named.</p>
+<textarea data-cs-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="id,status,amount,joined&#10;00123,Paid,1200,2026-01-05&#10;00456,paid,n/a,2026-02-30" aria-label="CSV input"></textarea>
+<p><button data-cs-run type="button" class="cta" style="border:0;cursor:pointer">Profile columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-cs-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-cs-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Column profile</h3>
+<pre data-cs-preview aria-label="Column profile preview">Your column profile will appear here</pre>
+<h3 style="margin-bottom:4px">Markdown report</h3>
+<textarea data-cs-report rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Markdown profile report" placeholder="A Markdown report you can paste into a ticket or doc will appear here"></textarea>
+<p><button data-cs-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download profile.md</button>
+<button data-cs-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy report</button></p>
+</section>
+<script>
+/* COLUMN-STATS-START */
+var MicroCsvColumnStats = (function () {
+  var MAX_ROWS = 20000;
+  function cpLen(s) { return Array.from(String(s)).length; }
+  function detectDelimiter(text) {
+    // Score each candidate over the first few physical lines, counting only
+    // delimiters outside quotes. A European file (semicolons + decimal
+    // commas) then scores semicolon higher than comma.
+    var lines = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
+      .filter(function (l) { return l.trim() !== ''; }).slice(0, 5);
+    var candidates = [',', ';', '\t', '|'], best = ',', bestScore = null;
+    candidates.forEach(function (d) {
+      var perLine = lines.map(function (line) {
+        var n = 0, inQuotes = false, i, c;
+        for (i = 0; i < line.length; i++) { c = line[i];
+          if (c === '"') { if (inQuotes && line[i + 1] === '"') i++; else inQuotes = !inQuotes; }
+          else if (!inQuotes && c === d) n++; }
+        return n;
+      });
+      var present = perLine.filter(function (n) { return n > 0; });
+      var sorted = present.slice().sort(function (a, b) { return a - b; });
+      var median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+      var score = [present.length, median, present.reduce(function (a, b) { return a + b; }, 0)];
+      if (!bestScore || score[0] > bestScore[0] ||
+          (score[0] === bestScore[0] && (score[1] > bestScore[1] ||
+           (score[1] === bestScore[1] && score[2] > bestScore[2])))) {
+        best = d; bestScore = score;
+      }
+    });
+    return best;
+  }
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    function endField() { row.push(field); field = ''; }
+    function endRow() { endField(); rows.push(row); row = []; }
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+        else field += c;
+      }
+      else if (c === '"' && field === '') inQuotes = true;
+      else if (c === delimiter) endField();
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; endRow(); }
+      else field += c;
+    }
+    if (field !== '' || row.length) endRow();
+    if (rows.length && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') rows.pop();
+    return rows;
+  }
+  function isRealDate(y, m, d) {
+    if (m < 1 || m > 12 || d < 1) return false;
+    var leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    var days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return d <= days[m - 1];
+  }
+  // Classify one trimmed, non-empty value. Ambiguous shapes come back as
+  // text with a flag: the profiler reports them, it never guesses.
+  function classify(v) {
+    var m;
+    if (/^(true|false|yes|no)$/i.test(v)) return { kind: 'boolean' };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { kind: 'email' };
+    m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return isRealDate(+m[1], +m[2], +m[3])
+      ? { kind: 'date' } : { kind: 'text', flag: 'invalid-date' };
+    if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(v) || /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(v))
+      return { kind: 'text', flag: 'ambiguous-date' };
+    m = v.match(/^[+-]?(\d+)$/);
+    if (m) {
+      if (m[1].length > 1 && m[1][0] === '0') return { kind: 'text', flag: 'leading-zero' };
+      if (m[1].length > 15) return { kind: 'text', flag: 'long-id' };
+      return { kind: 'integer', value: Number(v) };
+    }
+    if (/^[+-]?(\d+\.\d*|\.\d+)$/.test(v)) {
+      if (/^[+-]?0\d+\./.test(v)) return { kind: 'text', flag: 'leading-zero' };
+      return { kind: 'decimal', value: Number(v) };
+    }
+    if (/^[+-]?(\d+(\.\d*)?|\.\d+)[eE][+-]?\d+$/.test(v))
+      return { kind: 'scientific', value: Number(v) };
+    if (/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(v) ||   // 1.234,56 / 1.234.567
+        /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v) ||   // 1,234.56 / 1,234
+        /^[+-]?\d+,\d+$/.test(v) ||                    // 12,50 decimal comma
+        /^[+-]?\d{1,3}( \d{3})+(,\d+)?$/.test(v))     // 1 234,56
+      return { kind: 'text', flag: 'ambiguous-number' };
+    return { kind: 'text' };
+  }
+  function fmtNum(n) {
+    if (n == null || !isFinite(n)) return String(n);
+    if (Number.isInteger(n) && Math.abs(n) < 1e15) return String(n);
+    return String(parseFloat(n.toPrecision(12)));
+  }
+  function fmtPct(part, whole) {
+    if (!whole) return '0.0%';
+    return (Math.round(part / whole * 1000) / 10).toFixed(1) + '%';
+  }
+  function pctNum(part, whole) {
+    return whole ? Math.round(part / whole * 1000) / 10 : 0;
+  }
+  function mdEscape(s) {
+    return String(s).replace(/\r\n|\r|\n/g, ' ').replace(/\|/g, '\\|');
+  }
+  function profileColumn(index, name, rawHeader, cells, totalRows) {
+    var blank = 0, values = [], i, raw, trimmed;
+    for (i = 0; i < cells.length; i++) {
+      raw = cells[i];
+      if (String(raw).trim() === '') blank++;
+      else values.push(raw);
+    }
+    var nonEmpty = values.length;
+    var distinctMap = new Map();
+    values.forEach(function (v, idx) {
+      var e = distinctMap.get(v);
+      if (e) e.count++;
+      else distinctMap.set(v, { value: v, count: 1, first: idx });
+    });
+    var topValues = Array.from(distinctMap.values())
+      .sort(function (a, b) { return b.count - a.count || a.first - b.first; })
+      .slice(0, 5)
+      .map(function (e) { return { value: e.value, count: e.count }; });
+    var minLength = null, maxLength = null;
+    values.forEach(function (v) {
+      var l = cpLen(v);
+      if (minLength === null || l < minLength) minLength = l;
+      if (maxLength === null || l > maxLength) maxLength = l;
+    });
+    var kinds = { integer: 0, decimal: 0, scientific: 0, boolean: 0, date: 0, email: 0, text: 0 };
+    var flags = {}, flagExamples = {}, numbers = [], dates = [];
+    var examples = { numeric: [], date: [], email: [], boolean: [] };
+    values.forEach(function (v) {
+      trimmed = String(v).trim();
+      var c = classify(trimmed);
+      kinds[c.kind]++;
+      if (c.flag) {
+        flags[c.flag] = (flags[c.flag] || 0) + 1;
+        if (!flagExamples[c.flag]) flagExamples[c.flag] = trimmed;
+      }
+      if (c.kind === 'integer' || c.kind === 'decimal' || c.kind === 'scientific') numbers.push(c.value);
+      else if (examples.numeric.length < 3 && examples.numeric.indexOf(trimmed) === -1) examples.numeric.push(trimmed);
+      if (c.kind === 'date') dates.push(trimmed);
+      else if (examples.date.length < 3 && examples.date.indexOf(trimmed) === -1) examples.date.push(trimmed);
+      if (c.kind !== 'email' && examples.email.length < 3 && examples.email.indexOf(trimmed) === -1) examples.email.push(trimmed);
+      if (c.kind !== 'boolean' && examples.boolean.length < 3 && examples.boolean.indexOf(trimmed) === -1) examples.boolean.push(trimmed);
+    });
+    var numericCount = kinds.integer + kinds.decimal + kinds.scientific;
+    var idLike = (flags['leading-zero'] || 0) + (flags['long-id'] || 0);
+    var type, typeDetail = '', numeric = null, dateRange = null;
+    function mixedDetail(label, count, ex) {
+      return fmtPct(count, nonEmpty) + ' ' + label + ', ' +
+        fmtPct(nonEmpty - count, nonEmpty) + ' other' +
+        (ex.length ? ' (e.g. ' + ex.map(function (e) { return '"' + e + '"'; }).join(', ') + ')' : '');
+    }
+    if (nonEmpty === 0) { type = 'empty'; typeDetail = 'no non-empty values'; }
+    else if (idLike > 0 && idLike + numericCount === nonEmpty) {
+      type = 'text';
+      typeDetail = 'identifier-like text (leading zeros / long IDs kept as text, no average)';
+    }
+    else if (numericCount === nonEmpty) {
+      if (kinds.scientific > 0) { type = 'number'; typeDetail = 'includes scientific notation'; }
+      else if (kinds.decimal > 0) type = 'decimal';
+      else type = 'integer';
+    }
+    else if (kinds.boolean === nonEmpty) type = 'boolean';
+    else if (kinds.date === nonEmpty) type = 'date';
+    else if (kinds.email === nonEmpty) type = 'email';
+    else if (numericCount > 0 && numericCount * 2 >= nonEmpty && idLike === 0 && !flags['ambiguous-number']) {
+      type = 'mixed'; typeDetail = mixedDetail('numeric', numericCount, examples.numeric);
+    }
+    else if (kinds.date > 0 && kinds.date * 2 >= nonEmpty) {
+      type = 'mixed'; typeDetail = mixedDetail('ISO date', kinds.date, examples.date);
+    }
+    else if (kinds.email > 0 && kinds.email * 2 > nonEmpty) {
+      type = 'mixed'; typeDetail = mixedDetail('email-like', kinds.email, examples.email);
+    }
+    else if (kinds.boolean > 0 && kinds.boolean * 2 >= nonEmpty) {
+      type = 'mixed'; typeDetail = mixedDetail('boolean', kinds.boolean, examples.boolean);
+    }
+    else type = 'text';
+    // Numeric stats only for honestly numeric / mixed-numeric columns, and
+    // never when ID-like or ambiguous-number values would be silently
+    // dropped from the average.
+    var wantsNumeric = type === 'integer' || type === 'decimal' || type === 'number' ||
+      (type === 'mixed' && numericCount * 2 >= nonEmpty);
+    if (wantsNumeric && numbers.length >= 1 && idLike === 0 && !flags['ambiguous-number']) {
+      var sorted = numbers.slice().sort(function (a, b) { return a - b; });
+      var sum = numbers.reduce(function (a, b) { return a + b; }, 0);
+      var mean = sum / numbers.length;
+      var mid = Math.floor(sorted.length / 2);
+      var median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      var variance = numbers.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / numbers.length;
+      numeric = { count: numbers.length, min: sorted[0], max: sorted[sorted.length - 1],
+        mean: mean, median: median, stdev: Math.sqrt(variance), sum: sum };
+    }
+    if (dates.length && (type === 'date' || (type === 'mixed' && kinds.date * 2 >= nonEmpty))) {
+      var ds = dates.slice().sort();
+      dateRange = { count: dates.length, min: ds[0], max: ds[ds.length - 1] };
+    }
+    var warnings = [];
+    if (flags['leading-zero']) warnings.push(flags['leading-zero'] +
+      ' value(s) have leading zeros (e.g. "' + flagExamples['leading-zero'] +
+      '") — kept as text, not averaged');
+    if (flags['long-id']) warnings.push(flags['long-id'] +
+      ' value(s) are integers over 15 digits (e.g. "' + flagExamples['long-id'] +
+      '") — treated as ID text, not averaged');
+    if (flags['ambiguous-number']) warnings.push(flags['ambiguous-number'] +
+      ' value(s) look like thousands/decimal-comma numbers (e.g. "' +
+      flagExamples['ambiguous-number'] + '") — ambiguous, kept as text, not guessed');
+    if (flags['invalid-date']) warnings.push(flags['invalid-date'] +
+      ' value(s) look like ISO dates but are not real calendar dates (e.g. "' +
+      flagExamples['invalid-date'] + '")');
+    if (flags['ambiguous-date']) warnings.push(flags['ambiguous-date'] +
+      ' value(s) are slash/dot dates (e.g. "' + flagExamples['ambiguous-date'] +
+      '") — day/month order is ambiguous, kept as text, not guessed');
+    if (kinds.scientific) warnings.push(kinds.scientific +
+      ' value(s) use scientific notation — counted as numbers; check a spreadsheet did not mangle an ID');
+    if (nonEmpty > 0 && blank > 0 && blank * 2 >= totalRows)
+      warnings.push('mostly blank: ' + fmtPct(blank, totalRows) + ' of rows are blank');
+    if (numericCount > 0 && type === 'text' && idLike === 0)
+      warnings.push(numericCount + ' numeric-looking value(s) among text — no numeric stats computed');
+    return {
+      index: index + 1, name: name, rawHeader: rawHeader,
+      rows: totalRows, nonEmpty: nonEmpty, blank: blank,
+      blankPct: pctNum(blank, totalRows),
+      distinct: distinctMap.size, topValues: topValues,
+      minLength: minLength, maxLength: maxLength,
+      type: type, typeDetail: typeDetail,
+      kinds: kinds, flags: flags,
+      emailPct: kinds.email ? pctNum(kinds.email, nonEmpty) : 0,
+      numeric: numeric, dateRange: dateRange, warnings: warnings
+    };
+  }
+  function columnLines(col) {
+    var lines = [];
+    lines.push(col.index + '. ' + col.name + ' — ' + col.type +
+      (col.typeDetail ? ' (' + col.typeDetail + ')' : '') +
+      '; rows ' + col.rows + ', non-empty ' + col.nonEmpty +
+      ', blank ' + col.blank + ' (' + col.blankPct.toFixed(1) + '%)' +
+      ', distinct ' + col.distinct +
+      (col.minLength !== null ? ', text length ' + col.minLength + '–' + col.maxLength : ''));
+    if (col.numeric) lines.push('   numeric (n=' + col.numeric.count + '): min ' +
+      fmtNum(col.numeric.min) + ', max ' + fmtNum(col.numeric.max) +
+      ', mean ' + fmtNum(col.numeric.mean) + ', median ' + fmtNum(col.numeric.median) +
+      ', stdev (population) ' + fmtNum(col.numeric.stdev) + ', sum ' + fmtNum(col.numeric.sum));
+    if (col.dateRange) lines.push('   ISO dates (n=' + col.dateRange.count + '): ' +
+      col.dateRange.min + ' to ' + col.dateRange.max);
+    if (col.emailPct > 0 && col.type !== 'email')
+      lines.push('   email-like: ' + col.emailPct.toFixed(1) + '% of non-empty values');
+    if (col.topValues.length) lines.push('   top: ' + col.topValues.map(function (t) {
+      return '"' + String(t.value).replace(/\r\n|\r|\n/g, ' ') + '" ×' + t.count;
+    }).join(', '));
+    col.warnings.forEach(function (w) { lines.push('   warning: ' + w); });
+    return lines;
+  }
+  function profile(text, options) {
+    options = options || {};
+    var maxRows = options.maxRows || MAX_ROWS;
+    if (!String(text || '').replace(/^\uFEFF/, '').trim())
+      return { error: 'Paste some CSV first — the input is empty.' };
+    var delimiter = options.delimiter || detectDelimiter(text);
+    var raw = parseCsv(text, delimiter);
+    var blankRowsSkipped = 0, rows = [];
+    raw.forEach(function (r) {
+      if (r.length === 1 && r[0].trim() === '') { blankRowsSkipped++; return; }
+      rows.push(r);
+    });
+    if (!rows.length) return { error: 'No rows found — the input is empty or all blank lines.' };
+    var header = rows[0], data = rows.slice(1);
+    if (data.length > maxRows)
+      return { error: 'That is ' + data.length + ' data rows, over the ' + maxRows +
+        ' row free limit. Profile a sample, or use the $19 Toolkit offline with no row limit.' };
+    var columns = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    var ragged = 0, shortRows = 0, longRows = 0, extraCells = 0;
+    data.forEach(function (r) {
+      if (r.length !== header.length) {
+        ragged++;
+        if (r.length < header.length) shortRows++;
+        else { longRows++; extraCells += r.length - header.length; }
+      }
+    });
+    var blankHeaders = 0, duplicateHeaders = 0, seenNames = {}, names = [], rawHeaders = [];
+    for (var c = 0; c < columns; c++) {
+      var rawHeader = c < header.length ? String(header[c]) : '';
+      var trimmed = rawHeader.trim();
+      rawHeaders.push(rawHeader);
+      if (trimmed === '') { blankHeaders++; names.push('column ' + (c + 1)); continue; }
+      if (seenNames[trimmed]) {
+        duplicateHeaders++;
+        seenNames[trimmed]++;
+        names.push(trimmed + ' (' + seenNames[trimmed] + ')');
+      } else { seenNames[trimmed] = 1; names.push(trimmed); }
+    }
+    var cols = [];
+    for (c = 0; c < columns; c++) {
+      var cells = data.map(function (r) { return c < r.length ? r[c] : ''; });
+      cols.push(profileColumn(c, names[c], rawHeaders[c], cells, data.length));
+    }
+    var warnings = [];
+    if (blankHeaders) warnings.push(blankHeaders + ' blank header(s) shown with fallback names (column N); no column was dropped');
+    if (duplicateHeaders) warnings.push(duplicateHeaders + ' duplicate header name(s) disambiguated with (2), (3), …; no column was dropped');
+    if (shortRows) warnings.push(shortRows + ' ragged row(s) shorter than the header — missing cells counted as blank');
+    if (longRows) warnings.push(longRows + ' ragged row(s) longer than the header — ' + extraCells +
+      ' extra cell(s) profiled under fallback column names, not dropped');
+    if (blankRowsSkipped) warnings.push(blankRowsSkipped + ' fully blank line(s) skipped');
+    if (!data.length) warnings.push('header only: no data rows to profile');
+    var delimName = delimiter === '\t' ? 'tab' : delimiter;
+    var stats = { rows: data.length, columns: columns, delimiter: delimiter,
+      ragged: ragged, shortRows: shortRows, longRows: longRows, extraCells: extraCells,
+      blankRowsSkipped: blankRowsSkipped, blankHeaders: blankHeaders,
+      duplicateHeaders: duplicateHeaders, warnings: warnings,
+      warningCount: warnings.length + cols.reduce(function (a, col) { return a + col.warnings.length; }, 0) };
+    var preview = ['Profiled ' + data.length + ' data row(s), ' + columns +
+      ' column(s), delimiter "' + delimName + '".']
+      .concat(warnings.map(function (w) { return 'warning: ' + w; }))
+      .concat(cols.reduce(function (acc, col) { return acc.concat(columnLines(col)); }, []))
+      .join('\n');
+    var reportLines = ['# CSV column profile', '',
+      '- Data rows: ' + data.length, '- Columns: ' + columns,
+      '- Delimiter: "' + delimName + '"', ''];
+    if (warnings.length) {
+      reportLines.push('## File warnings', '');
+      warnings.forEach(function (w) { reportLines.push('- ' + w); });
+      reportLines.push('');
+    }
+    reportLines.push('| # | Column | Type | Rows | Blank | Distinct | Top value |',
+      '|---|---|---|---|---|---|---|');
+    cols.forEach(function (col) {
+      reportLines.push('| ' + col.index + ' | ' + mdEscape(col.name) + ' | ' +
+        mdEscape(col.type + (col.typeDetail ? ' (' + col.typeDetail + ')' : '')) +
+        ' | ' + col.rows + ' | ' + col.blank + ' (' + col.blankPct.toFixed(1) + '%) | ' +
+        col.distinct + ' | ' + (col.topValues.length
+          ? mdEscape('"' + col.topValues[0].value + '" ×' + col.topValues[0].count) : '—') + ' |');
+    });
+    reportLines.push('');
+    cols.forEach(function (col) {
+      reportLines.push('## ' + col.index + '. ' + mdEscape(col.name), '');
+      columnLines(col).slice(1).forEach(function (l) {
+        reportLines.push('- ' + mdEscape(l.trim().replace(/^warning: /, 'Warning: ')));
+      });
+      if (col.topValues.length > 1) reportLines.push('- Top values: ' + col.topValues.map(function (t) {
+        return mdEscape('"' + t.value + '" ×' + t.count);
+      }).join(', '));
+      reportLines.push('');
+    });
+    reportLines.push('Generated in-browser by CSV Doctor (csv.mybug.dev). No data was uploaded.');
+    return { columns: cols, stats: stats, preview: preview, report: reportLines.join('\n') + '\n' };
+  }
+  return { MAX_ROWS: MAX_ROWS, detectDelimiter: detectDelimiter, parseCsv: parseCsv,
+           classify: classify, profile: profile };
+})();
+/* COLUMN-STATS-END */
+(function () {
+  var box = document.querySelector('[data-column-stats]');
+  if (!box) return;
+  var input = box.querySelector('[data-cs-input]'), preview = box.querySelector('[data-cs-preview]'),
+      report = box.querySelector('[data-cs-report]'), status = box.querySelector('[data-cs-status]'),
+      last = null;
+  function run() {
+    var r = MicroCsvColumnStats.profile(input.value);
+    if (r.error) { last = null; preview.textContent = 'Your column profile will appear here'; report.value = ''; status.textContent = r.error; return; }
+    last = r; preview.textContent = r.preview; report.value = r.report;
+    var st = r.stats, delim = st.delimiter === '\t' ? 'tab' : st.delimiter;
+    status.textContent = 'Profiled ' + st.rows + ' data row(s), ' + st.columns +
+      ' column(s), delimiter "' + delim + '"' +
+      (st.ragged ? ', ' + st.ragged + ' ragged row(s)' : '') +
+      ', ' + st.warningCount + ' warning(s). Nothing was uploaded.';
+  }
+  box.querySelector('[data-cs-run]').addEventListener('click', run);
+  box.querySelector('[data-cs-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over the 5 MB free limit. The $19 Toolkit runs offline with no size limit.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result); run(); };
+    reader.onerror = function () { status.textContent = 'Could not read that file. Try saving it as UTF-8 text.'; };
+    reader.readAsText(f);
+  });
+  box.querySelector('[data-cs-download]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Profile first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last.report], { type: 'text/markdown' }));
+    a.download = 'profile.md'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  box.querySelector('[data-cs-copy]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Profile first, then copy.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.report).then(function () { status.textContent = 'Report copied.'; },
+        function () { report.select(); status.textContent = 'Copy failed; the report is selected, press Ctrl+C.'; });
+    } else { report.select(); status.textContent = 'Report selected; press Ctrl+C to copy.'; }
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>amount column: 1,240 values, 3 blanks, min 0, max 1299.00, average 84.20
@@ -82,6 +496,8 @@ status column: 4 distinct (paid, pending, refunded, failed)</pre>
 <p>It separates identifiers from categories and exposes typos: &quot;Paid&quot;, &quot;paid&quot; and &quot;PAID &quot; show up as three distinct statuses.</p>
 <h3>Is profiling safe for customer data?</h3>
 <p>Yes if it runs locally in your browser. Column stats describe the data without sending the data anywhere.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The profiler on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_column_statistics">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>

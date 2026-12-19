@@ -74,7 +74,7 @@
 - [Add row numbers to a CSV | CSV Doctor](https://csv.mybug.dev/add-row-numbers-to-csv.html): Add a sequential ID or row-number column to a CSV so rows can be referenced, sorted back and audited after edits.
 - [Convert CSV to an HTML table | CSV Doctor](https://csv.mybug.dev/csv-to-html-table.html): Turn CSV rows into a clean HTML table with escaped cell text, a proper header row and no spreadsheet markup baggage.
 - [Remove line breaks inside CSV cells | CSV Doctor](https://csv.mybug.dev/remove-line-breaks-from-csv.html): Fix CSV cells containing embedded newlines that break row counts, imports and line-based scripts.
-- [CSV column statistics | CSV Doctor](https://csv.mybug.dev/csv-column-statistics.html): Profile each CSV column: type, blank count, distinct values, min, max and average before you trust the data.
+- [CSV column statistics | CSV Doctor](https://csv.mybug.dev/csv-column-statistics.html): Free in-browser CSV column profiler: type, blanks, distinct values, min, max, mean, median and honest warnings. Nothing is uploaded.
 - [Convert CSV to YAML | CSV Doctor](https://csv.mybug.dev/convert-csv-to-yaml.html): Convert CSV rows to YAML records for config files, fixtures and static sites, with correct quoting of tricky strings.
 - [CSV file too large to open in Excel | CSV Doctor](https://csv.mybug.dev/csv-file-too-large-to-open.html): What to do when a CSV exceeds Excel row limits or freezes your spreadsheet: profile, filter and split before opening.
 - [Fix shifted columns in a CSV | CSV Doctor](https://csv.mybug.dev/fix-csv-column-shift.html): Diagnose and fix CSV rows where values land in the wrong columns because of unquoted commas or missing fields.
