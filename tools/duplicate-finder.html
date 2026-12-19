@@ -255,8 +255,31 @@ var MicroDup = (function () {
       .map(function (k) { return groupsByKey[k]; })
       .filter(function (g) { return g.lines.length > 1; })
       .sort(function (a, b) { return b.lines.length - a.lines.length || a.keptLine - b.keptLine; });
+    // Near-duplicates: distinct keys that collide only after stripping leading
+    // zeros from all-digit parts (00123 vs 123). Warn, never merge: both may be
+    // legitimate IDs, and silently merging them is how orders get lost.
+    var nearByNorm = {}, nearOrder = [];
+    order.forEach(function (k) {
+      var g = groupsByKey[k];
+      var norm = g.keyParts.map(function (part) {
+        var v = String(part).trim();
+        if (opts.ignoreCase !== false) v = v.toLowerCase();
+        return /^\d+$/.test(v) ? (v.replace(/^0+/, '') || '0') : v;
+      }).join('\u0001');
+      if (!nearByNorm[norm]) { nearByNorm[norm] = []; nearOrder.push(norm); }
+      nearByNorm[norm].push(g);
+    });
+    var nearDuplicates = nearOrder
+      .map(function (n) { return nearByNorm[n]; })
+      .filter(function (variants) { return variants.length > 1; })
+      .map(function (variants) {
+        return { variants: variants.map(function (g) {
+          return { keyParts: g.keyParts, lines: g.lines.slice() };
+        }) };
+      });
     return {
       input: rows.length, kept: kept, removed: removed, groups: groups,
+      nearDuplicates: nearDuplicates,
       blankKeyRows: blankKeyRows,
       keyNames: keyIdx.map(function (idx) { return headers[idx]; })
     };
@@ -358,6 +381,15 @@ if (typeof document !== 'undefined') (function () {
     var notes = [];
     if (r.groups.length > 200) notes.push('Showing the 200 largest groups of ' + r.groups.length + '.');
     if (r.blankKeyRows) notes.push(r.blankKeyRows + ' row(s) had a blank key and were kept untouched — blank keys are never merged.');
+    if (r.nearDuplicates && r.nearDuplicates.length) {
+      var examples = r.nearDuplicates.slice(0, 5).map(function (nd) {
+        return nd.variants.map(function (v) {
+          return '"' + v.keyParts.join(' + ') + '" (row' + (v.lines.length > 1 ? 's ' : ' ') + v.lines.join(', ') + ')';
+        }).join(' vs ');
+      }).join('; ');
+      notes.push('Near-duplicate warning: ' + r.nearDuplicates.length + ' key group(s) differ only by leading zeros — ' +
+        examples + '. Both were kept: 00123 and 123 may be different IDs, so they are never merged automatically. Check which form your source system uses.');
+    }
     document.getElementById('groupNote').textContent = notes.join(' ');
     result.style.display = 'block';
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
