@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Website Uptime, SSL &amp; Security Header Checker | SiteWatch</title>
-<meta name="description" content="Check any public website instantly: HTTP status, response time, redirects, SSL certificate days left and security headers. Free, no signup.">
+<title>Free Website Security Grade, Uptime &amp; SSL Checker | SiteWatch</title>
+<meta name="description" content="Check any public website instantly: A–F security grade with breakdown, HTTP status, response time, redirects and SSL days left. Free, no signup.">
 <link rel="canonical" href="https://csv.mybug.dev/website-uptime-ssl-checker.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -35,8 +35,8 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 </head>
 <body>
 <main>
-<h1>Free website checker: uptime, SSL expiry &amp; security headers</h1>
-<p class="sub">Enter a public website and get one instant check from our server: HTTP status, response time, redirect chain, page title, SSL certificate days left, and which of the five key security headers are present. Free, no signup, nothing stored.</p>
+<h1>Free website checker: security grade, uptime &amp; SSL expiry</h1>
+<p class="sub">Enter a public website and get one instant check from our server: an <strong>A–F security grade</strong> with the exact points behind it, HTTP status, response time, redirect chain, page title, and SSL certificate days left. Free, no signup, nothing stored.</p>
 
 <form id="check-form">
 <input id="url" type="text" inputmode="url" placeholder="example.com or https://example.com/page" aria-label="Website URL" required>
@@ -55,7 +55,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <ul>
 <li><strong>HTTP status</strong> — 200 is healthy; 301/302 chains add latency and can break SEO signals; 5xx means visitors see errors right now.</li>
 <li><strong>SSL days left</strong> — under 30 days, schedule renewal; an expired certificate blocks most visitors with a full-page warning.</li>
-<li><strong>Security headers</strong> — CSP, HSTS, X-Frame-Options, X-Content-Type-Options and Referrer-Policy. Missing headers are common after theme/plugin updates quietly reset server config.</li>
+<li><strong>Security grade (A–F, 100 points)</strong> — HTTPS transport 20, SSL window 15, Content-Security-Policy 20, HSTS 15, clickjacking protection 10, nosniff 10, Referrer-Policy 10. Plain HTTP caps the score at 49 and an expired certificate at 39, whatever the headers say. It grades only these observable signals — it is <em>not</em> a vulnerability scan, and a good grade does not prove a site is secure. Missing headers are common after theme/plugin updates quietly reset server config, which is exactly the regression the grade makes visible.</li>
 <li><strong>Response time</strong> — a single probe from one location; watch the trend, not one number.</li>
 </ul>
 
@@ -79,7 +79,13 @@ form.addEventListener('submit',async e=>{
     const ssl=d.ssl_days_left==null?'n/a (HTTP or no certificate data)':
       d.ssl_days_left+' days left'+(d.ssl_days_left<30?' — renew soon':'');
     const redirs=(d.redirects||[]).map(x=>esc(x.status)+' '+esc(x.url)).join('<br>')||'none';
-    out.innerHTML='<table>'+
+    const sg=d.security_grade||{};
+    const gradeRows=(sg.checks||[]).map(c=>'<tr><th>'+esc(c.label)+'</th><td>'+
+      '<strong>'+esc(c.points)+'/'+esc(c.max)+'</strong> — '+esc(c.detail)+
+      (c.fix?'<br>Fix: '+esc(c.fix):'')+'</td></tr>').join('');
+    out.innerHTML=(sg.grade?'<p style="font-size:1.3rem">Security grade: <strong>'+
+      esc(sg.grade)+' ('+esc(sg.score)+'/100)</strong>'+
+      (sg.cap!=null?' — capped at '+esc(sg.cap):'')+'</p>':'')+'<table>'+
       '<tr><th>Final URL</th><td>'+esc(d.url)+'</td></tr>'+
       '<tr><th>HTTP status</th><td class="'+(d.ok?'good':'bad')+'">'+esc(d.status)+(d.ok?' (reachable)':' (problem)')+'</td></tr>'+
       '<tr><th>Response time</th><td>'+esc(d.latency_ms)+' ms</td></tr>'+
@@ -89,7 +95,9 @@ form.addEventListener('submit',async e=>{
       '<tr><th>Security headers</th><td>'+esc(sh.score||'')+' — present: '+esc((sh.present||[]).join(', ')||'none')+
         '<br>missing: '+esc((sh.missing||[]).join(', ')||'none')+'</td></tr>'+
       (d.server?'<tr><th>Server</th><td>'+esc(d.server)+'</td></tr>':'')+
-      '</table><p>Want this checked every 10 minutes with alerts when it changes? '+
+      '</table>'+(gradeRows?'<h2>Grade breakdown</h2><table>'+gradeRows+'</table>'+
+      '<p>'+esc(sg.method||'')+'</p>':'')+
+      '<p>Want this checked every 10 minutes with alerts when the grade drops? '+
       '<a href="https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&utm_medium=free_checker&utm_campaign=sitewatch_pilot_result">Start the $15 SiteWatch pilot</a>.</p>';
   }catch(err){out.innerHTML='<p class="bad">Network error — please retry.</p>';}
   finally{btn.disabled=false;}

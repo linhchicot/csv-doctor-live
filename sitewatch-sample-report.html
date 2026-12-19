@@ -52,6 +52,9 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <tr><td><strong>Wikipedia REST API</strong> (public)</td><td>54/54 OK (100%)</td><td>90.1 ms / 117.7 ms</td><td>74 days left (expires 2027-03-03)</td><td>5/5</td><td>None</td></tr>
 </table>
 
+<h2>Security grade (agency report section)</h2>
+<p>Agency weekly reports grade every client site <strong>A–F out of 100</strong> from observable signals only: HTTPS transport 20, SSL window 15, Content-Security-Policy 20, HSTS 15, clickjacking protection 10, nosniff 10, Referrer-Policy 10 (plain HTTP caps at 49, expired certificate at 39). This sample window stored header <em>presence</em>, not full header values, so we won't invent retroactive letter grades for it — what it does show is the input the grade is built from: <strong>csv.mybug.dev 5/5 headers, 40 SSL days; Hacker News API 1/5, 44 days; Wikipedia REST API 5/5, 74 days</strong>. A 1/5 site cannot reach the top bands no matter how good its uptime is, and that gap is the first fix list an agency hands a client. Run any site through the <a href="website-uptime-ssl-checker.html">free checker</a> to see its live grade, point breakdown and fixes; in a paid report, a grade drop between probes is flagged with its timestamp. The grade is not a vulnerability scan and does not prove a site is secure.</p>
+
 <h2>csv.mybug.dev (own site)</h2>
 <ul>
 <li>Uptime in window: <strong>54/54 probes OK (100.0%)</strong></li>

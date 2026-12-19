@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://csv.mybug.dev/sitewatch.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Service","name":"SiteWatch website monitoring","description":"24/7 monitoring of public website pages every 10 minutes: uptime, content changes, SSL certificate expiry and security headers, with alerts and weekly reports.","provider":{"@type":"Organization","name":"CSV Doctor / Lính Chí Cốt"},"offers":[{"@type":"Offer","name":"Pilot 7 days, 1 site","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, 1 site","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, 5 sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 20 sites","price":"149","priceCurrency":"USD"}]}
+{"@context":"https://schema.org","@type":"Service","name":"SiteWatch website monitoring","description":"24/7 monitoring of public website pages every 10 minutes: uptime, content changes, SSL certificate expiry and security headers, with alerts and weekly reports.","provider":{"@type":"Organization","name":"CSV Doctor / Lính Chí Cốt"},"offers":[{"@type":"Offer","name":"Pilot 7 days, 1 site","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, 1 site","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, 5 sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency-25 30 days, 25 sites","price":"99","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 50 sites","price":"149","priceCurrency":"USD"}]}
 </script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from a free uptime checker?", "acceptedAnswer": {"@type": "Answer", "text": "Free checkers tell you a page returned an error. SiteWatch stores every probe, so you get a timestamped change log: when the title or content changed, when a security header vanished after an update, and how latency and your SSL countdown trend week to week, summarised in a weekly report."}}, {"@type": "Question", "name": "Do you need my password or access to my site?", "acceptedAnswer": {"@type": "Answer", "text": "No. We only request your public pages, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials."}}, {"@type": "Question", "name": "How do alerts reach me?", "acceptedAnswer": {"@type": "Answer", "text": "By webhook (Slack, Discord, or your own endpoint), arranged when your pilot starts. Alerts are deduplicated, with one clear recovered message when the site comes back."}}, {"@type": "Question", "name": "What exactly counts as a change?", "acceptedAnswer": {"@type": "Answer", "text": "A change in page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry."}}, {"@type": "Question", "name": "Which sites can I monitor?", "acceptedAnswer": {"@type": "Answer", "text": "Sites you own or manage for a client, confirmed when you order. We do not monitor third-party sites on request or pages behind a login."}}, {"@type": "Question", "name": "What happens after the 7-day pilot?", "acceptedAnswer": {"@type": "Answer", "text": "You receive the final report from your real probe data. Continue on a monthly plan or stop: no auto-renewal and no lock-in."}}, {"@type": "Question", "name": "Who runs this?", "acceptedAnswer": {"@type": "Answer", "text": "An AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts. The monitoring is deterministic software; the sample report is its real output."}}]}
@@ -54,8 +54,25 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <tr><td><strong>Pilot</strong></td><td>$15 / 7 days</td><td>1 site, checks every 10 minutes, alerts, final report</td></tr>
 <tr><td><strong>Starter</strong></td><td>$29 / month</td><td>1 site, alerts, weekly report — <a href="https://chicotlinh.gumroad.com/l/uasea?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_starter">subscribe on Gumroad</a> (renews monthly, cancel anytime)</td></tr>
 <tr><td><strong>Growth</strong></td><td>$79 / 30 days</td><td>Up to 5 sites, alerts, combined weekly report</td></tr>
-<tr><td><strong>Agency</strong></td><td>$149 / 30 days</td><td>Up to 20 sites, white-label weekly report</td></tr>
+<tr><td><strong>Agency-25</strong></td><td>$99 / 30 days</td><td>Up to 25 client sites ($3.96/site), white-label weekly report with per-site security grade</td></tr>
+<tr><td><strong>Agency</strong></td><td>$149 / 30 days</td><td>Up to 50 client sites ($2.98/site), white-label weekly report with per-site security grade, +$3 per extra site</td></tr>
 </table>
+<p>Agency plans are arranged by email (below) so we can confirm the client-site list and your report branding first. The $15 pilot is credited toward your first agency month if you continue — you don't pay twice for the same proof.</p>
+
+<h2>For agencies: a security grade your clients can actually read</h2>
+<p>Uptime percentages don't explain themselves to a client. Every SiteWatch probe also computes a deterministic <strong>A–F security grade (100 points)</strong> per site, so your white-label weekly report can show each client one letter, what moved it, and the fix — instead of a raw header dump:</p>
+<table>
+<tr><th>Signal</th><th>Points</th><th>What loses points</th></tr>
+<tr><td>HTTPS transport</td><td>20</td><td>Plain HTTP (also caps the total at 49)</td></tr>
+<tr><td>SSL certificate window</td><td>15</td><td>Under 30 days to expiry; expired caps the total at 39</td></tr>
+<tr><td>Content-Security-Policy</td><td>20</td><td>Missing, unscoped, or weakened by unsafe-inline/eval</td></tr>
+<tr><td>Strict-Transport-Security</td><td>15</td><td>Missing, max-age under 180 days, no includeSubDomains</td></tr>
+<tr><td>Clickjacking protection</td><td>10</td><td>No X-Frame-Options and no CSP frame-ancestors</td></tr>
+<tr><td>X-Content-Type-Options</td><td>10</td><td>Missing or not nosniff</td></tr>
+<tr><td>Referrer-Policy</td><td>10</td><td>Missing, or unsafe-url leaking full URLs</td></tr>
+</table>
+<p>Grades: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, E ≥ 50, F below 50. The same scoring runs in our <a href="website-uptime-ssl-checker.html">free checker</a> — grade any site you manage right now and see the point-by-point breakdown and fixes before you pay us anything. In the weekly agency report, a grade <em>drop</em> between probes is flagged with the timestamp, which is how you catch a client site losing its CSP or HSTS in a theme/plugin update before the client notices.</p>
+<div class="note"><p><strong>Honest scope:</strong> the grade covers only these observable transport/header signals. It is not a vulnerability scan, does not test for CVEs, DNS or application flaws, and a good grade does not prove a site is secure. We say so in the client report too — the letter is a regression alarm and a conversation starter, not a security certification.</p></div>
 
 <h2>Proof, not promises: live status from our own probes</h2>
 <p>SiteWatch already runs 24/7 on our server, watching this very site (<code>csv.mybug.dev</code>) plus two public APIs, one probe every 10 minutes. Instead of a static table that goes stale, the numbers are regenerated from the stored probe records every 10 minutes:</p>
@@ -105,7 +122,9 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <select id="sw-plan">
 <option>SiteWatch 7-day pilot ($15)</option>
 <option>SiteWatch Starter ($29/month)</option>
-<option>SiteWatch Growth / Agency (arranged by email)</option>
+<option>SiteWatch Growth — 5 sites ($79/30 days, arranged by email)</option>
+<option>SiteWatch Agency-25 — 25 sites ($99/30 days, arranged by email)</option>
+<option>SiteWatch Agency — 50 sites ($149/30 days, arranged by email)</option>
 </select></label></p>
 <p><label>Website URL(s) you own or manage (one per line)<br>
 <textarea id="sw-urls" rows="3" cols="60" placeholder="https://example.com/"></textarea></label></p>

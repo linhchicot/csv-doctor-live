@@ -207,6 +207,111 @@ def _fetch_once(scheme, host, port, path):
         conn.close()
 
 
+def security_grade(scheme, headers, ssl_days):
+    """Deterministic A-F grade from observable signals only (100 pts).
+
+    Transport 20 + SSL window 15 + CSP 20 + HSTS 15 + framing 10 +
+    nosniff 10 + referrer-policy 10. This is NOT a vulnerability scan:
+    no CVE, DNS, or application testing. Plain HTTP caps the score at
+    49 and an expired certificate at 39, whatever the headers say.
+    Header values are never echoed back; details are static strings.
+    """
+    h = {k.lower(): (v or "") for k, v in (headers or {}).items()}
+    https = scheme == "https"
+    checks = []
+
+    def add(cid, label, points, maximum, detail, fix):
+        status = "pass" if points == maximum else ("warn" if points else "fail")
+        checks.append({"id": cid, "label": label, "points": points,
+                       "max": maximum, "status": status,
+                       "detail": detail, "fix": fix})
+
+    add("transport", "HTTPS transport", 20 if https else 0, 20,
+        "Served over HTTPS." if https else "Served over plain HTTP.",
+        "" if https else "Serve the page over HTTPS and redirect HTTP to it.")
+
+    if not https:
+        ssl_pts, ssl_detail = 0, "No TLS certificate on plain HTTP."
+    elif ssl_days is None:
+        ssl_pts, ssl_detail = 0, "Certificate expiry could not be read."
+    elif ssl_days >= 30:
+        ssl_pts, ssl_detail = 15, "Certificate valid for 30+ more days."
+    elif ssl_days >= 14:
+        ssl_pts, ssl_detail = 10, "Certificate expires within 30 days."
+    elif ssl_days >= 1:
+        ssl_pts, ssl_detail = 5, "Certificate expires within 14 days."
+    else:
+        ssl_pts, ssl_detail = 0, "Certificate is expired."
+    add("ssl", "SSL certificate window", ssl_pts, 15, ssl_detail,
+        "" if ssl_pts == 15 else "Renew the certificate and automate renewal.")
+
+    csp = h.get("content-security-policy", "").lower()
+    if not csp:
+        add("csp", "Content-Security-Policy", 0, 20, "Header missing.",
+            "Add a Content-Security-Policy header.")
+    else:
+        weak = [t for t in ("'unsafe-inline'", "'unsafe-eval'") if t in csp]
+        scoped = "default-src" in csp or "script-src" in csp
+        pts = 12 + (8 if scoped and not weak else 4 if scoped or not weak else 0)
+        detail = ("Present, scoped, no unsafe-inline/eval." if pts == 20 else
+                  "Present but weakened by " + ", ".join(weak) + "." if weak else
+                  "Present but no default-src/script-src scope.")
+        add("csp", "Content-Security-Policy", pts, 20, detail,
+            "" if pts == 20 else "Scope CSP with default-src/script-src and drop unsafe-inline/eval where possible.")
+
+    hsts = h.get("strict-transport-security", "").lower()
+    if not https or not hsts:
+        add("hsts", "Strict-Transport-Security", 0, 15,
+            "Missing (or ignored on plain HTTP)." if https else "Ignored on plain HTTP.",
+            "Add Strict-Transport-Security with max-age of at least 180 days.")
+    else:
+        m = re.search(r"max-age\s*=\s*(\d+)", hsts)
+        age = int(m.group(1)) if m else 0
+        pts = 8 + (4 if age >= 15552000 else 0) + (3 if "includesubdomains" in hsts else 0)
+        add("hsts", "Strict-Transport-Security", pts, 15,
+            "Present with max-age >= 180 days and includeSubDomains." if pts == 15
+            else "Present but short max-age or no includeSubDomains.",
+            "" if pts == 15 else "Raise max-age to at least 15552000 and add includeSubDomains.")
+
+    framed = bool(h.get("x-frame-options")) or "frame-ancestors" in csp
+    add("framing", "Clickjacking protection (X-Frame-Options / frame-ancestors)",
+        10 if framed else 0, 10,
+        "Framing is restricted." if framed else "No framing restriction found.",
+        "" if framed else "Add X-Frame-Options or CSP frame-ancestors.")
+
+    nosniff = h.get("x-content-type-options", "").strip().lower()
+    add("nosniff", "X-Content-Type-Options",
+        10 if nosniff == "nosniff" else 3 if nosniff else 0, 10,
+        "Set to nosniff." if nosniff == "nosniff" else
+        "Present but not nosniff." if nosniff else "Header missing.",
+        "" if nosniff == "nosniff" else "Set X-Content-Type-Options: nosniff.")
+
+    ref = h.get("referrer-policy", "").strip().lower()
+    strong_ref = ("strict-origin-when-cross-origin", "strict-origin",
+                  "same-origin", "no-referrer")
+    ref_pts = 10 if ref in strong_ref else 3 if ref == "unsafe-url" else 7 if ref else 0
+    add("referrer", "Referrer-Policy", ref_pts, 10,
+        "Strong policy set." if ref_pts == 10 else
+        "unsafe-url leaks full URLs cross-origin." if ref == "unsafe-url" else
+        "Present; a stricter policy scores full points." if ref else "Header missing.",
+        "" if ref_pts == 10 else "Set Referrer-Policy: strict-origin-when-cross-origin.")
+
+    score = sum(c["points"] for c in checks)
+    cap = None
+    if not https:
+        cap = 49
+    if https and ssl_days is not None and ssl_days < 1:
+        cap = 39
+    if cap is not None:
+        score = min(score, cap)
+    grade = ("A" if score >= 90 else "B" if score >= 80 else "C" if score >= 70
+             else "D" if score >= 60 else "E" if score >= 50 else "F")
+    return {"grade": grade, "score": score, "max": 100, "cap": cap,
+            "checks": checks,
+            "method": "Observable signals only: HTTPS, SSL window, CSP, HSTS, "
+                      "framing, nosniff, referrer-policy. Not a vulnerability scan."}
+
+
 def check_website(raw_url):
     scheme, host, port, path = validate_url_syntax(raw_url)
     url = f"{scheme}://{host}{path}"
@@ -244,6 +349,7 @@ def check_website(raw_url):
             "score": f"{len(present)}/{len(SECURITY_HEADERS)}",
         },
         "ssl_days_left": ssl_days,
+        "security_grade": security_grade(scheme, headers, ssl_days),
         "server": headers.get("server", "")[:80],
     }
 

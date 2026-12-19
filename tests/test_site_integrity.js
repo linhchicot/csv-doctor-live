@@ -159,6 +159,16 @@ for (const f of htmlFiles) {
 {
   const landing = fs.readFileSync(path.join(root, 'sitewatch.html'), 'utf8');
   check('sitewatch landing links live status', landing.includes('href="sitewatch-status.html"'));
+  // agency security-grade wedge: pricing must match teardown ($99/25, $149/50)
+  check('sitewatch agency-25 $99/25 sites', landing.includes('Agency-25') && landing.includes('$99 / 30 days'));
+  check('sitewatch agency $149/50 sites', landing.includes('Up to 50 client sites'));
+  check('sitewatch no stale agency 20 sites', !landing.includes('20 sites'));
+  check('sitewatch security grade section', landing.includes('A–F security grade (100 points)'));
+  check('sitewatch grade honest scope', landing.includes('not a vulnerability scan'));
+  const checker = fs.readFileSync(path.join(root, 'website-uptime-ssl-checker.html'), 'utf8');
+  check('checker renders security grade', checker.includes('security_grade') && checker.includes('Grade breakdown'));
+  const sample = fs.readFileSync(path.join(root, 'sitewatch-sample-report.html'), 'utf8');
+  check('sample report grade section', sample.includes('Security grade (agency report section)'));
 }
 
 // --- llms.txt (AI-search discovery): covers every sitemap URL exactly ---
