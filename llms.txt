@@ -72,7 +72,7 @@
 - [Transpose CSV online | CSV Doctor](https://csv.mybug.dev/transpose-csv-online.html): Transpose a CSV so rows become columns and columns become rows, with ragged rows padded and formulas guarded on download.
 - [CSV pivot table online | CSV Doctor](https://csv.mybug.dev/csv-pivot-table-online.html): Build a pivot table from CSV by sum, count or average — revenue by region and month without opening a spreadsheet.
 - [Add row numbers to a CSV | CSV Doctor](https://csv.mybug.dev/add-row-numbers-to-csv.html): Add a sequential ID or row-number column to a CSV so rows can be referenced, sorted back and audited after edits.
-- [Convert CSV to an HTML table | CSV Doctor](https://csv.mybug.dev/csv-to-html-table.html): Turn CSV rows into a clean HTML table with escaped cell text, a proper header row and no spreadsheet markup baggage.
+- [Convert CSV to an HTML table | CSV Doctor](https://csv.mybug.dev/csv-to-html-table.html): Free in-browser CSV to HTML table converter: paste or upload, every cell escaped to text, semantic thead/th markup with caption and class, nothing uploaded.
 - [Remove line breaks inside CSV cells | CSV Doctor](https://csv.mybug.dev/remove-line-breaks-from-csv.html): Fix CSV cells containing embedded newlines that break row counts, imports and line-based scripts.
 - [CSV column statistics | CSV Doctor](https://csv.mybug.dev/csv-column-statistics.html): Free in-browser CSV column profiler: type, blanks, distinct values, min, max, mean, median and honest warnings. Nothing is uploaded.
 - [Convert CSV to YAML | CSV Doctor](https://csv.mybug.dev/convert-csv-to-yaml.html): Convert CSV rows to YAML records for config files, fixtures and static sites, with correct quoting of tricky strings.

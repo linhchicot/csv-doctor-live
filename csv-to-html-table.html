@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convert CSV to an HTML table | CSV Doctor</title>
-<meta name="description" content="Turn CSV rows into a clean HTML table with escaped cell text, a proper header row and no spreadsheet markup baggage.">
+<meta name="description" content="Free in-browser CSV to HTML table converter: paste or upload, every cell escaped to text, semantic thead/th markup with caption and class, nothing uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-to-html-table.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Convert CSV to an HTML table | CSV Doctor">
-<meta property="og:description" content="Turn CSV rows into a clean HTML table with escaped cell text, a proper header row and no spreadsheet markup baggage.">
+<meta property="og:description" content="Free in-browser CSV to HTML table converter: paste or upload, every cell escaped to text, semantic thead/th markup with caption and class, nothing uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-to-html-table.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Convert CSV to an HTML table | CSV Doctor">
-<meta name="twitter:description" content="Turn CSV rows into a clean HTML table with escaped cell text, a proper header row and no spreadsheet markup baggage.">
+<meta name="twitter:description" content="Free in-browser CSV to HTML table converter: paste or upload, every cell escaped to text, semantic thead/th markup with caption and class, nothing uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "Keep values as written, and align numeric columns with CSS. Reformatting numbers in markup risks changing their meaning."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The converter on this page runs entirely in your browser tab; the file never leaves your device."
+      }
     }
   ]
 }
@@ -58,6 +66,208 @@
 <h1>Convert CSV to an HTML table</h1>
 <p>Publishing tabular data on a web page usually starts with a spreadsheet export and ends with someone pasting formatted cells into a CMS, dragging along inline styles, font tags and mystery widths. The result looks wrong on mobile and is miserable to restyle.</p>
 <p>Generating the table straight from CSV keeps it semantic: one header row in th cells, data in td cells, and every value HTML-escaped so a note containing &lt;b&gt; shows as text instead of becoming bold markup. Styling then belongs to your stylesheet, where it can respond to screen size, dark mode and print.</p>
+
+<section data-html-table aria-label="Convert CSV to an HTML table right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert your CSV to an HTML table right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: conversion runs in this tab. Delimiter (comma, semicolon, tab, pipe) is auto-detected; quoted cells, quoted line breaks and a UTF-8 BOM are honoured. Every cell is HTML-escaped, so a note containing <code>&lt;script&gt;</code> or <code>&lt;b&gt;</code> stays visible text and can never become markup on your page. You get semantic markup only — <code>thead</code>/<code>th scope="col"</code>/<code>tbody</code>, an optional caption and CSS class, no inline styles — plus a live preview built as text, never injected HTML.</p>
+<textarea data-ht-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="name,plan,note&#10;Ana,Pro,&quot;said &lt;b&gt;hi&lt;/b&gt;&quot;&#10;Ben,Free,00123" aria-label="CSV input"></textarea>
+<p><label class="note">Caption (optional) <input data-ht-caption type="text" placeholder="Plans by customer" style="padding:6px"></label>
+<label class="note">Table class <input data-ht-class type="text" value="csv-table" style="padding:6px"></label></p>
+<p class="note"><label><input data-ht-header type="checkbox" checked> First row is the header</label>
+<label><input data-ht-wrap type="checkbox" checked> Wrap in a scrolling <code>div</code> for mobile</label>
+<label><input data-ht-num type="checkbox" checked> Mark plain-number cells <code>class="num"</code> (leading-zero IDs like 00123 stay text)</label></p>
+<p><button data-ht-run type="button" class="cta" style="border:0;cursor:pointer">Convert to HTML table</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-ht-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-ht-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Preview (rendered as text, exactly what a visitor sees)</h3>
+<div data-ht-preview style="overflow-x:auto;border:1px solid #e3ddd2;border-radius:8px;padding:10px">Your table preview will appear here</div>
+<h3 style="margin-bottom:4px">HTML markup</h3>
+<textarea data-ht-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Generated HTML table markup" placeholder="Generated HTML will appear here"></textarea>
+<p><button data-ht-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download table.html</button>
+<button data-ht-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy HTML</button></p>
+</section>
+<script>
+/* HTML-TABLE-START */
+var MicroCsvHtmlTable = (function () {
+  var MAX_ROWS = 20000;
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function detectDelimiter(text) {
+    var lines = text.split(/\r\n|\r|\n/).slice(0, 5), best = ',', bestScore = -1;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      var score = 0;
+      lines.forEach(function (line) {
+        var inQ = false, n = 0;
+        for (var i = 0; i < line.length; i++) {
+          var c = line[i];
+          if (c === '"') { if (inQ && line[i + 1] === '"') i++; else inQ = !inQ; }
+          else if (c === d && !inQ) n++;
+        }
+        score += n;
+      });
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', inQ = false, unclosed = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') inQ = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (inQ) unclosed = true;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function isPlainNumber(v) {
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v)) return false;
+    if (/^[+-]?0\d/.test(v)) return false; // 00123 is an ID, not a number
+    if (/^\d{16,}$/.test(v.replace(/^[+-]/, ''))) return false; // long ID
+    if (/^\+\d{7,}$/.test(v)) return false; // phone-like +84..., not a quantity
+    return true;
+  }
+  function cleanClass(v) {
+    return String(v || '').split(/\s+/).filter(function (t) { return /^[A-Za-z_-][A-Za-z0-9_-]*$/.test(t); }).join(' ');
+  }
+  function convert(text, opts) {
+    opts = opts || {};
+    var warnings = [];
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!text.trim()) return { html: '', rows: [], warnings: ['Input is empty.'], stats: { rows: 0, cols: 0, delimiter: ',', blankRows: 0, ragged: 0, escapedCells: 0, multilineCells: 0, numericCells: 0 } };
+    var delim = detectDelimiter(text);
+    var parsed = parse(text, delim);
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the rest of the file was read as one cell. Check the source CSV.');
+    var blankRows = 0, rows = [];
+    parsed.rows.forEach(function (r) {
+      if (r.every(function (c) { return c === ''; })) blankRows++;
+      else rows.push(r);
+    });
+    if (rows.length > MAX_ROWS) {
+      return { html: '', rows: [], warnings: ['Too many rows: ' + rows.length + ' (limit ' + MAX_ROWS + '). A table that large belongs behind pagination or a CSV download, not on one page.'],
+        stats: { rows: rows.length, cols: 0, delimiter: delim, blankRows: blankRows, ragged: 0, escapedCells: 0, multilineCells: 0, numericCells: 0 } };
+    }
+    var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    var ragged = 0;
+    rows = rows.map(function (r) {
+      if (r.length !== cols) ragged++;
+      var out = r.slice();
+      while (out.length < cols) out.push('');
+      return out;
+    });
+    if (ragged) warnings.push(ragged + ' row(s) had a different column count and were padded with empty cells to ' + cols + ' columns.');
+    if (blankRows) warnings.push(blankRows + ' completely blank row(s) skipped.');
+    var escapedCells = 0, multilineCells = 0, numericCells = 0;
+    function cellHtml(v, tag, isHeader) {
+      if (/[<>&"']/.test(v)) escapedCells++;
+      var body = esc(v);
+      if (/\r|\n/.test(v)) { multilineCells++; body = body.replace(/\r\n|\r|\n/g, '<br>'); }
+      var attrs = '';
+      if (isHeader) attrs = ' scope="col"';
+      else if (opts.markNumeric !== false && isPlainNumber(v)) { attrs = ' class="num"'; numericCells++; }
+      return '<' + tag + attrs + '>' + body + '</' + tag + '>';
+    }
+    var cls = cleanClass(opts.tableClass);
+    var lines = [];
+    var indent = opts.wrap ? '  ' : '';
+    if (opts.wrap) lines.push('<div class="table-wrap" style="overflow-x:auto">');
+    lines.push(indent + '<table' + (cls ? ' class="' + esc(cls) + '"' : '') + '>');
+    if (opts.caption && String(opts.caption).trim()) lines.push(indent + '  <caption>' + esc(String(opts.caption).trim()) + '</caption>');
+    var bodyRows = rows;
+    if (opts.header !== false && rows.length) {
+      lines.push(indent + '  <thead>');
+      lines.push(indent + '    <tr>' + rows[0].map(function (v) { return cellHtml(v, 'th', true); }).join('') + '</tr>');
+      lines.push(indent + '  </thead>');
+      bodyRows = rows.slice(1);
+    }
+    lines.push(indent + '  <tbody>');
+    bodyRows.forEach(function (r) {
+      lines.push(indent + '    <tr>' + r.map(function (v) { return cellHtml(v, 'td', false); }).join('') + '</tr>');
+    });
+    lines.push(indent + '  </tbody>');
+    lines.push(indent + '</table>');
+    if (opts.wrap) lines.push('</div>');
+    if (escapedCells) warnings.push(escapedCells + ' cell(s) contained HTML-special characters and were escaped to text (no markup from your data reaches the page).');
+    return { html: lines.join('\n'), rows: rows, warnings: warnings,
+      stats: { rows: bodyRows.length, cols: cols, delimiter: delim, blankRows: blankRows, ragged: ragged,
+        escapedCells: escapedCells, multilineCells: multilineCells, numericCells: numericCells } };
+  }
+  return { convert: convert, esc: esc, isPlainNumber: isPlainNumber, cleanClass: cleanClass };
+})();
+/* HTML-TABLE-END */
+(function () {
+  var root = document.querySelector('[data-html-table]');
+  if (!root) return;
+  var input = root.querySelector('[data-ht-input]'), output = root.querySelector('[data-ht-output]');
+  var status = root.querySelector('[data-ht-status]'), preview = root.querySelector('[data-ht-preview]');
+  var lastHtml = '';
+  function opts() {
+    return { caption: root.querySelector('[data-ht-caption]').value,
+      tableClass: root.querySelector('[data-ht-class]').value,
+      header: root.querySelector('[data-ht-header]').checked,
+      wrap: root.querySelector('[data-ht-wrap]').checked,
+      markNumeric: root.querySelector('[data-ht-num]').checked };
+  }
+  function renderPreview(rows, o) {
+    while (preview.firstChild) preview.removeChild(preview.firstChild);
+    if (!rows.length) { preview.textContent = 'Your table preview will appear here'; return; }
+    var table = document.createElement('table');
+    table.style.borderCollapse = 'collapse';
+    if (o.caption.trim()) { var cap = document.createElement('caption'); cap.textContent = o.caption.trim(); table.appendChild(cap); }
+    rows.forEach(function (r, ri) {
+      var tr = document.createElement('tr');
+      r.forEach(function (v) {
+        var cell = document.createElement(o.header && ri === 0 ? 'th' : 'td');
+        cell.textContent = v;
+        cell.style.border = '1px solid #e3ddd2'; cell.style.padding = '4px 8px'; cell.style.textAlign = 'left';
+        tr.appendChild(cell);
+      });
+      table.appendChild(tr);
+    });
+    preview.appendChild(table);
+  }
+  function run() {
+    var o = opts();
+    var r = MicroCsvHtmlTable.convert(input.value, o);
+    lastHtml = r.html; output.value = r.html;
+    renderPreview(r.rows, o);
+    var d = r.stats.delimiter === '\t' ? 'tab' : r.stats.delimiter;
+    status.textContent = r.html
+      ? r.stats.rows + ' data row(s) × ' + r.stats.cols + ' column(s), delimiter "' + d + '", ' +
+        r.stats.numericCells + ' numeric cell(s) marked. ' + r.warnings.join(' ')
+      : r.warnings.join(' ');
+  }
+  root.querySelector('[data-ht-run]').addEventListener('click', run);
+  ['[data-ht-caption]', '[data-ht-class]', '[data-ht-header]', '[data-ht-wrap]', '[data-ht-num]'].forEach(function (sel) {
+    root.querySelector(sel).addEventListener('change', function () { if (input.value.trim()) run(); });
+  });
+  root.querySelector('[data-ht-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'File is over 5 MB; paste a smaller extract instead.'; return; }
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  root.querySelector('[data-ht-download]').addEventListener('click', function () {
+    if (!lastHtml) { status.textContent = 'Convert first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lastHtml + '\n'], { type: 'text/html' }));
+    a.download = 'table.html'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  root.querySelector('[data-ht-copy]').addEventListener('click', function () {
+    if (!lastHtml) { status.textContent = 'Convert first, then copy.'; return; }
+    navigator.clipboard.writeText(lastHtml).then(function () { status.textContent = 'HTML copied.'; });
+  });
+})();
+</script>
+
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,plan
@@ -84,6 +294,8 @@ Becomes: &lt;table&gt;&lt;tr&gt;&lt;th&gt;name&lt;/th&gt;&lt;th&gt;plan&lt;/th&g
 <p>Past a few hundred rows, paginate or offer the CSV download instead; huge tables slow rendering and overwhelm readers.</p>
 <h3>What about numbers and alignment?</h3>
 <p>Keep values as written, and align numeric columns with CSS. Reformatting numbers in markup risks changing their meaning.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The converter on this page runs entirely in your browser tab; the file never leaves your device.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_to_html_table">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
