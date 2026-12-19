@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find and replace in a CSV online | CSV Doctor</title>
-<meta name="description" content="Replace text inside a CSV in one column or everywhere, with literal matching and an exact replacement count before you download.">
+<meta name="description" content="Replace text inside a CSV in one column or everywhere, free in your browser, with literal matching, column scope and an exact replacement count before you download.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-find-and-replace-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Find and replace in a CSV online | CSV Doctor">
-<meta property="og:description" content="Replace text inside a CSV in one column or everywhere, with literal matching and an exact replacement count before you download.">
+<meta property="og:description" content="Replace text inside a CSV in one column or everywhere, free in your browser, with literal matching, column scope and an exact replacement count before you download.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-find-and-replace-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find and replace in a CSV online | CSV Doctor">
-<meta name="twitter:description" content="Replace text inside a CSV in one column or everywhere, with literal matching and an exact replacement count before you download.">
+<meta name="twitter:description" content="Replace text inside a CSV in one column or everywhere, free in your browser, with literal matching, column scope and an exact replacement count before you download.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,28 @@
 <h1>Find and replace in a CSV online</h1>
 <p>Renaming a status from pending to paid, fixing a misspelled city in four hundred rows, swapping an old email domain — find and replace is the workhorse edit, and the easiest one to do damage with.</p>
 <p>Two safeguards matter. First, scope: replacing in one named column cannot touch IDs, notes or headers that happen to contain the same text. Second, counting: knowing exactly how many replacements were made, and in how many cells, lets you sanity-check the edit before it replaces your original.</p>
+
+<section data-findrepl aria-label="Find and replace in your CSV right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Find and replace in your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file, type what to find and what to put instead, then click <strong>Replace</strong>. Scope it to one named column (or <code>#2</code>) so IDs, notes and headers containing the same text stay untouched, or deliberately choose all columns. Matching is <strong>literal</strong> by default — <code>example.com</code> never matches <code>exampleXcom</code> — with regex as an explicit opt-in. An empty replacement deletes the found text. You get the exact replacement count, how many cells and rows changed, and a preview of the first changed rows before you download. Exact text survives (<code>00123</code> stays <code>00123</code>), the delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is detected and kept, and nothing is uploaded — everything runs in this tab.</p>
+<textarea data-fr-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="id,status,city&#10;1,pending,Hanoi&#10;2,Pending,Hue" aria-label="CSV input"></textarea>
+<p class="note"><label>Find <input data-fr-find type="text" placeholder="pending" style="min-width:170px"></label>
+<label>Replace with <input data-fr-repl type="text" placeholder="paid (blank = delete)" style="min-width:190px"></label>
+<label>Scope <select data-fr-scope aria-label="Scope"><option value="column">one column</option><option value="all">all columns</option></select></label>
+<label>Column <input data-fr-col type="text" placeholder="status or #2" style="min-width:140px"></label></p>
+<p class="note"><label><input data-fr-case type="checkbox"> Case-sensitive</label>
+<label><input data-fr-whole type="checkbox"> Whole cell only</label>
+<label><input data-fr-regex type="checkbox"> Regex (advanced)</label>
+<label><input data-fr-header type="checkbox" checked> First row is a header (never searched)</label></p>
+<p><button data-fr-run type="button" class="cta" style="border:0;cursor:pointer">Replace</button>
+<button data-fr-cols type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Show columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-fr-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label><input data-fr-guard type="checkbox" checked> Guard formula-like cells with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<textarea data-fr-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="CSV after replacement" placeholder="Result will appear here"></textarea>
+<p><button data-fr-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download replaced.csv</button>
+<button data-fr-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-fr-status class="note" role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>id,status,city
@@ -90,5 +112,203 @@ Replace pending → paid in status only:
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_find_and_replace_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="find-and-replace-in-csv.html">Find and replace in CSV online</a></li><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li></ul></nav>
+
+<script>
+/* FR-START */
+var MicroCsvFindReplace = (function () {
+  function detectDelimiter(text) {
+    var cands = [',', ';', '\t', '|'], best = ',', bestScore = -1;
+    var lines = text.split(/\r\n|\r|\n/).filter(function (l) { return l.trim() !== ''; }).slice(0, 5);
+    cands.forEach(function (d) {
+      var counts = lines.map(function (l) {
+        var n = 0, q = false;
+        for (var i = 0; i < l.length; i++) {
+          if (l[i] === '"') { if (q && l[i + 1] === '"') i++; else q = !q; }
+          else if (!q && l[i] === d) n++;
+        }
+        return n;
+      });
+      var min = counts.length ? Math.min.apply(null, counts) : 0;
+      var score = min > 0 ? min * 100 - (Math.max.apply(null, counts) - min) : 0;
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\r' || c === '\n') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: q };
+  }
+  function esc(v, delim) {
+    return (v.indexOf(delim) >= 0 || /["\r\n]/.test(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  var NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  function resolveColumn(spec, header, cols) {
+    spec = String(spec == null ? '' : spec).trim();
+    if (!spec) return { error: 'Name the column to search (or #2 for the second column), or switch scope to all columns. Columns: ' + header.join(', ') };
+    var m = spec.match(/^#(\d+)$/);
+    if (m) { var idx = parseInt(m[1], 10) - 1; if (idx >= 0 && idx < cols) return { idx: idx }; return { error: 'Column ' + spec + ' is out of range — this CSV has ' + cols + ' column(s).' }; }
+    var lower = spec.toLowerCase();
+    for (var i = 0; i < header.length; i++) if (String(header[i]).trim().toLowerCase() === lower) return { idx: i };
+    return { error: 'Column "' + spec + '" not found. Columns: ' + header.join(', ') };
+  }
+  function replaceInCell(cell, find, repl, o) {
+    // returns {value, count}
+    if (o.wholeCell) {
+      var hit;
+      if (o.regex) { hit = o.reWhole.test(cell); }
+      else hit = o.caseSensitive ? cell === find : cell.toLowerCase() === find.toLowerCase();
+      return hit ? { value: o.regex ? cell.replace(o.reWhole, repl) : repl, count: 1 } : { value: cell, count: 0 };
+    }
+    if (o.regex) {
+      var n = 0, v;
+      // expand $1..$9 and $& manually from the match
+      n = 0;
+      v = cell.replace(o.re, function () {
+        n++; var args = arguments;
+        return repl.replace(/\$(\$|&|\d)/g, function (mm, g) {
+          if (g === '$') return '$';
+          if (g === '&') return args[0];
+          var gi = parseInt(g, 10);
+          return gi >= 1 && gi < args.length - 2 && args[gi] != null ? args[gi] : '';
+        });
+      });
+      return { value: v, count: n };
+    }
+    if (o.caseSensitive) {
+      var parts = cell.split(find);
+      return { value: parts.join(repl), count: parts.length - 1 };
+    }
+    var hay = cell.toLowerCase(), needle = find.toLowerCase(), out = '', pos = 0, cnt = 0, at;
+    while ((at = hay.indexOf(needle, pos)) >= 0) { out += cell.slice(pos, at) + repl; pos = at + needle.length; cnt++; }
+    return { value: out + cell.slice(pos), count: cnt };
+  }
+  function findReplace(text, opts) {
+    opts = opts || {};
+    var warnings = [], stats = { replacements: 0, cellsChanged: 0, rowsChanged: 0, guarded: 0, delimiter: ',', scope: opts.scope || 'column', columnName: null, preview: [] };
+    if (text == null || String(text).trim() === '') return { output: '', stats: stats, warnings: ['Paste some CSV first — the input is empty.'] };
+    var find = opts.find == null ? '' : String(opts.find);
+    if (find === '') return { output: '', stats: stats, warnings: ['Type what to find first — an empty search would match everywhere.'] };
+    var repl = opts.replacement == null ? '' : String(opts.replacement);
+    var o = { caseSensitive: !!opts.caseSensitive, wholeCell: !!opts.wholeCell, regex: !!opts.regex };
+    if (o.regex) {
+      try {
+        o.re = new RegExp(find, o.caseSensitive ? 'g' : 'gi');
+        o.reWhole = new RegExp('^(?:' + find + ')$', o.caseSensitive ? '' : 'i');
+      } catch (e) { return { output: '', stats: stats, warnings: ['That regex does not compile: ' + e.message] }; }
+    }
+    text = String(text).replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(text); stats.delimiter = delim;
+    var parsed = parse(text, delim), rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed — check the last quoted field; the text was still processed as-is.');
+    while (rows.length && rows[rows.length - 1].every(function (v) { return v === ''; })) rows.pop();
+    if (!rows.length) return { output: '', stats: stats, warnings: ['No rows found in that input.'] };
+    var cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    var ragged = 0;
+    rows.forEach(function (r) { if (r.length < cols) { ragged++; while (r.length < cols) r.push(''); } });
+    if (ragged) warnings.push(ragged + ' ragged row(s) had fewer cells than the widest row and were padded with blanks.');
+    var hasHeader = opts.hasHeader !== false;
+    var header = hasHeader ? rows[0] : rows[0].map(function (_, i) { return '#' + (i + 1); });
+    var startRow = hasHeader ? 1 : 0;
+    var targetIdx = null;
+    if (stats.scope !== 'all') {
+      var res = resolveColumn(opts.column, header, cols);
+      if (res.error) return { output: '', stats: stats, warnings: [res.error] };
+      targetIdx = res.idx; stats.columnName = header[targetIdx];
+    }
+    for (var ri = startRow; ri < rows.length; ri++) {
+      var rowChanged = false;
+      for (var ci = 0; ci < cols; ci++) {
+        if (targetIdx !== null && ci !== targetIdx) continue;
+        var before = rows[ri][ci];
+        var r = replaceInCell(before, find, repl, o);
+        if (r.count > 0) {
+          stats.replacements += r.count; stats.cellsChanged++; rowChanged = true;
+          if (stats.preview.length < 5) stats.preview.push('row ' + (ri + 1) + ' ' + header[ci] + ': "' + before.slice(0, 40) + '" → "' + r.value.slice(0, 40) + '"');
+          rows[ri][ci] = r.value;
+        }
+      }
+      if (rowChanged) stats.rowsChanged++;
+    }
+    if (stats.replacements === 0) warnings.push('No matches found — nothing was changed. Check spelling, case sensitivity and the column scope.');
+    var guard = opts.guardFormulas !== false;
+    var out = rows.map(function (r) {
+      return r.map(function (v) {
+        if (guard && /^[=+\-@]/.test(v) && !NUM.test(v)) { stats.guarded++; return esc("'" + v, delim); }
+        return esc(v, delim);
+      }).join(delim);
+    });
+    if (stats.guarded) warnings.push(stats.guarded + ' formula-like cell(s) guarded with a leading apostrophe so a spreadsheet cannot execute them. Untick the guard box for the exact original text.');
+    return { output: out.join('\n') + '\n', stats: stats, warnings: warnings };
+  }
+  function listColumns(text, hasHeader) {
+    if (text == null || String(text).trim() === '') return [];
+    text = String(text).replace(/^\uFEFF/, '');
+    var rows = parse(text, detectDelimiter(text)).rows;
+    if (!rows.length) return [];
+    return rows[0].map(function (h, i) { return hasHeader === false ? '#' + (i + 1) : '#' + (i + 1) + ' ' + h; });
+  }
+  return { findReplace: findReplace, detectDelimiter: detectDelimiter, listColumns: listColumns };
+})();
+/* FR-END */
+(function () {
+  var root = document.querySelector('[data-findrepl]');
+  if (!root) return;
+  var input = root.querySelector('[data-fr-input]'), output = root.querySelector('[data-fr-output]');
+  var status = root.querySelector('[data-fr-status]');
+  function run() {
+    var r = MicroCsvFindReplace.findReplace(input.value, {
+      find: root.querySelector('[data-fr-find]').value,
+      replacement: root.querySelector('[data-fr-repl]').value,
+      scope: root.querySelector('[data-fr-scope]').value,
+      column: root.querySelector('[data-fr-col]').value,
+      caseSensitive: root.querySelector('[data-fr-case]').checked,
+      wholeCell: root.querySelector('[data-fr-whole]').checked,
+      regex: root.querySelector('[data-fr-regex]').checked,
+      hasHeader: root.querySelector('[data-fr-header]').checked,
+      guardFormulas: root.querySelector('[data-fr-guard]').checked
+    });
+    output.value = r.output;
+    if (!r.output) { status.textContent = r.warnings.join(' '); return; }
+    var d = r.stats.delimiter === '\t' ? 'tab' : '"' + r.stats.delimiter + '"';
+    var where = r.stats.scope === 'all' ? 'all columns' : 'column "' + r.stats.columnName + '"';
+    var how = r.stats.replacements + ' replacement(s) in ' + r.stats.cellsChanged + ' cell(s) across ' + r.stats.rowsChanged + ' row(s), scope: ' + where + ' (delimiter ' + d + ', kept; headers untouched). ';
+    var prev = r.stats.preview.length ? 'Changed: ' + r.stats.preview.join(' · ') + '. ' : '';
+    status.textContent = how + prev + (r.warnings.length ? r.warnings.join(' ') : 'No problems found.');
+  }
+  root.querySelector('[data-fr-run]').addEventListener('click', run);
+  root.querySelector('[data-fr-cols]').addEventListener('click', function () {
+    var cols = MicroCsvFindReplace.listColumns(input.value, root.querySelector('[data-fr-header]').checked);
+    status.textContent = cols.length ? 'Columns: ' + cols.join(' · ') : 'Paste some CSV first — the input is empty.';
+  });
+  root.querySelector('[data-fr-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over 5 MB — split it first, or use the offline toolkit for batch files.'; return; }
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  root.querySelector('[data-fr-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Run a replacement first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'replaced.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  });
+  root.querySelector('[data-fr-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Run a replacement first, then copy.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied the result to your clipboard.'; });
+  });
+})();
+</script>
 </body>
 </html>
