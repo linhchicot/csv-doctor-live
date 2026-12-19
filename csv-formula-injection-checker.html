@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Csv formula injection checker | CSV Doctor</title>
-<meta name="description" content="Check a CSV for formula injection online: find cells starting with =, +, -, or @ that could execute when opened in a spreadsheet.">
+<meta name="description" content="Free in-browser CSV formula injection checker: find and neutralise cells starting with =, +, -, or @ before they execute in Excel or Sheets. No upload.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-formula-injection-checker.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Csv formula injection checker | CSV Doctor">
-<meta property="og:description" content="Check a CSV for formula injection online: find cells starting with =, +, -, or @ that could execute when opened in a spreadsheet.">
+<meta property="og:description" content="Free in-browser CSV formula injection checker: find and neutralise cells starting with =, +, -, or @ before they execute in Excel or Sheets. No upload.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-formula-injection-checker.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Csv formula injection checker | CSV Doctor">
-<meta name="twitter:description" content="Check a CSV for formula injection online: find cells starting with =, +, -, or @ that could execute when opened in a spreadsheet.">
+<meta name="twitter:description" content="Free in-browser CSV formula injection checker: find and neutralise cells starting with =, +, -, or @ before they execute in Excel or Sheets. No upload.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,133 @@
 <h1>Csv formula injection checker</h1>
 <p>CSV injection is an underrated attack: a cell beginning with an equals sign becomes a live formula when the file opens in Excel or Sheets. A malicious signup name or comment can smuggle in formulas that exfiltrate data or trigger external requests.</p>
 <p>Checking means scanning every cell for risky leading characters, including after spaces or tabs that spreadsheets strip. Legitimate negative numbers and phone numbers starting with plus need distinguishing from attacks, so flagged cells should be reviewed, then neutralised by prefixing an apostrophe or tab.</p>
+
+<h2>Scan and sanitise now — free, in your browser</h2>
+<p>Paste or upload a CSV and every cell is checked for formula-like starts (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, including after spaces or tabs that spreadsheets strip). Plain numbers such as <code>-5</code> or <code>+3.14</code> are left alone; phone-like values starting with <code>+</code> are flagged for review, not silently changed in the report. The sanitised copy neutralises flagged cells with a leading apostrophe so Excel and Sheets show them as text. Nothing is uploaded: the file stays in this page.</p>
+<section data-formula-scan style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:18px 0">
+<label>CSV to check<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name,comment,amount&#10;Ana,=2+5,-5&#10;Ben,@SUM(1+1),+84901234567"></textarea></label>
+<p><label>Or choose a file <input type="file" data-file accept=".csv,.txt,text/csv"></label></p>
+<p><button type="button" data-run class="cta" style="border:0;cursor:pointer">Scan and sanitise</button></p>
+<label>Report<br><textarea data-report rows="8" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<label>Sanitised CSV<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p data-status class="note" aria-live="polite"></p>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download sanitised CSV</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy sanitised CSV</button></p>
+</section>
+<script>
+/* FORMULA-SCAN-START */
+function parseCsvRowsFs(text) {
+  text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  var firstLine = text.split(/\r\n|\r|\n/)[0] || '';
+  var counts = { ',': 0, ';': 0, '\t': 0 }, q = false, i, ch;
+  for (i = 0; i < firstLine.length; i++) {
+    ch = firstLine[i];
+    if (ch === '"') q = !q;
+    else if (!q && counts.hasOwnProperty(ch)) counts[ch]++;
+  }
+  var delim = ',', best = counts[','];
+  if (counts[';'] > best) { delim = ';'; best = counts[';']; }
+  if (counts['\t'] > best) { delim = '\t'; }
+  var rows = [], row = [], cell = '', quoted = false;
+  for (i = 0; i < text.length; i++) {
+    ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else cell += ch;
+    } else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += ch;
+  }
+  if (quoted) throw new Error('Unclosed quote in CSV');
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  rows = rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  return { rows: rows, delim: delim };
+}
+function classifyCellFs(raw) {
+  var s = String(raw == null ? '' : raw);
+  var t = s.replace(/^[\s\u00A0]+/, '');
+  if (t === '') return null;
+  var c = t[0];
+  if ('=+-@'.indexOf(c) === -1) return null;
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null; // plain number, incl. -5 and +3.14
+  if (c === '=') return 'danger';
+  if (c === '@') return /^[A-Za-z_]+\s*\(/.test(t.slice(1)) ? 'danger' : 'review';
+  // + or - : formula when followed by a letter, parenthesis or another operator-ish start
+  if (/^[+-][A-Za-z_(]/.test(t)) return 'danger';
+  if (/^[+-][\d.]+\s*[+\-*/^&<>=]/.test(t)) return 'danger'; // +2+2 style arithmetic
+  if (/^[+-][\d\s().-]+$/.test(t)) return 'review'; // phone-like, e.g. +84 901 234 567
+  return 'review';
+}
+function quoteCellFs(v, delim) {
+  v = String(v == null ? '' : v);
+  return (v.indexOf(delim) !== -1 || /["\r\n]/.test(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function scanFormulaInjection(text) {
+  var parsed = parseCsvRowsFs(text);
+  var rows = parsed.rows, delim = parsed.delim;
+  if (!rows.length) throw new Error('CSV is empty');
+  var header = rows[0];
+  var danger = 0, review = 0, cells = 0, findings = [], outRows = [];
+  for (var r = 0; r < rows.length; r++) {
+    var out = [];
+    for (var c = 0; c < rows[r].length; c++) {
+      var raw = rows[r][c]; cells++;
+      var kind = classifyCellFs(raw);
+      if (kind) {
+        if (kind === 'danger') danger++; else review++;
+        if (findings.length < 50) {
+          var col = (r > 0 && header[c]) ? header[c] : ('column ' + (c + 1));
+          findings.push(kind.toUpperCase() + ' row ' + (r + 1) + ', ' + col + ': ' + JSON.stringify(raw));
+        }
+        out.push("'" + raw.replace(/^[\s\u00A0]+/, ''));
+      } else out.push(raw);
+    }
+    outRows.push(out);
+  }
+  var csv = outRows.map(function (row) {
+    return row.map(function (v) { return quoteCellFs(v, delim); }).join(delim);
+  }).join('\n') + '\n';
+  var lines = ['Scanned ' + rows.length + ' rows, ' + cells + ' cells (delimiter: ' +
+    (delim === '\t' ? 'tab' : delim) + ').',
+    'Dangerous formula-like cells: ' + danger + '. Review (phone-like or ambiguous): ' + review + '.',
+    'Plain numbers such as -5 and +3.14 were left unchanged. Flagged cells in the sanitised copy start with an apostrophe.'];
+  if (findings.length) { lines.push(''); lines = lines.concat(findings); }
+  if (danger + review > findings.length) lines.push('...and ' + (danger + review - findings.length) + ' more flagged cells (all neutralised in the sanitised copy).');
+  if (!danger && !review) lines.push('No formula-like cells found.');
+  return { rows: rows.length, cells: cells, danger: danger, review: review, csv: csv, report: lines.join('\n') };
+}
+/* FORMULA-SCAN-END */
+(function () {
+  var root = document.querySelector('[data-formula-scan]');
+  if (!root) return;
+  var input = root.querySelector('[data-in]'), report = root.querySelector('[data-report]'),
+      out = root.querySelector('[data-out]'), status = root.querySelector('[data-status]');
+  root.querySelector('[data-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; status.textContent = 'Loaded ' + f.name + ' locally. Press Scan and sanitise.'; });
+  });
+  root.querySelector('[data-run]').addEventListener('click', function () {
+    try {
+      var r = scanFormulaInjection(input.value);
+      report.value = r.report; out.value = r.csv;
+      status.textContent = r.danger + ' dangerous, ' + r.review + ' to review, out of ' + r.cells + ' cells.';
+    } catch (err) { status.textContent = 'Could not scan: ' + err.message; report.value = ''; out.value = ''; }
+  });
+  root.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!out.value) { status.textContent = 'Scan first, then copy.'; return; }
+    navigator.clipboard.writeText(out.value).then(function () { status.textContent = 'Sanitised CSV copied.'; });
+  });
+  root.querySelector('[data-download]').addEventListener('click', function () {
+    if (!out.value) { status.textContent = 'Scan first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.value], { type: 'text/csv' }));
+    a.download = 'sanitised.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
 <pre>name,comment
@@ -67,7 +194,7 @@ Cara,normal feedback
 The first two comments would execute as formulas in a spreadsheet; Cara&#x27;s is harmless text.</pre>
 <h2>Step by step</h2>
 <ol>
-<li>Open the demo and load the CSV you plan to share or import.</li>
+<li>Paste or upload the CSV you plan to share or import into the checker above.</li>
 <li>Scan all cells for formula-like leading characters.</li>
 <li>Review flagged cells and separate attacks from real numbers.</li>
 <li>Neutralise risky cells with a leading apostrophe.</li>
