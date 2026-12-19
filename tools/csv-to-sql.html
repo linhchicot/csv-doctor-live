@@ -115,7 +115,7 @@
     <h2>FAQ</h2>
       <details><summary>Is my CSV uploaded to a server?</summary><p>No. The SQL is generated entirely in your browser tab; this page sends nothing and stores nothing.</p></details>
       <details><summary>Which SQL dialect is this?</summary><p>Standard INSERT syntax with double-quoted identifiers, as used by Postgres and SQLite. MySQL users may need backticks instead of double quotes around identifiers, or ANSI_QUOTES mode.</p></details>
-      <details><summary>How are blanks, numbers and booleans handled?</summary><p>Blank cells become NULL, plain numbers stay unquoted, TRUE/FALSE stay unquoted, and everything else is a single-quoted string with quotes escaped by doubling.</p></details>
+      <details><summary>How are blanks, numbers and booleans handled?</summary><p>Blank cells become NULL, plain numbers stay unquoted, TRUE/FALSE stay unquoted, and everything else is a single-quoted string with quotes escaped by doubling. ID-like numbers — leading zeros such as 00123, or integers over 15 digits — are quoted as text so the database cannot silently turn 00123 into 123 or round a long ID; numeric columns still cast the quoted value on insert.</p></details>
       <details><summary>Is the generated SQL safe to run as-is?</summary><p>Values are escaped for SQL string syntax, but always review generated SQL against your schema — column types, constraints and duplicates are your database’s call.</p></details>
   </section>
   <div class="cta">
@@ -193,10 +193,18 @@ var MicroCsvSql = (function () {
   }
 
   function sqlIdent(name) { return '"' + String(name).replace(/"/g, '""') + '"'; }
+  // ID-like numbers must stay quoted text: an unquoted 00123 lands in the
+  // database as 123, and a 16+ digit integer can lose precision. Quoting
+  // preserves the exact value; numeric columns still cast it on insert.
+  function isIdLikeNumber(s) {
+    var m = String(s).trim().match(/^[+-]?(\d+)(?:\.\d*)?$/);
+    if (!m) return false;
+    return (m[1].length > 1 && m[1].charAt(0) === '0') || m[1].length > 15;
+  }
   function sqlValue(v) {
     var s = String(v == null ? '' : v);
     if (s.trim() === '') return 'NULL';
-    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s.trim())) return s.trim();
+    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s.trim()) && !isIdLikeNumber(s)) return s.trim();
     if (/^(true|false)$/i.test(s.trim())) return s.trim().toUpperCase();
     return "'" + s.replace(/'/g, "''") + "'";
   }
@@ -214,6 +222,8 @@ var MicroCsvSql = (function () {
     var tableSql = table.split('.').map(sqlIdent).join('.');
     var colsSql = t.headers.map(sqlIdent).join(', ');
     var statements = [];
+    var quotedIdCount = 0;
+    t.rows.forEach(function(r){ r.forEach(function(v){ if (isIdLikeNumber(v)) quotedIdCount++; }); });
     for (var i = 0; i < t.rows.length; i += batch) {
       var slice = t.rows.slice(i, i + batch);
       var values = slice.map(function(r){
@@ -222,10 +232,11 @@ var MicroCsvSql = (function () {
       statements.push('INSERT INTO ' + tableSql + ' (' + colsSql + ') VALUES\n  ' + values + ';');
     }
     return { sql: statements.join('\n\n') + '\n', statements: statements.length,
-             rowCount: t.rows.length, headers: t.headers, table: table, delimiter: t.delimiter };
+             rowCount: t.rows.length, headers: t.headers, table: table, delimiter: t.delimiter,
+             quotedIdCount: quotedIdCount };
   }
 
-  return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter, parseTable: parseTable, csvCell: csvCell, rowsToCsv: rowsToCsv, csvToSql: csvToSql, sqlValue: sqlValue, sqlIdent: sqlIdent };
+  return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter, parseTable: parseTable, csvCell: csvCell, rowsToCsv: rowsToCsv, csvToSql: csvToSql, sqlValue: sqlValue, sqlIdent: sqlIdent, isIdLikeNumber: isIdLikeNumber };
 })();
 /*PURE-END*/
 if (typeof module === 'object' && module.exports) module.exports = MicroCsvSql;
@@ -281,13 +292,16 @@ if (typeof document !== 'undefined') (function () {
     var result = document.getElementById('result');
     if (r.error) { showError(r.error); result.style.display='none'; last=null; return; }
     hideError(); last = r;
-    statCards(document.getElementById('stats'), [
+    var cards = [
       [r.rowCount,'rows converted',''], [r.statements,'INSERT statements','good'],
-      [r.headers.length,'columns',''] ]);
+      [r.headers.length,'columns',''] ];
+    if (r.quotedIdCount) cards.push([r.quotedIdCount,'ID-like values kept as text','bad']);
+    statCards(document.getElementById('stats'), cards);
     document.getElementById('outputText').value = r.sql;
     document.getElementById('previewWrap').style.display='none';
     document.getElementById('copyNote').textContent =
-      'Review before running: identifiers are double-quoted (Postgres/SQLite style) and blank cells became NULL.';
+      'Review before running: identifiers are double-quoted (Postgres/SQLite style) and blank cells became NULL.' +
+      (r.quotedIdCount ? ' ' + r.quotedIdCount + ' ID-like value(s) (leading zeros or 16+ digits, e.g. 00123) were quoted as text so they are not stored as 123 or rounded.' : '');
     result.style.display='block'; result.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
