@@ -9,6 +9,7 @@
 - [SiteWatch Sample Report — Real Monitoring Data | CSV Doctor](https://csv.mybug.dev/sitewatch-sample-report.html): A real SiteWatch sample report from stored probe records: uptime, latency p50/p95, SSL countdown, security headers and content changes for 3 targets.
 - [Free website uptime, SSL & security header checker](https://csv.mybug.dev/website-uptime-ssl-checker.html): instant one-shot check of a public site — HTTP status, latency, redirects, SSL days left, security headers; lead-in to SiteWatch monitoring.
 - [Python Automation Toolkits — CSV Cleanup, 30 Recipes & AI Memory | CSV Doctor](https://csv.mybug.dev/products.html): Four offline-first toolkits ($19–$39, one-time) plus SiteWatch monitoring: $15 pilot or $29/month Starter. CSV cleanup, AI memory, 30 Python recipes.
+- [Spreadsheet Rescue — Done-for-You CSV & Excel Cleanup $39–$149 | CSV Doctor](https://csv.mybug.dev/spreadsheet-rescue.html): Done-for-you spreadsheet rescue by Lính Chí Cốt: duplicates, mixed dates and broken amounts cleaned with a change log and rejected-rows report. $39–$149.
 
 ## Products (Gumroad)
 
