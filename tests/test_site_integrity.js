@@ -152,6 +152,27 @@ for (const f of htmlFiles) {
   }
 }
 
+// --- llms.txt (AI-search discovery): covers every sitemap URL exactly ---
+{
+  const llmsPath = path.join(root, 'llms.txt');
+  check('llms.txt exists', fs.existsSync(llmsPath));
+  if (fs.existsSync(llmsPath)) {
+    const llms = fs.readFileSync(llmsPath, 'utf8');
+    check('llms.txt has H1 + summary', llms.startsWith('# ') && llms.includes('\n> '));
+    check('llms.txt no stale github.io', !llms.includes('github.io'));
+    for (const loc of locs) {
+      check('llms.txt covers sitemap URL: ' + loc, llms.includes('](' + loc + ')'));
+    }
+    for (const m of llms.matchAll(/\]\((https:\/\/csv\.mybug\.dev[^)]*)\)/g)) {
+      check('llms.txt site link in sitemap: ' + m[1], locs.includes(m[1]));
+    }
+    for (const m of llms.matchAll(/\]\((https:\/\/[^)]*gumroad\.com[^)]*)\)/g)) {
+      check('llms.txt Gumroad link has UTM: ' + m[1],
+        /[?&]utm_source=/.test(m[1]) && /[?&]utm_medium=/.test(m[1]) && /[?&]utm_campaign=/.test(m[1]));
+    }
+  }
+}
+
 console.log('html files: ' + htmlFiles.length + ', sitemap locs: ' + locs.length);
 console.log('PASS ' + pass + ' / FAIL ' + fail);
 for (const x of failures.slice(0, 60)) console.log('FAIL: ' + x);
