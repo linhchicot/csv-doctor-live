@@ -53,6 +53,10 @@ for (const f of htmlFiles) {
   check('og:image present: ' + f, html.includes('property="og:image" content="' + BASE + '/og-image.png"'));
   check('twitter:image present: ' + f, html.includes('name="twitter:image" content="' + BASE + '/og-image.png"'));
   check('favicon present: ' + f, html.includes('rel="icon" href="/favicon.svg"'));
+  // every page funnels to the SiteWatch pilot (except the landing itself)
+  if (f !== 'sitewatch.html') {
+    check('sitewatch cross-link present: ' + f, html.includes('sitewatch.html'));
+  }
   // canonical, when present, must be this page on the canonical host
   const can = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/) ||
               html.match(/<link[^>]+href="([^"]+)"[^>]+rel="canonical"/);
