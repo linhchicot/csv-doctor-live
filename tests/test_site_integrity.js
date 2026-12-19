@@ -57,6 +57,17 @@ for (const f of htmlFiles) {
   if (f !== 'sitewatch.html') {
     check('sitewatch cross-link present: ' + f, html.includes('sitewatch.html'));
   }
+  // root SEO guide pages funnel to the CSV Toolkit with a per-page UTM
+  // (SiteWatch-intent and hub pages already carry their own checkout path)
+  const toolkitExempt = ['index.html', 'products.html', 'sitewatch.html',
+    'sitewatch-sample-report.html', 'website-change-monitoring.html',
+    'semicolon-csv.html'];
+  if (!f.includes('/') && !toolkitExempt.includes(f)) {
+    const slug = f.replace(/\.html$/, '').replace(/-/g, '_');
+    check('toolkit CTA + UTM present: ' + f,
+      html.includes('gumroad.com/l/gjuflf') &&
+      html.includes('utm_campaign=toolkit_' + slug));
+  }
   // canonical, when present, must be this page on the canonical host
   const can = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/) ||
               html.match(/<link[^>]+href="([^"]+)"[^>]+rel="canonical"/);
