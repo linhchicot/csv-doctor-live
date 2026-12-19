@@ -19,12 +19,12 @@ your machine.
 
 ## Tools in `tools/`
 
-21 standalone browser tools, including: duplicate finder, CSV splitter,
+22 standalone browser tools, including: duplicate finder, CSV splitter,
 dedupe by column, merge CSVs, VLOOKUP-style join, pivot table,
 sort by column, transpose, calculated columns, date-format converter,
 CSV ⇄ JSON / SQL / XML, email validator, find & replace, remove empty
 rows/columns, change case, subtitle timing fixer, HAR sanitizer and a
-photo privacy scrubber.
+photo privacy scrubber and a [JSON API drift checker](https://csv.mybug.dev/tools/json-api-drift-checker.html?utm_source=github&utm_medium=readme&utm_campaign=api_drift) that flags breaking API response changes (removed fields, type changes, new nulls) locally.
 
 The guide pages embed working converters too — semicolon ⇄ comma
 (with European decimal handling), pipe/tab delimiter conversion,
