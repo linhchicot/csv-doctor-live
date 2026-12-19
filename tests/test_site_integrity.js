@@ -60,6 +60,9 @@ for (const f of htmlFiles) {
       seenTitle.set(t, f);
     }
     if (d) {
+      // >165 chars truncates in search results, losing the call to action
+      check('meta description length 50-165: ' + f, d.length >= 50 && d.length <= 165,
+        d.length + ' chars');
       check('meta description unique: ' + f, !seenDesc.has(d),
         'duplicates ' + seenDesc.get(d));
       seenDesc.set(d, f);
