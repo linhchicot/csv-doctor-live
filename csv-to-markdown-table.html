@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV to Markdown table | CSV Doctor</title>
-<meta name="description" content="Convert CSV to a Markdown table for READMEs and docs, escaping pipes and aligning columns without hand-typing dashes.">
+<meta name="description" content="Free in-browser CSV to Markdown table converter: pipes escaped, numeric columns right-aligned, copy or download for READMEs and docs.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-to-markdown-table.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CSV to Markdown table | CSV Doctor">
-<meta property="og:description" content="Convert CSV to a Markdown table for READMEs and docs, escaping pipes and aligning columns without hand-typing dashes.">
+<meta property="og:description" content="Free in-browser CSV to Markdown table converter: pipes escaped, numeric columns right-aligned, copy or download for READMEs and docs.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-to-markdown-table.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CSV to Markdown table | CSV Doctor">
-<meta name="twitter:description" content="Convert CSV to a Markdown table for READMEs and docs, escaping pipes and aligning columns without hand-typing dashes.">
+<meta name="twitter:description" content="Free in-browser CSV to Markdown table converter: pipes escaped, numeric columns right-aligned, copy or download for READMEs and docs.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,15 @@
 <h1>CSV to Markdown table</h1>
 <p>Documentation loves small tables and hates maintaining them. Typing a Markdown table by hand means counting dashes, aligning pipes, and redoing it all when one value changes. Starting from the CSV you already have keeps the doc and the data in sync with a single conversion.</p>
 <p>The converter writes the header row, the separator row, and one line per record, escaping any pipe characters inside values so the table does not shatter. Alignment markers can be set per column — numbers right, text left — and wide tables can be trimmed to the columns a reader actually needs.</p>
+<section data-md-converter data-direction="csv-to-md" aria-label="Convert CSV to a Markdown table right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert CSV to a Markdown table right here — free, in your browser</h2>
+<p class="note">Quoted fields are parsed properly, pipes inside values are escaped, line breaks become &lt;br&gt;, and all-numeric columns get right-alignment markers. Nothing is uploaded; the file never leaves this tab.</p>
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="name,role&#10;Ana,Admin"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,text/csv"></p>
+<label>Markdown output<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download class="cta" style="border:0;cursor:pointer">Download .md</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p class="note" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,role
@@ -91,5 +100,124 @@ Becomes:
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_csv_to_markdown_table">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="markdown-table-to-csv.html">Markdown table to CSV</a></li><li><a href="csv-pivot-table-online.html">CSV pivot table online</a></li><li><a href="csv-to-html-table.html">Convert CSV to an HTML table</a></li></ul></nav>
+
+<script>
+/* MD-CONVERTER-START */
+function parseCsvRows(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, started = false;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === ',') { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = ''; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function emitCsvRows(rows) {
+  return rows.map(function (row) {
+    return row.map(function (f) {
+      if (f.indexOf(',') !== -1 || f.indexOf('"') !== -1 || f.indexOf('\n') !== -1 || f.indexOf('\r') !== -1)
+        return '"' + f.replace(/"/g, '""') + '"';
+      return f;
+    }).join(',');
+  }).join('\n') + (rows.length ? '\n' : '');
+}
+function mdCell(f) {
+  return String(f).replace(/\|/g, '\\|').replace(/\r\n|\r|\n/g, '<br>');
+}
+function csvToMarkdown(text) {
+  var rows = parseCsvRows(text).filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  if (!rows.length) return { rows: rows, output: '', ragged: 0 };
+  var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+  var ragged = rows.filter(function (r) { return r.length !== cols; }).length;
+  rows = rows.map(function (r) { var p = r.slice(); while (p.length < cols) p.push(''); return p; });
+  var sep = [];
+  for (var c = 0; c < cols; c++) {
+    var vals = rows.slice(1).map(function (r) { return r[c].trim(); }).filter(function (v) { return v !== ''; });
+    var numeric = vals.length > 0 && vals.every(function (v) { return /^-?[\d,]*\.?\d+%?$/.test(v); });
+    sep.push(numeric ? '---:' : '---');
+  }
+  var lines = ['| ' + rows[0].map(mdCell).join(' | ') + ' |', '| ' + sep.join(' | ') + ' |'];
+  rows.slice(1).forEach(function (r) { lines.push('| ' + r.map(mdCell).join(' | ') + ' |'); });
+  return { rows: rows, output: lines.join('\n') + '\n', ragged: ragged };
+}
+function splitMdLine(line) {
+  var s = line.trim(), cells = [], cur = '', i = 0;
+  if (s.charAt(0) === '|') s = s.slice(1);
+  if (s.charAt(s.length - 1) === '|' && s.charAt(s.length - 2) !== '\\') s = s.slice(0, -1);
+  while (i < s.length) {
+    if (s[i] === '\\' && s[i + 1] === '|') { cur += '|'; i += 2; }
+    else if (s[i] === '|') { cells.push(cur); cur = ''; i++; }
+    else { cur += s[i]; i++; }
+  }
+  cells.push(cur);
+  return cells.map(function (v) {
+    v = v.trim().replace(/<br\s*\/?>/gi, '\n');
+    var m = v.match(/^\*\*([\s\S]*)\*\*$/) || v.match(/^`([^`]*)`$/);
+    return m ? m[1] : v;
+  });
+}
+function markdownToCsv(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], skipped = 0;
+  text.split(/\r\n|\r|\n/).forEach(function (line) {
+    if (!line.trim()) return;
+    if (line.indexOf('|') === -1) { skipped++; return; }
+    var cells = splitMdLine(line);
+    if (cells.every(function (v) { return /^:?-{1,}:?$/.test(v); })) return;
+    rows.push(cells);
+  });
+  if (!rows.length) throw new Error('No Markdown table rows found — paste lines containing | pipes.');
+  var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+  var ragged = rows.filter(function (r) { return r.length !== cols; }).length;
+  return { rows: rows, output: emitCsvRows(rows), ragged: ragged, skipped: skipped };
+}
+/* MD-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-md-converter]');
+  if (!box) return;
+  var toMd = box.getAttribute('data-direction') === 'csv-to-md';
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = toMd ? csvToMarkdown(input.value) : markdownToCsv(input.value);
+      output.value = r.output;
+      var cols = r.rows.reduce(function (m, row) { return Math.max(m, row.length); }, 0);
+      status.textContent = r.rows.length + ' rows, up to ' + cols + ' columns converted.' +
+        (r.ragged ? ' Warning: ' + r.ragged + ' row(s) have fewer columns than the widest row — check the source.' : ' All rows have the same column count.') +
+        (r.skipped ? ' ' + r.skipped + ' non-table line(s) skipped.' : '');
+    } catch (e) { output.value = ''; status.textContent = 'Could not parse: ' + e.message; }
+  }
+  input.addEventListener('input', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/plain;charset=utf-8' }));
+    a.download = toMd ? 'table.md' : 'table.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) return;
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied to clipboard.'; });
+  });
+  run();
+})();
+</script>
 </body>
 </html>
