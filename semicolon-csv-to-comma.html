@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Semicolon csv to comma | CSV Doctor</title>
-<meta name="description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption.">
+<meta name="description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption. Free in-browser tool, no upload.">
 <link rel="canonical" href="https://csv.mybug.dev/semicolon-csv-to-comma.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Semicolon csv to comma | CSV Doctor">
-<meta property="og:description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption.">
+<meta property="og:description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption. Free in-browser tool, no upload.">
 <meta property="og:url" content="https://csv.mybug.dev/semicolon-csv-to-comma.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Semicolon csv to comma | CSV Doctor">
-<meta name="twitter:description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption.">
+<meta name="twitter:description" content="Convert a semicolon-delimited CSV to comma-delimited online while protecting decimal commas and quoted text from corruption. Free in-browser tool, no upload.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,17 @@
 <h1>Semicolon csv to comma</h1>
 <p>European exports often separate fields with semicolons because commas already serve as decimal marks: a price written 12,50 cannot also be the field separator. The trouble starts when that file reaches software expecting comma-delimited data.</p>
 <p>Converting safely means parsing the file, not swapping characters. Quoted fields may contain semicolons that belong to the text, and decimal commas inside numbers need a decision: keep them quoted, or rewrite them as decimal points for the receiving system.</p>
+<section data-semicolon-converter aria-label="Convert semicolon CSV to comma CSV right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert it right here — free, in your browser</h2>
+<p style="color:#5a6472;font-size:.92rem">Proper parsing, not character swapping: quoted fields keep their semicolons and commas, and European decimal commas like 1.234,56 can become 1234.56. Nothing is uploaded; the file never leaves this tab.</p>
+<p><label>Direction <select data-direction><option value="semi-to-comma" selected>Semicolon (;) to comma (,)</option><option value="comma-to-semi">Comma (,) to semicolon (;)</option></select></label></p>
+<label>CSV input<br><textarea data-in rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace" placeholder="product;price;note&#10;Pen;12,50;&quot;blue; fine tip&quot;"></textarea></label>
+<p><input type="file" data-file accept=".csv,.txt,text/csv"></p>
+<p><label><input type="checkbox" data-decimals checked> Convert decimal marks in plain numbers (12,50 &harr; 12.50, 1.234,56 &rarr; 1234.56)</label></p>
+<label>Converted CSV<br><textarea data-out rows="7" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace"></textarea></label>
+<p><button type="button" data-download style="background:#b3540a;color:#fff;padding:12px 20px;border:0;border-radius:8px;font-weight:600;cursor:pointer">Download converted .csv</button> <button type="button" data-copy style="padding:12px 20px;border-radius:8px;border:1px solid #b3540a;background:#fff;color:#b3540a;font-weight:600;cursor:pointer">Copy output</button></p>
+<p style="color:#5a6472;font-size:.92rem" data-status role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration.</p>
 <pre>product;price;note
@@ -88,5 +99,106 @@ Parsed correctly, the note keeps its semicolon and the price can become 12.50, g
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_semicolon_csv_to_comma">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="semicolon-csv.html">CSV Opens as One Column in Excel? It Is Probably the Semicolon</a></li><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li></ul></nav>
+<script>
+/* SEMICOLON-CONVERTER-START */
+function parseDelimitedRows(text, delim) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], field = '', inQ = false, started = false, i = 0;
+  while (i < text.length) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; }
+        else { inQ = false; i++; }
+      } else { field += c; i++; }
+    } else if (c === '"' && field === '') { inQ = true; started = true; i++; }
+    else if (c === delim) { row.push(field); field = ''; started = true; i++; }
+    else if (c === '\r' || c === '\n') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = ''; rows.push(row); row = []; started = false; i++;
+    } else { field += c; started = true; i++; }
+  }
+  if (inQ) throw new Error('Unclosed quoted field — check for a missing closing quote.');
+  if (started || field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+}
+function convertDecimalMark(v, toComma) {
+  if (!toComma) {
+    // European to US: only when a decimal comma is present, so 1.234 stays untouched (ambiguous).
+    if (/^-?\d+,\d+$/.test(v)) return v.replace(',', '.');
+    if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(v)) return v.replace(/\./g, '').replace(',', '.');
+    return null;
+  }
+  if (/^-?\d+\.\d+$/.test(v)) return v.replace('.', ',');
+  return null;
+}
+function emitDelimitedRows(rows, delim) {
+  return rows.map(function (r) {
+    return r.map(function (v) {
+      return (v.indexOf(delim) >= 0 || v.indexOf('"') >= 0 || /[\r\n]/.test(v))
+        ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }).join(delim);
+  }).join('\n') + (rows.length ? '\n' : '');
+}
+function convertDelimiter(text, direction, convertDecimals) {
+  var from = direction === 'comma-to-semi' ? ',' : ';';
+  var to = direction === 'comma-to-semi' ? ';' : ',';
+  var rows = parseDelimitedRows(text, from);
+  if (!rows.length) return { output: '', rows: 0, cols: 0, ragged: 0, decimals: 0, singleCol: 0 };
+  var cols = rows[0].length, ragged = 0, decimals = 0, singleCol = 0;
+  var out = rows.map(function (r) {
+    if (r.length !== cols) ragged++;
+    if (r.length === 1) singleCol++;
+    return r.map(function (v) {
+      if (!convertDecimals) return v;
+      var d = convertDecimalMark(v, to === ';');
+      if (d === null) return v;
+      decimals++;
+      return d;
+    });
+  });
+  return { output: emitDelimitedRows(out, to), rows: rows.length, cols: cols,
+           ragged: ragged, decimals: decimals, singleCol: singleCol };
+}
+/* SEMICOLON-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-semicolon-converter]');
+  if (!box) return;
+  var input = box.querySelector('[data-in]'), output = box.querySelector('[data-out]');
+  var status = box.querySelector('[data-status]'), dirBox = box.querySelector('[data-direction]');
+  var decBox = box.querySelector('[data-decimals]');
+  function run() {
+    if (!input.value.trim()) { output.value = ''; status.textContent = 'Paste data or choose a file — conversion runs entirely in your browser, nothing is uploaded.'; return; }
+    try {
+      var r = convertDelimiter(input.value, dirBox.value, decBox.checked);
+      output.value = r.output;
+      var msg = r.rows + ' row(s), ' + r.cols + ' column(s) in the first row.';
+      if (r.decimals) msg += ' ' + r.decimals + ' decimal mark(s) converted.';
+      if (r.ragged) msg += ' Warning: ' + r.ragged + ' row(s) have a different column count and were kept as-is.';
+      if (r.singleCol === r.rows) msg += ' No separator found — check the direction.';
+      status.textContent = msg;
+    } catch (e) { output.value = ''; status.textContent = e.message; }
+  }
+  input.addEventListener('input', run);
+  dirBox.addEventListener('change', run);
+  decBox.addEventListener('change', run);
+  box.querySelector('[data-file]').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; run(); });
+  });
+  box.querySelector('[data-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet — paste data first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'converted.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  box.querySelector('[data-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to copy yet — paste data first.'; return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied.'; });
+    else { output.select(); document.execCommand('copy'); status.textContent = 'Copied.'; }
+  });
+  run();
+})();
+</script>
 </body>
 </html>
