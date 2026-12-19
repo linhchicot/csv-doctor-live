@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Join two CSV files by ID | CSV Doctor</title>
-<meta name="description" content="Combine orders with customers, products with prices — join two CSVs on a shared ID column without a database.">
+<meta name="description" content="Join two CSV files by ID free in your browser: left, inner, right or full join with exact match counts and duplicate-key warnings before download.">
 <link rel="canonical" href="https://csv.mybug.dev/join-two-csv-files-by-id.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Join two CSV files by ID | CSV Doctor">
-<meta property="og:description" content="Combine orders with customers, products with prices — join two CSVs on a shared ID column without a database.">
+<meta property="og:description" content="Join two CSV files by ID free in your browser: left, inner, right or full join with exact match counts and duplicate-key warnings before download.">
 <meta property="og:url" content="https://csv.mybug.dev/join-two-csv-files-by-id.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Join two CSV files by ID | CSV Doctor">
-<meta name="twitter:description" content="Combine orders with customers, products with prices — join two CSVs on a shared ID column without a database.">
+<meta name="twitter:description" content="Join two CSV files by ID free in your browser: left, inner, right or full join with exact match counts and duplicate-key warnings before download.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -49,6 +49,27 @@
 <header><a href="https://csv.mybug.dev/">CSV Doctor</a></header>
 <h1>Join two CSV files by ID</h1>
 <p>Two exports, one shared ID, and a report due. Joining on the ID column appends the reference columns to every matching row, exactly like a SQL LEFT JOIN, without standing up a database.</p>
+
+<section data-join aria-label="Join two CSV files by ID right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Join two CSV files by ID right here — free, in your browser</h2>
+<p class="note">Paste (or choose) the main CSV on the left and the reference CSV on the right, name the key column on each side (or leave blank to auto-detect a shared header like <code>sku</code> or <code>customer_id</code>), pick the join type, then click <strong>Join</strong>. Matching is <strong>exact text</strong> by default — <code>00123</code> never silently matches <code>123</code>; trimming spaces and ignoring case are explicit opt-ins. Duplicate keys in the reference file keep the first match and are counted with examples, blank keys never match each other, and you get matched / unmatched counts for both sides before you download. Delimiters (<code>,</code> <code>;</code> tab <code>|</code>) are detected per file, quoted commas and newlines survive, and nothing is uploaded — everything runs in this tab.</p>
+<label class="note">Main (left) CSV<textarea data-j-left rows="6" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="sku,qty&#10;A-100,4&#10;A-200,1" aria-label="Left CSV input"></textarea></label>
+<label class="note">Reference (right) CSV<textarea data-j-right rows="6" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="sku,price&#10;A-100,12.50&#10;A-300,9.99" aria-label="Right CSV input"></textarea></label>
+<p class="note"><label>Left key <input data-j-lkey type="text" placeholder="sku or #1 (blank = auto)" style="min-width:170px"></label>
+<label>Right key <input data-j-rkey type="text" placeholder="sku or #1 (blank = auto)" style="min-width:170px"></label>
+<label>Join <select data-j-type aria-label="Join type"><option value="left">left (keep all main rows)</option><option value="inner">inner (matches only)</option><option value="right">right (keep all reference rows)</option><option value="full">full outer (keep everything)</option></select></label></p>
+<p class="note"><label><input data-j-trim type="checkbox"> Trim spaces in keys before matching</label>
+<label><input data-j-case type="checkbox"> Ignore key case (A-100 = a-100)</label>
+<label><input data-j-keepkey type="checkbox"> Keep right key column too</label></p>
+<p><button data-j-run type="button" class="cta" style="border:0;cursor:pointer">Join</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Left file<input data-j-lfile type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label>
+<label class="cta" style="cursor:pointer;background:#5a6472">Right file<input data-j-rfile type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p class="note"><label><input data-j-guard type="checkbox" checked> Guard formula-like cells with a leading apostrophe (recommended before opening in a spreadsheet)</label></p>
+<textarea data-j-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Joined CSV" placeholder="Joined result will appear here"></textarea>
+<p><button data-j-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download joined.csv</button>
+<button data-j-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy result</button></p>
+<p data-j-status class="note" role="status"></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>left: sku,qty
@@ -70,6 +91,10 @@ joined: A-100,4,12.50</pre>
 <h2>Frequently asked questions</h2>
 <h3>Left or inner join?</h3>
 <p>Left keeps every main row and flags misses; inner keeps only matches. Start with left so nothing disappears silently.</p>
+<h3>What happens to duplicate IDs in the reference file?</h3>
+<p>The first match wins and every extra duplicate is counted with examples in the status line, so you can clean the reference list instead of guessing which row was used.</p>
+<h3>Will 00123 match 123?</h3>
+<p>No. Keys match as exact text, so leading zeros are preserved and distinct. If some keys look numerically equal but differ as text, the tool warns you instead of merging them silently.</p>
 <h3>Are the files uploaded?</h3>
 <p>No — the join runs in your browser.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
@@ -77,5 +102,236 @@ joined: A-100,4,12.50</pre>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_join_two_csv_files_by_id">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="compare-two-csv-files.html">Compare two CSV files online</a></li><li><a href="merge-two-columns-in-csv.html">Merge two columns in a CSV</a></li><li><a href="multiply-two-columns-in-csv.html">Multiply two columns in a CSV</a></li></ul></nav>
+
+<script>
+/* JOIN-START */
+var MicroCsvJoin = (function () {
+  function detectDelimiter(text) {
+    var cands = [',', ';', '\t', '|'], best = ',', bestScore = -1;
+    var first = String(text).split(/\r\n|\r|\n/)[0] || '';
+    for (var i = 0; i < cands.length; i++) {
+      var d = cands[i], n = 0, inQ = false;
+      for (var j = 0; j < first.length; j++) {
+        var c = first[j];
+        if (c === '"') { if (inQ && first[j + 1] === '"') j++; else inQ = !inQ; }
+        else if (c === d && !inQ) n++;
+      }
+      if (n > bestScore) { bestScore = n; best = d; }
+    }
+    return best;
+  }
+  function parseCsv(text, delim) {
+    var rows = [], row = [], cell = '', inQ = false, i, c;
+    var src = String(text).replace(/^\uFEFF/, '');
+    for (i = 0; i < src.length; i++) {
+      c = src[i];
+      if (inQ) {
+        if (c === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') inQ = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && src[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: inQ };
+  }
+  function esc(v, delim) {
+    var s = String(v == null ? '' : v);
+    if (s.indexOf(delim) >= 0 || /["\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function isBlankRow(r) { return r.length === 1 && r[0].trim() === ''; }
+  function resolveKey(headers, spec, label) {
+    if (spec == null || String(spec).trim() === '') return -1;
+    var t = String(spec).trim();
+    var m = t.match(/^#(\d+)$/);
+    if (m) {
+      var idx = parseInt(m[1], 10) - 1;
+      if (idx < 0 || idx >= headers.length) throw new Error(label + ' key ' + t + ' is out of range (file has ' + headers.length + ' columns).');
+      return idx;
+    }
+    for (var i = 0; i < headers.length; i++) if (headers[i] === t) return i;
+    var lower = t.toLowerCase();
+    for (var j = 0; j < headers.length; j++) if (headers[j].trim().toLowerCase() === lower) return j;
+    throw new Error(label + ' key column "' + t + '" not found. Headers: ' + headers.join(', '));
+  }
+  function joinCsv(leftText, rightText, opts) {
+    opts = opts || {};
+    if (!String(leftText || '').trim()) throw new Error('Left CSV is empty.');
+    if (!String(rightText || '').trim()) throw new Error('Right CSV is empty.');
+    var ld = detectDelimiter(leftText), rd = detectDelimiter(rightText);
+    var lp = parseCsv(leftText, ld), rp = parseCsv(rightText, rd);
+    var warnings = [];
+    if (lp.unclosed) warnings.push('Left file has an unclosed quote; the last cell may be truncated.');
+    if (rp.unclosed) warnings.push('Right file has an unclosed quote; the last cell may be truncated.');
+    function prep(parsed, label) {
+      var rows = parsed.rows, blank = 0, kept = [];
+      for (var i = 0; i < rows.length; i++) { if (isBlankRow(rows[i])) blank++; else kept.push(rows[i]); }
+      if (!kept.length) throw new Error(label + ' CSV has no rows.');
+      var headers = kept[0].slice(), data = kept.slice(1), ragged = 0;
+      data = data.map(function (r) {
+        if (r.length !== headers.length) ragged++;
+        var out = r.slice(0, headers.length);
+        while (out.length < headers.length) out.push('');
+        return out;
+      });
+      return { headers: headers, data: data, blank: blank, ragged: ragged };
+    }
+    var L = prep(lp, 'Left'), R = prep(rp, 'Right');
+    var lk = resolveKey(L.headers, opts.leftKey, 'Left');
+    var rk = resolveKey(R.headers, opts.rightKey, 'Right');
+    if (lk < 0 || rk < 0) {
+      // auto: first shared header name (case-insensitive), preferring id-like names
+      var shared = [];
+      L.headers.forEach(function (h, i) {
+        R.headers.forEach(function (h2, j) {
+          if (h.trim().toLowerCase() === h2.trim().toLowerCase() && h.trim() !== '') shared.push([i, j, h.trim().toLowerCase()]);
+        });
+      });
+      if (shared.length) {
+        var idLike = shared.filter(function (x) { return /(^|_)(id|sku|code|key|email)($|_)/.test(x[2]) || x[2] === 'id'; });
+        var pick = idLike[0] || shared[0];
+        if (lk < 0) lk = pick[0];
+        if (rk < 0) rk = pick[1];
+      } else {
+        if (lk < 0) lk = 0;
+        if (rk < 0) rk = 0;
+        warnings.push('No shared header name found; joined on first column of each file (' + L.headers[0] + ' = ' + R.headers[0] + '). Name the key columns explicitly if that is wrong.');
+      }
+    }
+    function norm(v) {
+      var s = String(v == null ? '' : v);
+      if (opts.trimKeys) s = s.trim();
+      if (opts.caseInsensitive) s = s.toLowerCase();
+      return s;
+    }
+    var rightByKey = {}, dupRight = 0, dupExamples = [], blankRight = 0, rightKeysSeen = {};
+    R.data.forEach(function (r, i) {
+      var k = norm(r[rk]);
+      if (k.trim() === '') { blankRight++; return; }
+      if (Object.prototype.hasOwnProperty.call(rightByKey, k)) {
+        dupRight++;
+        if (dupExamples.length < 5) dupExamples.push(r[rk]);
+      } else { rightByKey[k] = { row: r, index: i }; }
+      rightKeysSeen[k] = true;
+    });
+    var rightCols = [];
+    R.headers.forEach(function (h, j) { if (j !== rk || opts.keepRightKey) rightCols.push(j); });
+    var outHeaders = L.headers.slice();
+    rightCols.forEach(function (j) {
+      var name = R.headers[j];
+      if (outHeaders.indexOf(name) >= 0) {
+        var n = 2; while (outHeaders.indexOf(name + '_right' + (n > 2 ? n : '')) >= 0) n++;
+        name = name + '_right' + (n > 2 ? n : '');
+        warnings.push('Right column "' + R.headers[j] + '" already exists on the left; renamed to "' + name + '" in the output.');
+      }
+      outHeaders.push(name);
+    });
+    var type = opts.type || 'left';
+    var matched = 0, unmatchedLeft = 0, blankLeft = 0, dupLeft = 0, leftSeen = {}, usedRight = {}, nearMiss = 0;
+    var numericRight = {};
+    Object.keys(rightByKey).forEach(function (k) { if (/^-?\d+(\.\d+)?$/.test(k.trim())) numericRight[String(Number(k))] = k; });
+    var outRows = [];
+    L.data.forEach(function (r) {
+      var k = norm(r[lk]);
+      if (k.trim() === '') blankLeft++;
+      else if (leftSeen[k]) dupLeft++; else leftSeen[k] = true;
+      var hit = (k.trim() !== '' && Object.prototype.hasOwnProperty.call(rightByKey, k)) ? rightByKey[k] : null;
+      if (hit) {
+        matched++; usedRight[hit.index] = true;
+        outRows.push(r.concat(rightCols.map(function (j) { return hit.row[j]; })));
+      } else {
+        unmatchedLeft++;
+        if (k.trim() !== '' && /^-?\d+(\.\d+)?$/.test(k.trim()) && numericRight[String(Number(k))] && numericRight[String(Number(k))] !== k) nearMiss++;
+        if (type === 'left' || type === 'full') outRows.push(r.concat(rightCols.map(function () { return ''; })));
+      }
+    });
+    var unmatchedRight = 0;
+    R.data.forEach(function (r, i) {
+      var k = norm(r[rk]);
+      var isFirst = k.trim() !== '' && rightByKey[k] && rightByKey[k].index === i;
+      if (!usedRight[i]) {
+        if (isFirst || k.trim() === '') unmatchedRight++;
+        if ((type === 'right' || type === 'full') && isFirst) {
+          var leftPart = L.headers.map(function () { return ''; });
+          leftPart[lk] = r[rk];
+          outRows.push(leftPart.concat(rightCols.map(function (j) { return r[j]; })));
+        }
+      }
+    });
+    if (type === 'right') {
+      // right join: drop left rows that matched nothing (already only appended for left/full)
+      outRows = outRows.filter(function (r) { return true; });
+    }
+    if (dupRight) warnings.push(dupRight + ' duplicate key(s) in the right file ignored (first match kept), e.g. ' + dupExamples.join(', ') + '.');
+    if (nearMiss) warnings.push(nearMiss + ' left key(s) look numerically equal to a right key but differ as text (e.g. 00123 vs 123) and were NOT matched.');
+    if (blankLeft) warnings.push(blankLeft + ' left row(s) have a blank key and cannot match.');
+    if (blankRight) warnings.push(blankRight + ' right row(s) have a blank key and were skipped.');
+    if (L.ragged) warnings.push(L.ragged + ' left row(s) had a different column count and were padded/trimmed to the header width.');
+    if (R.ragged) warnings.push(R.ragged + ' right row(s) had a different column count and were padded/trimmed to the header width.');
+    function guardCell(v) {
+      var s = String(v == null ? '' : v);
+      if (opts.guard !== false && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) return "'" + s;
+      return s;
+    }
+    var lines = [outHeaders.map(function (h) { return esc(h, ld); }).join(ld)];
+    outRows.forEach(function (r) { lines.push(r.map(function (v) { return esc(guardCell(v), ld); }).join(ld)); });
+    return {
+      output: lines.join('\n') + '\n',
+      stats: {
+        leftRows: L.data.length, rightRows: R.data.length, outputRows: outRows.length,
+        matched: matched, unmatchedLeft: unmatchedLeft, unmatchedRight: unmatchedRight,
+        duplicateRightKeys: dupRight, duplicateLeftKeys: dupLeft,
+        blankLeftKeys: blankLeft, blankRightKeys: blankRight, nearMiss: nearMiss,
+        leftKey: L.headers[lk], rightKey: R.headers[rk], type: type,
+        leftDelimiter: ld, rightDelimiter: rd, warnings: warnings
+      }
+    };
+  }
+  return { joinCsv: joinCsv, detectDelimiter: detectDelimiter, parseCsv: parseCsv };
+})();
+/* JOIN-END */
+(function () {
+  var q = function (sel) { return document.querySelector(sel); };
+  var left = q('[data-j-left]'), right = q('[data-j-right]'), out = q('[data-j-output]'), status = q('[data-j-status]');
+  if (!left) return;
+  function loadFile(input, target) {
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0]; if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { status.textContent = 'File is over 5 MB — paste a sample or split it first.'; return; }
+      f.text().then(function (t) { target.value = t; status.textContent = 'Loaded ' + f.name + ' (' + t.length + ' characters). Nothing was uploaded.'; });
+    });
+  }
+  loadFile(q('[data-j-lfile]'), left); loadFile(q('[data-j-rfile]'), right);
+  q('[data-j-run]').addEventListener('click', function () {
+    try {
+      var r = MicroCsvJoin.joinCsv(left.value, right.value, {
+        leftKey: q('[data-j-lkey]').value, rightKey: q('[data-j-rkey]').value,
+        type: q('[data-j-type]').value, trimKeys: q('[data-j-trim]').checked,
+        caseInsensitive: q('[data-j-case]').checked, keepRightKey: q('[data-j-keepkey]').checked,
+        guard: q('[data-j-guard]').checked
+      });
+      out.value = r.output;
+      var st = r.stats;
+      status.textContent = st.type + ' join on ' + st.leftKey + ' = ' + st.rightKey + ': ' + st.matched + ' of ' + st.leftRows +
+        ' left rows matched, ' + st.unmatchedLeft + ' unmatched left, ' + st.unmatchedRight + ' unmatched right, ' +
+        st.outputRows + ' rows out.' + (st.warnings.length ? ' ' + st.warnings.join(' ') : '');
+    } catch (e) { out.value = ''; status.textContent = e.message; }
+  });
+  q('[data-j-download]').addEventListener('click', function () {
+    if (!out.value) { status.textContent = 'Run the join first.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.value], { type: 'text/csv' }));
+    a.download = 'joined.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  q('[data-j-copy]').addEventListener('click', function () {
+    if (!out.value) { status.textContent = 'Run the join first.'; return; }
+    navigator.clipboard.writeText(out.value).then(function () { status.textContent = 'Copied joined CSV to clipboard.'; });
+  });
+})();
+</script>
 </body>
 </html>
