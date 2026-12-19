@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reorder CSV columns online | CSV Doctor</title>
-<meta name="description" content="Rearrange the columns of a CSV into the order a template, import or report expects — without breaking quoted values.">
+<meta name="description" content="Free in-browser tool: rearrange CSV columns into the order a template, import or report expects — without breaking quoted values or uploading your file.">
 <link rel="canonical" href="https://csv.mybug.dev/reorder-csv-columns-online.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Reorder CSV columns online | CSV Doctor">
-<meta property="og:description" content="Rearrange the columns of a CSV into the order a template, import or report expects — without breaking quoted values.">
+<meta property="og:description" content="Free in-browser tool: rearrange CSV columns into the order a template, import or report expects — without breaking quoted values or uploading your file.">
 <meta property="og:url" content="https://csv.mybug.dev/reorder-csv-columns-online.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Reorder CSV columns online | CSV Doctor">
-<meta name="twitter:description" content="Rearrange the columns of a CSV into the order a template, import or report expects — without breaking quoted values.">
+<meta name="twitter:description" content="Free in-browser tool: rearrange CSV columns into the order a template, import or report expects — without breaking quoted values or uploading your file.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -58,6 +58,23 @@
 <h1>Reorder CSV columns online</h1>
 <p>Import templates are picky about column order: email first, then name, then phone. Your export puts them in whatever order the database felt like, and dragging columns in a spreadsheet risks scrambling rows on a large file.</p>
 <p>Reordering at the CSV level moves whole columns by header name. Values stay attached to their rows, quoted commas stay intact, and the header row moves with its column — no manual dragging, no partial selections.</p>
+
+<section data-reorder-columns aria-label="Reorder CSV columns right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Reorder your CSV columns right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file, then click <strong>Show columns</strong>. The target-order box fills with one header per line: move lines up or down, delete a line to drop that column, or add a new name to insert an empty column there (handy when a template wants a field you do not have). Use <code>#3</code> to address the third column by position — the safe way when headers are blank or duplicated. Nothing is uploaded: reordering runs in this tab, values move byte for byte with their column (<code>00123</code> stays <code>00123</code>), quoted commas stay intact, and the delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is kept.</p>
+<textarea data-ro-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="phone,name,email&#10;0901,Anna,anna@example.com" aria-label="CSV input"></textarea>
+<p><button data-ro-show type="button" class="cta" style="border:0;cursor:pointer">Show columns</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-ro-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<h3 style="margin-bottom:4px">Target order — one column per line</h3>
+<textarea data-ro-order rows="6" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="email&#10;name&#10;phone" aria-label="Target column order, one per line"></textarea>
+<p class="note"><label><input data-ro-keep type="checkbox" checked> Keep columns I did not list, appended at the end in their original order (untick to drop them)</label></p>
+<p><button data-ro-run type="button" class="cta" style="border:0;cursor:pointer">Reorder columns</button></p>
+<p data-ro-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">Reordered CSV</h3>
+<textarea data-ro-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="Reordered CSV" placeholder="Reordered result will appear here"></textarea>
+<p><button data-ro-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download CSV</button>
+<button data-ro-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy CSV</button></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>phone,name,email
@@ -90,5 +107,172 @@ anna@example.com,Anna,0901</pre>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_reorder_csv_columns_online">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="merge-two-columns-in-csv.html">Merge two columns in a CSV</a></li><li><a href="multiply-two-columns-in-csv.html">Multiply two columns in a CSV</a></li><li><a href="remove-duplicate-columns-csv.html">Remove duplicate columns from a CSV</a></li></ul></nav>
+
+<script>
+/* REORDER-COLUMNS-START */
+var MicroCsvReorder = (function () {
+  function detectDelimiter(text) {
+    var first = text.split(/\r\n|\r|\n/)[0] || '', counts = {',':0,';':0,'\t':0,'|':0}, q = false;
+    for (var i = 0; i < first.length; i++) {
+      var c = first[i];
+      if (c === '"') { if (q && first[i+1] === '"') i++; else q = !q; }
+      else if (!q && counts.hasOwnProperty(c)) counts[c]++;
+    }
+    var best = ',', bestN = 0;
+    [',',';','\t','|'].forEach(function (d) { if (counts[d] > bestN) { best = d; bestN = counts[d]; } });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, unclosed = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i+1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (q) unclosed = true;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function esc(v, delim) {
+    v = String(v == null ? '' : v);
+    return (v.indexOf(delim) >= 0 || v.indexOf('"') >= 0 || /[\r\n]/.test(v) || /^\s|\s$/.test(v))
+      ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function load(text) {
+    var warnings = [];
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!text.trim()) { warnings.push('Paste some CSV first.'); return { rows: [], delimiter: ',', warnings: warnings }; }
+    var delim = detectDelimiter(text);
+    var parsed = parse(text, delim), rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the rest of the file was read as one cell.');
+    while (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    if (!rows.length) warnings.push('No rows found.');
+    return { rows: rows, delimiter: delim, warnings: warnings };
+  }
+  function widthOf(rows) { var w = 0; rows.forEach(function (r) { w = Math.max(w, r.length); }); return w; }
+  function headersOf(text) {
+    var l = load(text);
+    if (!l.rows.length) return { headers: [], delimiter: l.delimiter, warnings: l.warnings };
+    var headers = [], w = widthOf(l.rows);
+    for (var i = 0; i < w; i++) headers.push(l.rows[0][i] == null ? '' : l.rows[0][i]);
+    return { headers: headers, delimiter: l.delimiter, warnings: l.warnings };
+  }
+  // order: array of header names (exact, trimmed) or "#n" 1-based positions.
+  // Unknown name -> new empty column. opts.keepUnlisted appends the rest.
+  function reorderColumns(text, order, opts) {
+    opts = opts || {};
+    var stats = { columns: 0, rows: 0, kept: 0, dropped: 0, added: 0, delimiter: ',', headers: [] };
+    var l = load(text), warnings = l.warnings.slice(), rows = l.rows, delim = l.delimiter;
+    stats.delimiter = delim;
+    if (!rows.length) return { output: '', warnings: warnings, stats: stats };
+    var width = widthOf(rows), ragged = 0;
+    rows.forEach(function (r) { if (r.length !== width) ragged++; while (r.length < width) r.push(''); });
+    if (ragged) warnings.push(ragged + ' ragged row(s) padded with empty cells so columns stay aligned.');
+    var headers = rows[0].slice();
+    var spec = (order || []).map(function (o) { return String(o == null ? '' : o).trim(); })
+      .filter(function (o) { return o !== ''; });
+    if (!spec.length) { warnings.push('List at least one column in the target order.'); return { output: '', warnings: warnings, stats: stats }; }
+    // name -> queue of column indexes, so duplicate headers match in order
+    var byName = {};
+    headers.forEach(function (h, i) { var k = h.trim(); (byName[k] = byName[k] || []).push(i); });
+    var dupNames = Object.keys(byName).filter(function (k) { return byName[k].length > 1; });
+    if (dupNames.length) warnings.push('Duplicate header(s) ' + dupNames.map(function (k) { return '"' + (k || '(blank)') + '"'; }).join(', ') +
+      ': name matches take occurrences in order; use #n to pick an exact column.');
+    var used = {}, plan = []; // {idx} for existing, {added:name} for new empty column
+    spec.forEach(function (item) {
+      var m = item.match(/^#(\d+)$/);
+      if (m) {
+        var idx = Number(m[1]) - 1;
+        if (idx < 0 || idx >= width) { warnings.push(item + ' is out of range (file has ' + width + ' column(s)); skipped.'); return; }
+        if (used[idx]) warnings.push('Column ' + item + ' ("' + headers[idx] + '") is listed more than once; it will be copied.');
+        used[idx] = true; plan.push({ idx: idx }); return;
+      }
+      var queue = byName[item];
+      if (queue && queue.length) {
+        var j = queue.shift();
+        used[j] = true; plan.push({ idx: j });
+      } else if (headers.some(function (h) { return h.trim() === item; })) {
+        // every occurrence already consumed: listing it again copies the first one
+        var first = headers.findIndex(function (h) { return h.trim() === item; });
+        warnings.push('"' + item + '" is listed more times than it appears; the extra copy duplicates column #' + (first + 1) + '.');
+        plan.push({ idx: first });
+      } else {
+        plan.push({ added: item }); stats.added++;
+        warnings.push('"' + item + '" is not in the file; added as an empty column.');
+      }
+    });
+    if (!plan.length) { warnings.push('No usable columns in the target order.'); return { output: '', warnings: warnings, stats: stats }; }
+    var unlisted = [];
+    for (var i = 0; i < width; i++) if (!used[i]) unlisted.push(i);
+    if (opts.keepUnlisted && unlisted.length) {
+      unlisted.forEach(function (i) { plan.push({ idx: i }); });
+      warnings.push(unlisted.length + ' unlisted column(s) kept at the end: ' +
+        unlisted.map(function (i) { return headers[i] || ('#' + (i + 1)); }).join(', ') + '.');
+      stats.dropped = 0;
+    } else {
+      stats.dropped = unlisted.length;
+      if (unlisted.length) warnings.push(unlisted.length + ' unlisted column(s) dropped: ' +
+        unlisted.map(function (i) { return headers[i] || ('#' + (i + 1)); }).join(', ') + '. Keep the original file.');
+    }
+    stats.kept = plan.filter(function (p) { return p.idx != null; }).length;
+    stats.columns = plan.length; stats.rows = rows.length - 1;
+    stats.headers = plan.map(function (p) { return p.idx != null ? headers[p.idx] : p.added; });
+    if (rows.length === 1) warnings.push('Header only: no data rows under the reordered columns.');
+    var out = rows.map(function (r) {
+      return plan.map(function (p) { return esc(p.idx != null ? r[p.idx] : (r === rows[0] ? p.added : ''), delim); }).join(delim);
+    });
+    return { output: out.join('\n') + '\n', warnings: warnings, stats: stats };
+  }
+  return { reorderColumns: reorderColumns, headersOf: headersOf };
+})();
+/* REORDER-COLUMNS-END */
+(function () {
+  var input = document.querySelector('[data-ro-input]'), output = document.querySelector('[data-ro-output]'),
+      status = document.querySelector('[data-ro-status]'), orderBox = document.querySelector('[data-ro-order]');
+  if (!input) return;
+  function showColumns() {
+    var h = MicroCsvReorder.headersOf(input.value);
+    if (!h.headers.length) { status.textContent = h.warnings.join(' ') || 'Paste some CSV first.'; return; }
+    orderBox.value = h.headers.map(function (name, i) { return name.trim() === '' ? '#' + (i + 1) : name; }).join('\n');
+    status.textContent = h.headers.length + ' column(s) found: ' +
+      h.headers.map(function (n, i) { return (i + 1) + '. ' + (n === '' ? '(blank header, use #' + (i + 1) + ')' : n); }).join('  ') +
+      '. Move lines in the target-order box, then reorder.' +
+      (h.warnings.length ? ' ' + h.warnings.join(' ') : '');
+  }
+  document.querySelector('[data-ro-show]').addEventListener('click', showColumns);
+  document.querySelector('[data-ro-run]').addEventListener('click', function () {
+    var r = MicroCsvReorder.reorderColumns(input.value, orderBox.value.split(/\r\n|\r|\n/),
+      { keepUnlisted: document.querySelector('[data-ro-keep]').checked });
+    output.value = r.output;
+    status.textContent = r.output
+      ? ('New order: ' + r.stats.headers.join(', ') + ' — ' + r.stats.rows + ' data row(s), ' +
+         r.stats.dropped + ' dropped, ' + r.stats.added + ' empty column(s) added.' +
+         (r.warnings.length ? ' ' + r.warnings.join(' ') : ''))
+      : r.warnings.join(' ');
+  });
+  document.querySelector('[data-ro-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'File is over 5 MB; paste a smaller extract instead.'; return; }
+    f.text().then(function (t) { input.value = t; showColumns(); });
+  });
+  document.querySelector('[data-ro-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Reorder first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([output.value], { type: 'text/csv' }));
+    a.download = 'reordered-columns.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.querySelector('[data-ro-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Reorder first, then copy.'; return; }
+    navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied.'; });
+  });
+})();
+</script>
 </body>
 </html>
