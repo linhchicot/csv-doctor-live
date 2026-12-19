@@ -25,6 +25,8 @@ function walk(dir, rel) {
 }
 const htmlFiles = walk(root, '');
 const fileSet = new Set(htmlFiles);
+// regenerated on the VPS every 10 min from probe records (not in repo)
+const GENERATED = new Set(['sitewatch-status.html']);
 
 // --- sitemap ---
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
@@ -144,13 +146,19 @@ for (const f of htmlFiles) {
     const rel = clean.startsWith('/')
       ? (clean === '/' ? 'index.html' : clean.slice(1))
       : path.posix.normalize(path.posix.join(path.posix.dirname(f), clean));
-    check('internal href resolves: ' + f + ' -> ' + href, fileSet.has(rel) || fs.existsSync(path.join(root, rel)));
+    check('internal href resolves: ' + f + ' -> ' + href, fileSet.has(rel) || GENERATED.has(rel) || fs.existsSync(path.join(root, rel)));
   }
   // no orphans: every sitemap page linked from index (index itself exempt)
   if (f !== 'index.html' && sitemapFiles.has(f)) {
     check('linked from index (no orphan): ' + f,
       indexHtml.includes('href="' + f + '"') || indexHtml.includes('href="' + BASE + '/' + f + '"'));
   }
+}
+
+// landing must link the live status proof (generated on VPS, see GENERATED)
+{
+  const landing = fs.readFileSync(path.join(root, 'sitewatch.html'), 'utf8');
+  check('sitewatch landing links live status', landing.includes('href="sitewatch-status.html"'));
 }
 
 // --- llms.txt (AI-search discovery): covers every sitemap URL exactly ---
