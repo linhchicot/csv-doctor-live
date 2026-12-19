@@ -50,6 +50,9 @@ const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const f of htmlFiles) {
   const html = fs.readFileSync(path.join(root, f), 'utf8');
   check('no github.io link: ' + f, !html.includes('github.io'));
+  check('og:image present: ' + f, html.includes('property="og:image" content="' + BASE + '/og-image.png"'));
+  check('twitter:image present: ' + f, html.includes('name="twitter:image" content="' + BASE + '/og-image.png"'));
+  check('favicon present: ' + f, html.includes('rel="icon" href="/favicon.svg"'));
   // canonical, when present, must be this page on the canonical host
   const can = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/) ||
               html.match(/<link[^>]+href="([^"]+)"[^>]+rel="canonical"/);
@@ -77,7 +80,7 @@ for (const f of htmlFiles) {
     const rel = clean.startsWith('/')
       ? (clean === '/' ? 'index.html' : clean.slice(1))
       : path.posix.normalize(path.posix.join(path.posix.dirname(f), clean));
-    check('internal href resolves: ' + f + ' -> ' + href, fileSet.has(rel));
+    check('internal href resolves: ' + f + ' -> ' + href, fileSet.has(rel) || fs.existsSync(path.join(root, rel)));
   }
   // no orphans: every sitemap page linked from index (index itself exempt)
   if (f !== 'index.html' && sitemapFiles.has(f)) {
