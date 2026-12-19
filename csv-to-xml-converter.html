@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSV to XML converter | CSV Doctor</title>
-<meta name="description" content="Convert CSV to well-formed XML: headers become element names, special characters are escaped, and empty cells stay valid.">
+<meta name="description" content="Free in-browser CSV to XML converter: headers become element names, special characters are escaped, empty cells stay valid, nothing is uploaded.">
 <link rel="canonical" href="https://csv.mybug.dev/csv-to-xml-converter.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CSV to XML converter | CSV Doctor">
-<meta property="og:description" content="Convert CSV to well-formed XML: headers become element names, special characters are escaped, and empty cells stay valid.">
+<meta property="og:description" content="Free in-browser CSV to XML converter: headers become element names, special characters are escaped, empty cells stay valid, nothing is uploaded.">
 <meta property="og:url" content="https://csv.mybug.dev/csv-to-xml-converter.html">
 <meta property="og:image" content="https://csv.mybug.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CSV to XML converter | CSV Doctor">
-<meta name="twitter:description" content="Convert CSV to well-formed XML: headers become element names, special characters are escaped, and empty cells stay valid.">
+<meta name="twitter:description" content="Free in-browser CSV to XML converter: headers become element names, special characters are escaped, empty cells stay valid, nothing is uploaded.">
 <meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1c2430;background:#fbfbf8;line-height:1.65}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}header{font-weight:700;margin-bottom:24px}header a{color:#b3540a;text-decoration:none}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}h2{margin-top:1.6em}pre{background:#fff;border:1px solid #e3ddd2;border-radius:8px;padding:14px;overflow-x:auto;font-size:.9rem}.cta{display:inline-block;background:#b3540a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}.note{color:#5a6472;font-size:.92rem}footer{margin-top:40px;color:#5a6472;font-size:.9rem;border-top:1px solid #e3ddd2;padding-top:16px}</style>
 <script type="application/ld+json">
@@ -24,6 +24,14 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The converter on this page runs entirely in your browser tab; your file is not uploaded or stored."
+      }
+    },
     {
       "@type": "Question",
       "name": "Should numbers stay text in XML?",
@@ -58,6 +66,169 @@
 <h1>CSV to XML converter</h1>
 <p>Plenty of systems still speak XML: product feeds, banking imports, government portals and older enterprise APIs. When your source data lives in a spreadsheet export, converting CSV to XML by hand is where small mistakes turn into rejected uploads — an unescaped ampersand in a company name, a header with a space used as a tag, or a stray quote that breaks the whole document.</p>
 <p>A careful converter treats the header row as element names, sanitises anything that is not a legal XML name, and escapes &amp;, &lt;, &gt; and quotes in every value. Each data row becomes one record element, so the structure stays predictable for whatever parses it next. Doing this in the browser also means customer data never travels to a random converter website.</p>
+
+<section data-xml-converter aria-label="Convert CSV to XML right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Convert CSV to XML right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: conversion runs in this tab. Comma, semicolon and tab files are detected; headers become element names, invalid or duplicate headers are renamed safely and counted, and empty cells become self-closing elements.</p>
+<textarea data-xml-input rows="6" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="order_id,customer,note&#10;00101,Anna Smith,Fish &amp; Chips" aria-label="CSV input"></textarea>
+<p><label>Root element <input data-xml-root type="text" value="records" size="12"></label>
+<label>Record element <input data-xml-record type="text" value="record" size="12"></label>
+<label><input data-xml-pretty type="checkbox" checked> Pretty-print</label></p>
+<p><button data-xml-run type="button" class="cta" style="border:0;cursor:pointer">Convert to XML</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-xml-file type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></label></p>
+<p data-xml-status class="note" role="status"></p>
+<textarea data-xml-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" aria-label="XML output" placeholder="Your XML will appear here"></textarea>
+<p><button data-xml-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download data.xml</button>
+<button data-xml-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy XML</button></p>
+</section>
+<script>
+/* XML-CONVERTER-START */
+var MicroCsvXml = (function () {
+
+  var MAX_ROWS = 5000;
+  function detectDelimiter(text) {
+    var firstLine = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)[0] || '';
+    var counts = { ',': 0, ';': 0, '\t': 0, '|': 0 }, inQuotes = false, i, c;
+    for (i = 0; i < firstLine.length; i++) { c = firstLine[i];
+      if (c === '"') { if (inQuotes && firstLine[i+1] === '"') i++; else inQuotes = !inQuotes; }
+      else if (!inQuotes && c in counts) counts[c]++; }
+    var best = ',', bestCount = 0;
+    [',',';','\t','|'].forEach(function(d){ if (counts[d] > bestCount) { best = d; bestCount = counts[d]; } });
+    return best;
+  }
+  function parseCsv(text, delimiter) {
+    var rows = [], row = [], field = '', inQuotes = false, i, c;
+    delimiter = delimiter || detectDelimiter(text);
+    text = String(text || '').replace(/^\uFEFF/, '');
+    for (i = 0; i < text.length; i++) { c = text[i];
+      if (inQuotes) { if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; } else field += c; }
+      else if (c === '"') inQuotes = true;
+      else if (c === delimiter) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(field); field=''; rows.push(row); row=[]; }
+      else field += c; }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    if (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    return rows;
+  }
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    var plain = /^[+\-]?\d+(\.\d+)?$/.test(v) || /^\+\d[\d\s().-]*$/.test(v);
+    if (/^[=@\t\r|]/.test(v) || /^\s+[=+\-@]/.test(v) || (/^[+\-]/.test(v) && !plain)) v = "'" + v;
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+  }
+  function rowsToCsv(rows) { return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n') + '\n'; }
+  function uniqueHeaders(raw) {
+    var seen = {}, out = [];
+    raw.forEach(function(h,i){ var base = String(h==null?'':h).trim() || ('column_'+(i+1));
+      var name = base, n = 2;
+      while (Object.prototype.hasOwnProperty.call(seen,name)) { name = base+'_'+n; n++; }
+      seen[name]=true; out.push(name); });
+    return out;
+  }
+  function parseTable(text) {
+    var delimiter = detectDelimiter(text), rows = parseCsv(text, delimiter);
+    if (rows.length < 2) return { error: 'That input has no data rows under a header. Try the sample to see the format.' };
+    var data = rows.slice(1);
+    if (data.length > MAX_ROWS) return { error: 'This free tool handles up to ' + MAX_ROWS.toLocaleString('en-US') + ' data rows (yours has ' + data.length.toLocaleString('en-US') + '). The $19 Toolkit runs offline with no row limit.' };
+    var width = rows[0].length;
+    data.forEach(function(r){ if (r.length > width) width = r.length; });
+    var raw = rows[0].slice(); while (raw.length < width) raw.push('');
+    var headers = uniqueHeaders(raw);
+    data = data.map(function(r){ var o=r.slice(); while(o.length<width)o.push(''); return o; });
+    return { headers: headers, rows: data, delimiter: delimiter };
+  }
+
+
+  function xmlEscape(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  }
+  function xmlTag(name, fallback) {
+    var t = String(name == null ? '' : name).trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_.\-]/g,'_');
+    if (!t || /^[0-9.\-]/.test(t) || /^xml/i.test(t)) t = (fallback || 'field') + (t ? '_' + t : '');
+    return t;
+  }
+  function uniqueTags(headers) {
+    var seen = {}, out = [];
+    headers.forEach(function(h,i){ var base = xmlTag(h,'column_'+(i+1)), name = base, n = 2;
+      while (Object.prototype.hasOwnProperty.call(seen,name)) { name = base+'_'+n; n++; }
+      seen[name]=true; out.push(name); });
+    return out;
+  }
+  // opts: {root:'records', record:'record', pretty:true}
+  function convertCsvToXml(text, opts) {
+    opts = opts || {};
+    var table = parseTable(text);
+    if (table.error) return table;
+    var root = xmlTag(opts.root || 'records','records');
+    var record = xmlTag(opts.record || 'record','record');
+    var tags = uniqueTags(table.headers);
+    var renamed = tags.filter(function(t,i){ return t !== table.headers[i]; }).length;
+    var lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<' + root + '>'], count = 0, skipped = 0;
+    table.rows.forEach(function(row){
+      if (row.every(function(c){ return String(c).trim()===''; })) { skipped++; return; }
+      count++;
+      lines.push('  <' + record + '>');
+      tags.forEach(function(tag,i){
+        var v = xmlEscape(row[i]);
+        lines.push(v === '' ? '    <' + tag + '/>' : '    <' + tag + '>' + v + '</' + tag + '>');
+      });
+      lines.push('  </' + record + '>');
+    });
+    if (!count) return { error: 'Every data row is empty — there is nothing to convert.' };
+    lines.push('</' + root + '>');
+    var xml = (opts.pretty === false ? lines.join('') : lines.join('\n')) + '\n';
+    return { xml: xml, rowCount: count, skippedEmpty: skipped, tags: tags,
+             renamedTags: renamed, delimiter: table.delimiter, root: root, record: record };
+  }
+
+  return { MAX_ROWS: MAX_ROWS, parseCsv: parseCsv, detectDelimiter: detectDelimiter, parseTable: parseTable, csvCell: csvCell, rowsToCsv: rowsToCsv, convertCsvToXml: convertCsvToXml, xmlEscape: xmlEscape, xmlTag: xmlTag };
+})();
+/* XML-CONVERTER-END */
+(function () {
+  var box = document.querySelector('[data-xml-converter]');
+  if (!box) return;
+  var input = box.querySelector('[data-xml-input]'), output = box.querySelector('[data-xml-output]'),
+      status = box.querySelector('[data-xml-status]'), last = null;
+  function run() {
+    var r = MicroCsvXml.convertCsvToXml(input.value, {
+      root: box.querySelector('[data-xml-root]').value,
+      record: box.querySelector('[data-xml-record]').value,
+      pretty: box.querySelector('[data-xml-pretty]').checked });
+    if (r.error) { last = null; output.value = ''; status.textContent = r.error; return; }
+    last = r; output.value = r.xml;
+    status.textContent = r.rowCount + ' record(s) converted, ' + r.tags.length +
+      ' element(s) per record, ' + r.renamedTags + ' header(s) renamed to valid tags, ' +
+      r.skippedEmpty + ' empty row(s) skipped. Delimiter detected: ' +
+      (r.delimiter === '\t' ? 'tab' : r.delimiter === ';' ? 'semicolon' : 'comma') + '.';
+  }
+  box.querySelector('[data-xml-run]').addEventListener('click', run);
+  box.querySelector('[data-xml-file]').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { status.textContent = 'That file is over the 2 MB free limit. The $19 Toolkit runs offline with no size limit.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result); run(); };
+    reader.onerror = function () { status.textContent = 'Could not read that file. Try saving it as UTF-8 text.'; };
+    reader.readAsText(f);
+  });
+  box.querySelector('[data-xml-download]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Convert first, then download.'; return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last.xml], { type: 'application/xml' }));
+    a.download = 'data.xml'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  box.querySelector('[data-xml-copy]').addEventListener('click', function () {
+    if (!last) { status.textContent = 'Convert first, then copy.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.xml).then(function () { status.textContent = 'Copied to clipboard.'; },
+        function () { output.select(); status.textContent = 'Clipboard blocked — output selected, press Ctrl/Cmd+C.'; });
+    } else { output.select(); status.textContent = 'Output selected — press Ctrl/Cmd+C.'; }
+  });
+})();
+</script>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>order_id,customer,note
@@ -77,6 +248,8 @@ Becomes: &lt;record&gt;&lt;order_id&gt;00101&lt;/order_id&gt;&lt;customer&gt;Ann
 <p>Count record elements and match them to data rows exactly. Then find one value containing an ampersand or angle bracket in the source and confirm it appears escaped in the XML, because that single case breaks more feeds than everything else combined.</p>
 <p><a class="cta" href="https://csv.mybug.dev/tools/csv-to-xml.html?utm_source=seo&utm_medium=landing&utm_campaign=csv-to-xml-converter">Open the free CSV to XML tool</a></p>
 <h2>Frequently asked questions</h2>
+<h3>Is my CSV uploaded to a server?</h3>
+<p>No. The converter on this page runs entirely in your browser tab; your file is not uploaded or stored.</p>
 <h3>Should numbers stay text in XML?</h3>
 <p>Yes — XML has no numeric type, so every value is text. Leading-zero IDs survive naturally, which is one advantage over JSON conversion.</p>
 <h3>What happens to empty cells?</h3>

@@ -128,7 +128,7 @@ check('SEO JSON-LD FAQ parses on all 10 pages', () => {
     const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     const ld = JSON.parse(html.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.strictEqual(ld['@type'], 'FAQPage');
-    assert.strictEqual(ld.mainEntity.length, 3, rel);
+    assert.ok(ld.mainEntity.length >= 3, rel);
   });
 });
 check('sitemap >=101 unique URLs incl. all new pages, files on disk', () => {
