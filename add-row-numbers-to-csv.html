@@ -47,6 +47,14 @@
         "@type": "Answer",
         "text": "Still add row numbers if you plan to sort or split; the business ID identifies the record, the row number identifies its position in this file."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my CSV uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The row-number tool on this page runs entirely in your browser tab; the file never leaves your device. Row numbers identify position in this file version only, not the record itself."
+      }
     }
   ]
 }
@@ -58,6 +66,27 @@
 <h1>Add row numbers to a CSV</h1>
 <p>The moment you sort, filter or split a CSV, you lose the ability to say &quot;row 412&quot; and have anyone find it. Adding a row-number column before you start gives every record a stable handle: support can reference it, you can sort back to the original order, and diffs between versions become readable.</p>
 <p>The numbering itself is trivial; the details matter. Start at 1 for the first data row, keep the header row unnumbered, name the column something explicit like row_id, and decide whether numbers should be zero-padded so they sort correctly as text in tools that do not understand numbers.</p>
+
+<section data-row-numbers aria-label="Add row numbers right here" style="background:#fff;border:1px solid #e3ddd2;border-radius:10px;padding:16px;margin:20px 0">
+<h2 style="margin-top:0">Add row numbers to your CSV right here — free, in your browser</h2>
+<p class="note">Paste CSV or choose a file. Nothing is uploaded: numbering runs in this tab. The header stays unnumbered, exact text survives (<code>00123</code> stays <code>00123</code>), and the delimiter (<code>,</code> <code>;</code> tab <code>|</code>) is kept. Zero-pad (<code>0001</code>) when a downstream tool sorts the column as text; add a prefix like <code>ROW-</code> when the number must be recognisable outside this file. Fully blank rows can be left unnumbered so gaps in the sequence show where they were.</p>
+<textarea data-rn-input rows="7" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem" placeholder="name,city&#10;Ana,Hanoi&#10;Ben,Hue" aria-label="CSV input"></textarea>
+<p class="note"><label>Column name <input data-rn-name type="text" placeholder="row_id" style="padding:6px;width:110px"></label>
+<label>Start at <input data-rn-start type="number" value="1" style="padding:6px;width:80px"></label>
+<label>Step <input data-rn-step type="number" value="1" style="padding:6px;width:70px"></label>
+<label>Zero-pad to width <input data-rn-pad type="number" value="0" min="0" max="12" style="padding:6px;width:70px"></label></p>
+<p class="note"><label>Prefix <input data-rn-prefix type="text" placeholder="ROW-" style="padding:6px;width:90px"></label>
+<label>Position <select data-rn-position style="padding:6px"><option value="first">First column</option><option value="last">Last column</option></select></label>
+<label><input data-rn-header type="checkbox" checked> First row is the header</label>
+<label><input data-rn-skip-blank type="checkbox"> Leave fully blank rows unnumbered</label></p>
+<p><button data-rn-run type="button" class="cta" style="border:0;cursor:pointer">Add row numbers</button>
+<label class="cta" style="cursor:pointer;background:#5a6472">Choose CSV file<input data-rn-file type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label></p>
+<p data-rn-status class="note" role="status"></p>
+<h3 style="margin-bottom:4px">CSV with row numbers</h3>
+<textarea data-rn-output rows="10" readonly style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre" aria-label="CSV with row numbers" placeholder="Numbered result will appear here"></textarea>
+<p><button data-rn-download type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Download CSV</button>
+<button data-rn-copy type="button" class="cta" style="border:0;cursor:pointer;background:#5a6472">Copy CSV</button></p>
+</section>
 <h2>A fictional example</h2>
 <p class="note">All names, emails and values below are fictional sample data created only for illustration. This page was drafted with AI assistance and checked against the tool behaviour described.</p>
 <pre>name,city
@@ -87,10 +116,161 @@ row_id,name,city
 <p>First. It stays visible when columns are selected, printed or truncated in previews.</p>
 <h3>What if the CSV already has an ID column?</h3>
 <p>Still add row numbers if you plan to sort or split; the business ID identifies the record, the row number identifies its position in this file.</p>
+<h3>Is my CSV uploaded anywhere?</h3>
+<p>No. The row-number tool on this page runs entirely in your browser tab; the file never leaves your device. Row numbers identify position in this file version only, not the record itself.</p>
 <footer>CSV Doctor helps you inspect and fix CSV files before they reach a spreadsheet, database, or mailing tool. Always keep a copy of your original file until the result is verified. No results are promised; check the output against your own data.</footer>
 </main>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Doing this every week? The <a href="https://chicotlinh.gumroad.com/l/gjuflf?utm_source=csv.mybug.dev&amp;utm_medium=seo&amp;utm_campaign=toolkit_add_row_numbers_to_csv">CSV Cleanup Toolkit</a> ($19, one-time) cleans CSVs offline in batch — duplicates, broken emails, mixed dates, semicolon files — with a rejection report for every removed row.</p>
 <p style="text-align:center;font-size:.92rem;margin:28px auto 8px">Run a website? <a href="/sitewatch.html">SiteWatch</a> watches your public pages every 10 minutes for downtime, unexpected changes and SSL expiry — <a href="/sitewatch.html">7-day pilot $15</a>, real sample report included.</p>
 <nav data-related-guides aria-label="Related CSV guides" style="max-width:760px;margin:24px auto;padding:0 16px;font-size:.95rem"><h2 style="font-size:1.05rem">Related CSV guides</h2><ul><li><a href="add-calculated-column-to-csv.html">Add a calculated column to a CSV</a></li><li><a href="add-percentage-column-csv.html">Add a percentage or tax column to a CSV</a></li><li><a href="add-prefix-to-csv-column.html">Add a prefix or suffix to a CSV column</a></li></ul></nav>
+
+<script>
+/* ROW-NUMBERS-START */
+var MicroCsvRowNumbers = (function () {
+  function detectDelimiter(text) {
+    var first = text.split(/\r\n|\r|\n/)[0] || '', counts = {',':0,';':0,'\t':0,'|':0}, q = false;
+    for (var i = 0; i < first.length; i++) {
+      var c = first[i];
+      if (c === '"') { if (q && first[i+1] === '"') i++; else q = !q; }
+      else if (!q && counts.hasOwnProperty(c)) counts[c]++;
+    }
+    var best = ',', bestN = 0;
+    [',',';','\t','|'].forEach(function (d) { if (counts[d] > bestN) { best = d; bestN = counts[d]; } });
+    return best;
+  }
+  function parse(text, delim) {
+    var rows = [], row = [], cell = '', q = false, unclosed = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i+1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += c;
+    }
+    if (q) unclosed = true;
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return { rows: rows, unclosed: unclosed };
+  }
+  function esc(v, delim) {
+    v = String(v == null ? '' : v);
+    return (v.indexOf(delim) >= 0 || v.indexOf('"') >= 0 || /[\r\n]/.test(v) || /^\s|\s$/.test(v))
+      ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function addRowNumbers(text, opts) {
+    opts = opts || {};
+    var warnings = [], stats = { rows: 0, numbered: 0, blankSkipped: 0, delimiter: ',', newName: '', first: '', last: '' };
+    text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!text.trim()) { warnings.push('Paste some CSV first.'); return { output: '', warnings: warnings, stats: stats }; }
+    var start = opts.start == null || opts.start === '' ? 1 : Number(opts.start);
+    var step = opts.step == null || opts.step === '' ? 1 : Number(opts.step);
+    var pad = opts.pad == null || opts.pad === '' ? 0 : Number(opts.pad);
+    if (!isFinite(start) || Math.floor(start) !== start) { warnings.push('Start must be a whole number.'); return { output: '', warnings: warnings, stats: stats }; }
+    if (!isFinite(step) || Math.floor(step) !== step || step === 0) { warnings.push('Step must be a non-zero whole number.'); return { output: '', warnings: warnings, stats: stats }; }
+    if (!isFinite(pad) || Math.floor(pad) !== pad || pad < 0 || pad > 12) { warnings.push('Zero-pad width must be a whole number from 0 to 12.'); return { output: '', warnings: warnings, stats: stats }; }
+    var delim = detectDelimiter(text); stats.delimiter = delim;
+    var parsed = parse(text, delim), rows = parsed.rows;
+    if (parsed.unclosed) warnings.push('A quoted cell is never closed; the rest of the file was read as one cell.');
+    while (rows.length && rows[rows.length-1].length === 1 && rows[rows.length-1][0] === '') rows.pop();
+    if (!rows.length) { warnings.push('No rows found.'); return { output: '', warnings: warnings, stats: stats }; }
+    var width = 0; rows.forEach(function (r) { width = Math.max(width, r.length); });
+    var ragged = 0;
+    rows.forEach(function (r) { if (r.length < width) { ragged++; while (r.length < width) r.push(''); } });
+    if (ragged) warnings.push(ragged + ' ragged row(s) padded with empty cells so columns stay aligned.');
+    var header = opts.header !== false;
+    var headers = header ? rows[0].slice() : null;
+    var data = header ? rows.slice(1) : rows;
+    var baseName = String(opts.newName || '').trim() || 'row_id';
+    var newName = baseName;
+    if (header) {
+      var taken = {}; headers.forEach(function (h) { taken[h] = true; });
+      var suffix = 1;
+      while (taken[newName]) { suffix++; newName = baseName + '_' + suffix; }
+      if (newName !== baseName) warnings.push('A column named "' + baseName + '" already exists, so the number column is called "' + newName + '". The existing column is kept untouched.');
+    }
+    stats.newName = newName;
+    var prefix = opts.prefix == null ? '' : String(opts.prefix);
+    var position = opts.position === 'last' ? 'last' : 'first';
+    var skipBlank = opts.skipBlank === true;
+    function format(n) {
+      var neg = n < 0, digits = String(Math.abs(n));
+      while (digits.length < pad) digits = '0' + digits;
+      return prefix + (neg ? '-' : '') + digits;
+    }
+    var next = start;
+    var outRows = data.map(function (row) {
+      var blank = row.every(function (v) { return String(v).trim() === ''; });
+      var label = '';
+      if (blank && skipBlank) { stats.blankSkipped++; }
+      else {
+        label = format(next); next += step; stats.numbered++;
+        if (stats.first === '') stats.first = label;
+        stats.last = label;
+      }
+      return position === 'last' ? row.concat([label]) : [label].concat(row);
+    });
+    stats.rows = data.length;
+    if (stats.blankSkipped) warnings.push(stats.blankSkipped + ' fully blank row(s) left unnumbered and not counted, so the sequence has no gap there.');
+    if (!data.length) warnings.push('Only a header row was found; there are no data rows to number.');
+    var all = header
+      ? [(position === 'last' ? headers.concat([newName]) : [newName].concat(headers))].concat(outRows)
+      : outRows;
+    var lines = all.map(function (r) { return r.map(function (v) { return esc(v, delim); }).join(delim); });
+    return { output: lines.join('\n') + '\n', warnings: warnings, stats: stats };
+  }
+  return { addRowNumbers: addRowNumbers };
+})();
+/* ROW-NUMBERS-END */
+(function () {
+  var root = document.querySelector('[data-row-numbers]');
+  if (!root) return;
+  function q(sel) { return root.querySelector(sel); }
+  var input = q('[data-rn-input]'), output = q('[data-rn-output]'), status = q('[data-rn-status]');
+  function run() {
+    var res = MicroCsvRowNumbers.addRowNumbers(input.value, {
+      newName: q('[data-rn-name]').value,
+      start: q('[data-rn-start]').value,
+      step: q('[data-rn-step]').value,
+      pad: q('[data-rn-pad]').value,
+      prefix: q('[data-rn-prefix]').value,
+      position: q('[data-rn-position]').value,
+      header: q('[data-rn-header]').checked,
+      skipBlank: q('[data-rn-skip-blank]').checked
+    });
+    output.value = res.output;
+    var msg = res.output
+      ? 'Numbered ' + res.stats.numbered + ' of ' + res.stats.rows + ' data row(s)' +
+        (res.stats.numbered ? ' from ' + res.stats.first + ' to ' + res.stats.last : '') +
+        ' in column "' + res.stats.newName + '".'
+      : 'Nothing numbered yet.';
+    status.textContent = [msg].concat(res.warnings).join(' ');
+  }
+  q('[data-rn-run]').addEventListener('click', run);
+  q('[data-rn-file]').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { status.textContent = 'That file is over 5 MB; paste a smaller slice or split it first.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result || ''); run(); };
+    reader.readAsText(f);
+  });
+  q('[data-rn-download]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Add row numbers first, then download.'; return; }
+    var blob = new Blob([output.value], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'numbered-rows.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  q('[data-rn-copy]').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Add row numbers first, then copy.'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied the numbered CSV.'; });
+    } else { output.select(); document.execCommand('copy'); status.textContent = 'Copied the numbered CSV.'; }
+  });
+})();
+</script>
 </body>
 </html>
