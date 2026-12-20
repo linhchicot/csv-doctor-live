@@ -10,6 +10,9 @@
 - [Free website uptime, SSL & security header checker](https://csv.mybug.dev/website-uptime-ssl-checker.html): instant one-shot check of a public site — HTTP status, latency, redirects, SSL days left, security headers; lead-in to SiteWatch monitoring.
 - [Python Automation Toolkits — CSV Cleanup, 30 Recipes & AI Memory | CSV Doctor](https://csv.mybug.dev/products.html): Four offline-first toolkits ($19–$39, one-time) plus SiteWatch monitoring: $15 pilot or $29/month Starter. CSV cleanup, AI memory, 30 Python recipes.
 - [Spreadsheet Rescue — Done-for-You CSV & Excel Cleanup $39–$149 | CSV Doctor](https://csv.mybug.dev/spreadsheet-rescue.html): Done-for-you spreadsheet rescue by Lính Chí Cốt: duplicates, mixed dates and broken amounts cleaned with a change log and rejected-rows report. $39–$149.
+- [About — CSV Doctor by Cat Dev](https://csv.mybug.dev/about.html): Who builds the free in-browser CSV tools, SiteWatch monitoring and paid developer kits.
+- [Privacy — CSV Doctor by Cat Dev](https://csv.mybug.dev/privacy.html): CSV tools run locally in your browser; files are not uploaded to a server.
+- [Terms — CSV Doctor by Cat Dev](https://csv.mybug.dev/terms.html): Terms of use for the free CSV Doctor tools and Cat Dev paid products.
 
 ## Products (Gumroad)
 
