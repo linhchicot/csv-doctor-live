@@ -77,8 +77,13 @@ const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const f of htmlFiles) {
   const html = fs.readFileSync(path.join(root, f), 'utf8');
   check('no github.io link: ' + f, !html.includes('github.io'));
-  check('og:image present: ' + f, html.includes('property="og:image" content="' + BASE + '/og-image.png"'));
-  check('twitter:image present: ' + f, html.includes('name="twitter:image" content="' + BASE + '/og-image.png"'));
+  // sitewatch landing carries its own sample-report cover (gen15, deployed);
+  // every other page uses the generic og image. Either way the asset must
+  // exist in the repo root so the social preview cannot 404.
+  const ogFile = f === 'sitewatch.html' ? 'sitewatch-sample-cover-og.png' : 'og-image.png';
+  check('og:image present: ' + f, html.includes('property="og:image" content="' + BASE + '/' + ogFile + '"'));
+  check('twitter:image present: ' + f, html.includes('name="twitter:image" content="' + BASE + '/' + ogFile + '"'));
+  check('og:image asset exists: ' + f, fs.existsSync(path.join(root, ogFile)));
   check('favicon present: ' + f, html.includes('rel="icon" href="/favicon.svg"'));
   // every page carries parseable schema.org JSON-LD (WebApplication on
   // index + tools/, FAQPage/WebPage on guides) so search engines get a
