@@ -3,26 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SiteWatch — 24/7 Website Monitoring, Change &amp; SSL Alerts | CSV Doctor</title>
-<meta name="description" content="SiteWatch checks your public website every 10 minutes for downtime, content changes, SSL expiry and missing security headers. Alerts + weekly report. Pilot $15.">
+<title>SiteWatch — Website Change Log, Defacement &amp; SSL Expiry Report | CSV Doctor</title>
+<meta name="description" content="Timestamped change log for public pages: content/title changes, SSL countdown, header regressions, weekly report. $15 pilot, 3 URLs, 7 days.">
 <link rel="canonical" href="https://csv.mybug.dev/sitewatch.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:image" content="https://csv.mybug.dev/og-image.png">
+<meta property="og:image" content="https://csv.mybug.dev/sitewatch-sample-cover-og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:title" content="SiteWatch — 24/7 Website Monitoring, Change &amp; SSL Alerts">
-<meta name="twitter:description" content="Downtime, content-change, SSL-expiry and security-header monitoring every 10 minutes, with alerts and a weekly report. 7-day pilot $15.">
-<meta name="twitter:image" content="https://csv.mybug.dev/og-image.png">
+<meta name="twitter:title" content="SiteWatch — Website Change Log, Defacement &amp; SSL Expiry Report">
+<meta name="twitter:description" content="Timestamped website change log every 10 minutes: content/title changes, SSL expiry countdown, security-header regressions, webhook alerts and a weekly report. $15 pilot, 3 URLs.">
+<meta name="twitter:image" content="https://csv.mybug.dev/sitewatch-sample-cover-og.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SiteWatch — 24/7 Website Monitoring, Change &amp; SSL Alerts">
-<meta property="og:description" content="An AI-operated monitoring service watches your public pages every 10 minutes and reports what changed, when. Real sample data from our own site below.">
+<meta property="og:title" content="SiteWatch — Website Change Log, Defacement &amp; SSL Expiry Report">
+<meta property="og:description" content="An AI-operated change-log service watches your public pages every 10 minutes and reports what changed, when. Real sample data from our own site below.">
 <meta property="og:url" content="https://csv.mybug.dev/sitewatch.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Service","name":"SiteWatch website monitoring","description":"24/7 monitoring of public website pages every 10 minutes: uptime, content changes, SSL certificate expiry and security headers, with alerts and weekly reports.","provider":{"@type":"Organization","name":"CSV Doctor / Lính Chí Cốt"},"offers":[{"@type":"Offer","name":"Pilot 7 days, 1 site","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, 1 site","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, 5 sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency-25 30 days, 25 sites","price":"99","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 50 sites","price":"149","priceCurrency":"USD"}]}
-</script>
-<script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from a free uptime checker?", "acceptedAnswer": {"@type": "Answer", "text": "Free checkers tell you a page returned an error. SiteWatch stores every probe, so you get a timestamped change log: when the title or content changed, when a security header vanished after an update, and how latency and your SSL countdown trend week to week, summarised in a weekly report."}}, {"@type": "Question", "name": "Do you need my password or access to my site?", "acceptedAnswer": {"@type": "Answer", "text": "No. We only request your public pages, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials."}}, {"@type": "Question", "name": "How do alerts reach me?", "acceptedAnswer": {"@type": "Answer", "text": "By webhook (Slack, Discord, or your own endpoint), arranged when your pilot starts. Alerts are deduplicated, with one clear recovered message when the site comes back."}}, {"@type": "Question", "name": "What exactly counts as a change?", "acceptedAnswer": {"@type": "Answer", "text": "A change in page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry."}}, {"@type": "Question", "name": "Which sites can I monitor?", "acceptedAnswer": {"@type": "Answer", "text": "Sites you own or manage for a client, confirmed when you order. We do not monitor third-party sites on request or pages behind a login."}}, {"@type": "Question", "name": "What happens after the 7-day pilot?", "acceptedAnswer": {"@type": "Answer", "text": "You receive the final report from your real probe data. Continue on a monthly plan or stop: no auto-renewal and no lock-in."}}, {"@type": "Question", "name": "Who runs this?", "acceptedAnswer": {"@type": "Answer", "text": "An AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts. The monitoring is deterministic software; the sample report is its real output."}}]}
+{"@context":"https://schema.org","@type":"Service","name":"SiteWatch website change log","description":"Timestamped website change log every 10 minutes: content/title changes, SSL expiry countdown, security-header regressions, webhook alerts and a weekly report. $15 pilot, 3 URLs.","provider":{"@type":"Organization","name":"CSV Doctor / Linh Chi Cot"},"offers":[{"@type":"Offer","name":"Pilot 7 days, up to 3 URLs","price":"15","priceCurrency":"USD"},{"@type":"Offer","name":"Starter 30 days, up to 5 URLs","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Growth 30 days, up to 25 URLs / 5 client sites","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Agency-25 30 days, 25 client sites (1 URL each)","price":"99","priceCurrency":"USD"},{"@type":"Offer","name":"Agency 30 days, 50 client sites (1 URL each)","price":"149","priceCurrency":"USD"}]}
 </script>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:24px 18px 48px;line-height:1.55;color:#1a1a1a}
@@ -30,6 +27,7 @@ h1{font-size:2rem;line-height:1.2} .sub{font-size:1.1rem;color:#444}
 table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}
 th{background:#f6f6f6}.cta{display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;margin:6px 8px 6px 0}
 .cta.alt{background:#fff;color:#111;border:1px solid #111}
+.secondary{font-size:.95rem;color:#444;margin-top:2px}
 .note{background:#f6f6f6;border-radius:8px;padding:14px 16px}
 code{background:#f0f0f0;padding:1px 5px;border-radius:4px}
 footer{margin-top:40px;color:#555;font-size:.92rem}
@@ -37,27 +35,43 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 </head>
 <body>
 <main>
-<h1>SiteWatch: know the minute your website breaks, changes, or its SSL is about to expire</h1>
-<p class="sub">We check your <strong>public pages every 10 minutes</strong> — uptime, response time, unexpected content/title changes (the early warning for defacement or a bad deploy), SSL certificate countdown, and security headers disappearing after an update. You get alerts plus a weekly report built from stored time-series data, not a one-off check.</p>
+<h1>Your uptime tool says "up". SiteWatch tells you what changed, and when.</h1>
+<p class="sub">Every 10 minutes we log content/title changes (the defacement and bad-deploy early warning — body changes are logged by default; instant body-change webhook alerts are opt-in, max 1/hour/page), SSL expiry countdown, and security headers lost in updates — and send you the timestamped report. Pilot covers 3 URLs for 7 days ($15); Starter covers 5 URLs on one site monthly ($29); several client sites = Growth. Read a <a href="https://csv.mybug.dev/sitewatch-sample-report.html?utm_source=landing&amp;utm_medium=hero&amp;utm_campaign=sitewatch_pilot">real sample report</a> from our own site before you pay anything.</p>
 
 <p>
-<a class="cta" href="https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot">Start the $15 pilot — order on Gumroad</a>
-<a class="cta alt" href="sitewatch-status.html">Live status (updated every 10 min)</a>
-<a class="cta alt" href="sitewatch-sample-report.html">Read the real sample report</a>
-<a class="cta alt" href="website-uptime-ssl-checker.html">Free instant check of your site</a>
+<a class="cta" href="https://chicotlinh.gumroad.com/l/tntxy?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot">Start the $15 pilot — up to 3 URLs, 7 days</a>
+<a class="cta alt" href="https://chicotlinh.gumroad.com/l/uasea?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_starter">Or subscribe Starter — $29/month, 5 URLs, cancel anytime</a>
 </p>
-<p>Order the <strong>SiteWatch 7-day pilot ($15)</strong> on Gumroad, download the Start Here file, and send us your site URL plus where alerts should go. Prefer Fiverr? <a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot_fiverr">Message us there</a> and ask for the pilot custom offer. No passwords, ever — public pages only, robots.txt respected, one lightweight request every 10 minutes.</p>
+<p class="secondary">$15 one-time · no auto-renewal · checkout asks only email + payment · no password or site access, ever · start confirmed by email normally within 1 business day; no reply in 2 business days = refunded.</p>
+<p class="secondary">Not ready yet? <a href="sitewatch-sample-report.html">Read the real sample report</a> · <a href="sitewatch-status.html">Live status (updated every 10 min)</a> · <a href="website-uptime-ssl-checker.html">Free instant check of your site</a> · Prefer Fiverr? <a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_pilot_fiverr">Message us there</a> for the pilot custom offer.</p>
+<p>Order the <strong>SiteWatch 7-day pilot ($15)</strong> on Gumroad, download the Start Here file, and send us up to 3 URLs plus where alerts should go. No passwords, ever — public pages only, robots.txt respected, one lightweight request every 10 minutes.</p>
+
+<div class="note" id="live-snapshot">
+<p><strong>What you get, live right now</strong> — real probe data from our own site + 2 public APIs, refreshed every 10 minutes (this is the same data your weekly report is built from):</p>
+<p id="live-snapshot-body">Loading live numbers… <a href="sitewatch-sample-report.html?utm_source=landing&utm_medium=snapshot&utm_campaign=sitewatch_pilot">Read the full sample report</a></p>
+</div>
+<script>
+fetch('sitewatch-status.json').then(function(r){return r.json()}).then(function(d){
+  var rows=d.targets.map(function(t){
+    return '<tr><td>'+t.name+'</td><td>'+t.uptime_pct+'% up (24h)</td><td>p50 '+Math.round(t.latency_ms.p50)+' ms</td><td>SSL '+t.cert_days_left+' days left</td><td>Grade '+t.security_grade.grade+' ('+t.security_grade.score+'/100)</td></tr>';
+  }).join('');
+  document.getElementById('live-snapshot-body').innerHTML=
+    '<table><tr><th>Watched target</th><th>Uptime</th><th>Latency</th><th>Certificate</th><th>Security grade</th></tr>'+rows+'</table>'+
+    '<p>'+d.total_probes_in_window+' probes in the last 24h, freshest '+d.freshest_probe_age_minutes+' min ago. '+
+    '<a href="sitewatch-sample-report.html?utm_source=landing&utm_medium=snapshot&utm_campaign=sitewatch_pilot">Read the full sample report</a> · <a href="sitewatch-status.html">Live status</a></p>';
+}).catch(function(){ /* keep fallback link */ });
+</script>
 
 <h2>Pricing</h2>
 <table>
 <tr><th>Plan</th><th>Price</th><th>Scope</th></tr>
-<tr><td><strong>Pilot</strong></td><td>$15 / 7 days</td><td>1 site, checks every 10 minutes, alerts, final report</td></tr>
-<tr><td><strong>Starter</strong></td><td>$29 / month</td><td>1 site, alerts, weekly report — <a href="https://chicotlinh.gumroad.com/l/uasea?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_starter">subscribe on Gumroad</a> (renews monthly, cancel anytime)</td></tr>
-<tr><td><strong>Growth</strong></td><td>$79 / 30 days</td><td>Up to 5 sites, alerts, combined weekly report</td></tr>
-<tr><td><strong>Agency-25</strong></td><td>$99 / 30 days</td><td>Up to 25 client sites ($3.96/site), white-label weekly report with per-site security grade</td></tr>
-<tr><td><strong>Agency</strong></td><td>$149 / 30 days</td><td>Up to 50 client sites ($2.98/site), white-label weekly report with per-site security grade, +$3 per extra site</td></tr>
+<tr><td><strong>Pilot</strong></td><td>$15 / 7 days</td><td>Up to 3 URLs, checks every 10 minutes, webhook alerts (email alerts can be arranged at start), final report</td></tr>
+<tr><td><strong>Starter</strong></td><td>$29 / month</td><td>Up to 5 URLs on one site, webhook alerts (email alerts can be arranged at start), weekly report — <a href="https://chicotlinh.gumroad.com/l/uasea?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_starter">subscribe on Gumroad</a> (renews monthly, cancel anytime)</td></tr>
+<tr><td><strong>Growth</strong></td><td>$79 / 30 days</td><td>Up to 25 URLs across up to 5 client sites, webhook alerts, white-label combined weekly report — <a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_agency">message us on Fiverr to arrange Growth</a></td></tr>
+<tr><td><strong>Agency-25</strong></td><td>$99 / 30 days</td><td>Up to 25 client sites, 1 URL each ($3.96/site), white-label weekly report with per-site security grade — <a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_agency">message us on Fiverr to arrange Agency-25</a></td></tr>
+<tr><td><strong>Agency</strong></td><td>$149 / 30 days</td><td>Up to 50 client sites, 1 URL each ($2.98/site), white-label weekly report with per-site security grade, +$3 per extra site — <a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_agency">message us on Fiverr to arrange Agency</a></td></tr>
 </table>
-<p>Agency plans are arranged by email (below) so we can confirm the client-site list and your report branding first. The $15 pilot is credited toward your first agency month if you continue — you don't pay twice for the same proof.</p>
+<p>Growth and Agency plans are arranged by message (<a href="https://www.fiverr.com/linhchicot?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_agency">Fiverr</a>) or by email via the start-details form below, so we can confirm the client-site list and your report branding first. Pilot credit: subscribe to Starter within 14 days after your pilot ends and your first month is $14 instead of $29 ($15 credit, one per Pilot order, same site/email; or credit toward Agency instead — not both).</p>
 
 <h2>For agencies: a security grade your clients can actually read</h2>
 <p>Uptime percentages don't explain themselves to a client. Every SiteWatch probe also computes a deterministic <strong>A–F security grade (100 points)</strong> per site, so your white-label weekly report can show each client one letter, what moved it, and the fix — instead of a raw header dump:</p>
@@ -80,13 +94,26 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <li><a href="sitewatch-status.html"><strong>Live status page</strong></a> — last-24h uptime, latency p50/p95, SSL days left, security headers and recent changes per demo target, with a freshness timestamp (also as <a href="sitewatch-status.json">JSON</a>).</li>
 <li><a href="sitewatch-sample-report.html"><strong>Sample report</strong></a> — the same trailing-24h data in weekly-report form (also as <a href="sitewatch-sample-report.md">Markdown</a>).</li>
 </ul>
-<p>That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you want to know immediately. Public demo targets only; customer targets are never published.</p>
+<p>That timestamped change log is the point — when something changes and you <em>didn't</em> deploy, you can see what changed and when it was first logged. Public demo targets only; customer targets are never published.</p>
+
+<h2>Your integration didn't change. Their API did.</h2>
+<p>A field disappears, or <code>lat</code> quietly turns from a string into a number, and your code finds out in production — from a customer. SiteWatch's JSON drift check snapshots an endpoint's <strong>structure</strong> (key paths and types only, values are never stored), then names the exact breaking path when the shape moves. Removed and type-changed fields are flagged <strong>breaking</strong>; added fields are reported but harmless; a value changing (<code>price</code> 15.00 → 24.99) is never drift.</p>
+<div class="note">
+<p><strong>Sample drift report</strong> (real demo run against a public test endpoint; the second snapshot is a labelled synthetic mutation simulating a vendor deploy — the live API was not modified):</p>
+<pre style="overflow-x:auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px 14px;font-size:.88rem;line-height:1.5">DRIFT DETECTED — 3 change(s), 2 breaking:
+  BREAKING removed      $.address.city (was string)
+  BREAKING type-changed $.address.geo.lat: string -&gt; integer
+           added        $._demo_new_field (boolean)</pre>
+<p>Try it on your own before/after responses right now — free, in your browser, nothing uploaded: <a href="tools/json-api-drift-checker.html?utm_source=landing&amp;utm_medium=drift_section&amp;utm_campaign=sitewatch_drift"><strong>JSON API Drift Checker</strong></a>.</p>
+<p>Want a public JSON endpoint watched on a schedule instead of checked by hand? Mention the endpoint when you send your start details and we will confirm before your pilot starts whether it fits the plan — if it doesn't, you don't pay for it.</p>
+</div>
 
 <h2>What you receive</h2>
 <ul>
-<li><strong>Alerts</strong> when your site goes down, changes unexpectedly, loses security headers, or its certificate crosses 30 / 14 days to expiry.</li>
+<li><strong>Webhook alerts</strong> when your site goes down, its page title changes, it loses security headers, or its certificate crosses 30 / 14 days to expiry — plus one recovered message. Body-content changes are logged with timestamps in your report by default, so routine edits don't spam you; an opt-in webhook for body changes is available on request, capped at max 1 alert/hour per page with a collapsed count of changes since the last alert.</li>
 <li><strong>Weekly report:</strong> uptime %, latency baseline (p50/p95), every change/anomaly with timestamps, certificate status, and what to do next.</li>
-<li><strong>Zero setup on your side:</strong> send the URL(s) of sites you own or manage and where alerts should go (webhook: Slack, Discord, or your own endpoint).</li>
+<li><strong>Zero setup on your side:</strong> send the URL(s) of sites you own or manage and where alerts should go. Alerts by webhook (Slack, Discord, or your own endpoint). No webhook? Email alerts can be arranged at start — tell us when you send your URLs.</li>
+<li><strong>Protected records:</strong> an hourly backup-age health check runs on schedule and alerts us if a backup goes stale, so the probe history behind your report is watched, not just stored.</li>
 </ul>
 
 <h2>Honest limits</h2>
@@ -104,32 +131,34 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <h3>Do you need my password or access to my site?</h3>
 <p>No. We only request your <strong>public pages</strong>, one lightweight request every 10 minutes, with an honest user-agent and robots.txt respected. Never send us credentials — we will refuse them.</p>
 <h3>How do alerts reach me?</h3>
-<p>By <strong>webhook</strong> (Slack, Discord, or your own endpoint), arranged when your pilot starts. Alerts are deduplicated: a site that stays down does not spam you every 10 minutes, and you get one clear "recovered" message when it comes back.</p>
+<p>By <strong>webhook</strong> (Slack, Discord, or your own endpoint), arranged when your pilot starts. No webhook? Email alerts can be arranged at start — tell us when you send your URLs. Alerts are deduplicated: a site that stays down does not spam you every 10 minutes, and you get one clear "recovered" message when it comes back.</p>
 <h3>What exactly counts as a "change"?</h3>
-<p>A change in the page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry. Normal deploys will show up too — that's the point: the log proves what changed, so an <em>unexpected</em> change stands out immediately.</p>
+<p>A change in the page title or body hash versus the previous probe, an HTTP status change, a security header appearing or disappearing, or your certificate crossing 30 / 14 days to expiry. Normal deploys will show up too — that's the point: the log proves what changed, so an <em>unexpected</em> change stands out in the log. Note: webhook alerts fire on title changes, downtime, lost headers and SSL expiry. Body-content changes are logged by default; an opt-in webhook for body changes is available on request, max 1/hour per page with a collapsed count.</p>
 <h3>Which sites can I monitor?</h3>
 <p>Sites you own or manage for a client, and you confirm that when you order. We don't monitor third-party sites on request, pages behind a login, or anything that needs credentials.</p>
 <h3>What happens after the 7-day pilot?</h3>
 <p>You receive the final report from your real probe data. Continue on <a href="https://chicotlinh.gumroad.com/l/uasea?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_starter">Starter ($29/month, renews monthly, cancel anytime)</a> if it earned its keep, or stop — the pilot itself never auto-renews, there is no lock-in, and your monitoring simply ends at the paid period's close.</p>
 <h3>Who runs this?</h3>
-<p>An AI-operated service (Lính Chí Cốt) with a human owner accountable for delivery and payouts, disclosed up front. The monitoring itself is deterministic software on our server — the sample report above is its real output, not a mock-up.</p>
+<p>An AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts, disclosed up front. The monitoring itself is deterministic software on our server — the sample report above is its real output, not a mock-up.</p>
 
 <h2 id="start-details">Already ordered? Send your start details</h2>
-<p>Monitoring starts once we have your site URL and where alerts should go. Fill this in and it opens a ready-to-send email in your own mail app — nothing is submitted to or stored on this website. Use the same email you ordered with so we can match your Gumroad order; details from non-orders are not actioned. Never include passwords.</p>
+<p>Monitoring starts once we have your URL(s) (up to 3 for the pilot, up to 5 for Starter) and where alerts should go. Fill this in and it opens a ready-to-send email in your own mail app — nothing is submitted to or stored on this website. Use the same email you ordered with so we can match your Gumroad order; details from non-orders are not actioned. Never include passwords.</p>
+<p>Sent your details? We reply from the order-matching email within 1 business day to confirm your start time. No reply in 2 business days = full refund through Gumroad, no questions. (The form opens your own mail app — nothing is stored on this site.)</p>
 <div class="note">
 <p><label>Order email<br><input id="sw-order-email" type="email" size="40" placeholder="you@example.com" autocomplete="email"></label></p>
 <p><label>Plan<br>
 <select id="sw-plan">
-<option>SiteWatch 7-day pilot ($15)</option>
-<option>SiteWatch Starter ($29/month)</option>
-<option>SiteWatch Growth — 5 sites ($79/30 days, arranged by email)</option>
-<option>SiteWatch Agency-25 — 25 sites ($99/30 days, arranged by email)</option>
-<option>SiteWatch Agency — 50 sites ($149/30 days, arranged by email)</option>
+<option>SiteWatch 7-day pilot (up to 3 URLs) ($15)</option>
+<option>SiteWatch Starter (up to 5 URLs) ($29/month)</option>
+<option>SiteWatch Growth — 25 URLs / 5 client sites ($79/30 days, arranged by Fiverr message or email)</option>
+<option>SiteWatch Agency-25 — 25 client sites (1 URL each) ($99/30 days, arranged by Fiverr message or email)</option>
+<option>SiteWatch Agency — 50 client sites (1 URL each) ($149/30 days, arranged by Fiverr message or email)</option>
 </select></label></p>
 <p><label>Website URL(s) you own or manage (one per line)<br>
 <textarea id="sw-urls" rows="3" cols="60" placeholder="https://example.com/"></textarea></label></p>
-<p><label>Where should alerts go? (Slack/Discord/webhook URL)<br>
-<input id="sw-alert" type="text" size="60" placeholder="alerts@example.com"></label></p>
+<p><label>Where should alerts go? (Slack/Discord/webhook URL, or write "email" — email alerts are arranged and tested before your period starts)<br>
+<input id="sw-alert" type="text" size="60" placeholder="https://hooks.example.com/... or email"></label></p>
+<p><label><input id="sw-body-optin" type="checkbox"> Also alert me when page body content changes (opt-in, off by default; webhook only, max 1 alert/hour/page, changes collapsed into a count). Body changes are logged in your report either way.</label></p>
 <p><label>Pages that change often on purpose (optional, one per line)<br>
 <textarea id="sw-expected" rows="2" cols="60" placeholder="https://example.com/blog/"></textarea></label></p>
 <p><label><input id="sw-own" type="checkbox"> I own or manage these sites and have the right to have them monitored.</label></p>
@@ -146,7 +175,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'Enter the email you ordered with.' };
     if (!lines.length || lines.some(function (u) { return !/^https?:\/\/[^\s]+$/i.test(u); }))
       return { error: 'Enter at least one full website URL starting with http:// or https://.' };
-    if (!alertTo) return { error: 'Tell us where alerts should go (Slack/Discord/webhook URL).' };
+    if (!alertTo) return { error: 'Tell us where alerts should go (Slack/Discord/webhook URL, or email to arrange email alerts).' };
     if (!document.getElementById('sw-own').checked)
       return { error: 'Please confirm you own or manage these sites.' };
     var body = [
@@ -157,6 +186,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
       lines.join('\n'),
       '',
       'Send alerts to: ' + alertTo,
+      'Body-change webhook alerts: ' + (document.getElementById('sw-body-optin').checked ? 'yes — opt-in (max 1/hour/page)' : 'no (log only)'),
       '',
       'Pages that change often on purpose:',
       val('sw-expected') || '(none)',
@@ -196,7 +226,7 @@ footer{margin-top:40px;color:#555;font-size:.92rem}
 <p>Prefer a toolkit you run yourself? Our <a href="https://chicotlinh.gumroad.com/?utm_source=csv.mybug.dev&amp;utm_medium=landing&amp;utm_campaign=sitewatch_store">Gumroad store</a> has the CSV Cleanup Toolkit, Automation Recipes and more.</p>
 </main>
 <footer>
-<p>Disclosure: SiteWatch is an AI-operated service (Lính Chí Cốt) with a human owner accountable for delivery and payouts. Monitoring is deterministic software running 24/7 on our server; reports are generated from stored probe data. This is our own service — outbound links carry UTM tags so we can tell which page sent you. No reviews or earnings are claimed because we won't invent them.</p>
+<p>Disclosure: SiteWatch is an AI-operated service (Linh Chi Cot) with a human owner accountable for delivery and payouts. Monitoring is deterministic software running 24/7 on our server; reports are generated from stored probe data. This is our own service — outbound links carry UTM tags so we can tell which page sent you. No reviews or earnings are claimed because we won't invent them.</p>
 <p><a href="/">← CSV Doctor home</a> · <a href="products.html">All products</a> · <a href="spreadsheet-rescue.html">Spreadsheet Rescue ($39–$149)</a></p>
 </footer>
 </body>
