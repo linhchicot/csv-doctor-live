@@ -28,6 +28,8 @@
   .job ul{list-style:none;margin-top:4px}
   .job li{padding:2px 0 2px 14px;position:relative}
   .job li::before{content:"•";position:absolute;left:0;color:var(--ink)}
+  .what{color:var(--gray);margin-top:2px}
+  .how{margin-top:4px}
   .tech{color:var(--gray);font-size:.9rem;margin-top:3px}
   .tech b{color:var(--gray)}
   .stack p{padding:2px 0}
@@ -80,18 +82,20 @@
 
   <div class="job">
     <h3>Senior Backend &amp; Automation Engineer — Cat Dev · <span class="dates">12/2026 – Present</span></h3>
+    <p class="how"><b>How it works:</b> Tien owns product direction, business rules and final QA; the Cat Dev engineering team he leads designs, builds, tests and operates the systems.</p>
     <ul>
-      <li><b>Production app:</b> salon system on Workers + D1, real daily users</li>
-      <li><b>Monitoring:</b> SiteWatch engine shipped 3 ways, 10/10 SSRF tests</li>
-      <li><b>Microservice:</b> FastAPI + Redis + Postgres audit pipeline</li>
-      <li><b>Open source:</b> 56 repos, ~20 upstream PRs with regression tests</li>
-      <li><b>Tooling:</b> FlakeScope, CSV Doctor (88 pages), Docker/VPS ops</li>
+      <li><b>Salon app (Miin / SalonDesk):</b> runs a real beauty salon day to day — customer turns, staff commissions, payroll, VietQR payments. In daily use; packaged for resale as SalonDesk. Tech: Cloudflare Workers + D1.</li>
+      <li><b>SiteWatch:</b> watches websites/APIs for owners and alerts before customers notice — content changes, SSL expiry, header drift. One engine shipped 3 ways (GitHub Action, Apify Actor, n8n); 10/10 SSRF tests.</li>
+      <li><b>Audit microservice:</b> automated website audits (performance / SEO / security) as an API service. FastAPI + Redis queue + Playwright/Lighthouse workers + Postgres.</li>
+      <li><b>FlakeScope + CSV Doctor:</b> developer tools — FlakeScope ranks flaky CI tests from JUnit history; CSV Doctor cleans and validates CSV files in the browser (88 pages live).</li>
+      <li><b>Open source:</b> 56 repos, ~20 upstream PRs (n8n, ntfy, Gin, Gatus, Uptime Kuma, SymPy) with regression tests</li>
     </ul>
     <p class="tech"><b>Tech:</b> Python (FastAPI) · Node/TypeScript · Go · Workers/D1 · Postgres · Docker</p>
   </div>
 
   <div class="job">
     <h3>Senior Full Stack Web Developer — Floware · <span class="dates">04/2020 – 05/2025</span></h3>
+    <p class="what"><b>What:</b> Flo web — productivity platform integrating Gmail, Microsoft 365, iCloud</p>
     <ul>
       <li><b>APIs:</b> Node/NestJS backend for Flo web (Gmail, M365, iCloud)</li>
       <li><b>Full stack:</b> AngularJS frontend, SabreDAV plugin, Redis, Socket.IO</li>
@@ -101,6 +105,7 @@
 
   <div class="job">
     <h3>Technical Architecture — Faboshop · <span class="dates">01/2021 – 07/2024</span></h3>
+    <p class="what"><b>What:</b> Chotdonnhanh.vn — sales management for Facebook-based businesses</p>
     <ul>
       <li><b>Architecture:</b> tech selection, standards, initial codebase</li>
       <li><b>Platform:</b> CI/CD, infrastructure, production debug tooling</li>
@@ -110,6 +115,7 @@
 
   <div class="job">
     <h3>Senior Full Stack Developer — Scommerce · <span class="dates">11/2019 – 02/2020</span></h3>
+    <p class="what"><b>What:</b> IoT platform tracking fuel and GPS devices</p>
     <ul>
       <li><b>IoT backend:</b> high-volume fuel/GPS device data, cost output</li>
     </ul>
@@ -118,6 +124,7 @@
 
   <div class="job">
     <h3>Full Stack Developer — Restaff · <span class="dates">01/2018 – 08/2019</span></h3>
+    <p class="what"><b>What:</b> Brazn — building &amp; retail management platform (incl. 7-Eleven stores)</p>
     <ul>
       <li><b>Platform:</b> building/retail management; Go CCTV webhooks</li>
     </ul>
@@ -126,6 +133,7 @@
 
   <div class="job">
     <h3>Senior Software Engineer — Scommerce (GHN) · <span class="dates">10/2017 – 05/2018</span></h3>
+    <p class="what"><b>What:</b> APIv3 — public logistics API for small shops and merchants</p>
     <ul>
       <li><b>Public API:</b> APIv3 logistics API for merchants, to production</li>
     </ul>
