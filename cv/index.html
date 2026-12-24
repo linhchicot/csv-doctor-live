@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Dev — Senior Backend Engineer</title>
+<meta name="description" content="Senior Backend Engineer (Node / TypeScript / Go / Python). Building backend systems since 2015. Every claim on this page is live and checkable.">
+<style>
+  :root{--ink:#141414;--gray:#5c5c5c;--orange:#d35400;--bgsoft:#fdf3ec;--line:#e3e3e3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 48px}
+  h1{font-size:2rem;line-height:1.15;letter-spacing:.01em}
+  .role{color:var(--orange);font-weight:700;font-size:1.15rem;margin-top:6px}
+  .contact{color:var(--gray);margin-top:10px;font-size:.98rem;overflow-wrap:anywhere}
+  .contact a{color:var(--gray)}
+  .rule{border:0;border-top:2.5px solid var(--orange);margin:18px 0}
+  h2{color:var(--orange);font-size:1rem;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 10px}
+  .summary{font-size:1.05rem}
+  .stats{display:flex;flex-wrap:wrap;background:var(--bgsoft);border-top:2.5px solid var(--orange);margin-top:14px}
+  .stat{flex:1 1 33%;text-align:center;padding:12px 4px 10px;min-width:100px}
+  .stat b{display:block;color:var(--orange);font-size:1.35rem}
+  .stat span{color:var(--gray);font-size:.78rem;line-height:1.25;display:block}
+  .statnote{color:var(--gray);font-size:.78rem;margin-top:6px}
+  .job{margin-bottom:18px}
+  .job h3{font-size:1.02rem;line-height:1.35}
+  .job h3 .dates{white-space:nowrap}
+  .job ul{list-style:none;margin-top:4px}
+  .job li{padding:2px 0 2px 14px;position:relative}
+  .job li::before{content:"•";position:absolute;left:0;color:var(--ink)}
+  .tech{color:var(--gray);font-size:.9rem;margin-top:3px}
+  .tech b{color:var(--gray)}
+  .stack p{padding:2px 0}
+  .stack b{display:inline-block;min-width:86px;color:var(--ink)}
+  .cards{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){.cards{grid-template-columns:1fr 1fr}}
+  .card{display:block;border:1.5px solid var(--orange);border-radius:10px;padding:16px;text-decoration:none;color:var(--ink);background:#fff}
+  .card:active,.card:hover{background:var(--bgsoft)}
+  .card b{display:block;font-size:1.05rem;color:var(--orange)}
+  .card span{color:var(--gray);font-size:.9rem;overflow-wrap:anywhere}
+  .pdfbtn{display:block;text-align:center;background:var(--orange);color:#fff;font-weight:700;font-size:1.05rem;border-radius:10px;padding:16px;text-decoration:none;margin-top:10px}
+  footer{color:var(--gray);font-size:.88rem;border-top:1px solid var(--line);margin-top:34px;padding-top:12px;overflow-wrap:anywhere}
+  a{color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Cat Dev</h1>
+  <div class="role">Senior Backend Engineer — Node / TypeScript / Go / Python</div>
+  <div class="contact">
+    <a href="mailto:hi@mybug.dev">hi@mybug.dev</a> · <a href="https://github.com/linhchicot">github.com/linhchicot</a><br>
+    Dubai, UAE · remote contractor · no visa sponsorship needed · available to start immediately
+  </div>
+
+  <hr class="rule">
+
+  <h2>Summary</h2>
+  <p class="summary">Building backend systems since 2015; senior / architect roles since 2017. Now independent as Cat Dev — every claim below is live and checkable.</p>
+
+  <div class="stats">
+    <div class="stat"><b id="gh-repos">56</b><span>public repos</span></div>
+    <div class="stat"><b>19</b><span>open upstream PRs</span></div>
+    <div class="stat"><b>10+</b><span>n8n workflows built</span></div>
+    <div class="stat"><b>10/10</b><span>SSRF hardening tests</span></div>
+    <div class="stat"><b>3 ways</b><span>one engine shipped</span></div>
+  </div>
+  <p class="statnote" id="gh-note">Repo count loads live from the GitHub API when you open this page; the numbers shown are the current CV figures if it cannot.</p>
+
+  <h2>Live proof — click and check</h2>
+  <div class="cards">
+    <a class="card" href="https://github.com/linhchicot"><b>GitHub profile →</b><span>github.com/linhchicot — repos, upstream PRs, CI</span></a>
+    <a class="card" href="https://csv.mybug.dev/sitewatch-status.html"><b>SiteWatch — live status →</b><span>csv.mybug.dev/sitewatch-status.html — real probes, running now</span></a>
+    <a class="card" href="https://github.com/linhchicot/flakescope"><b>FlakeScope repo →</b><span>github.com/linhchicot/flakescope — flaky-test ranking tool</span></a>
+    <a class="card" href="https://chicotlinh.gumroad.com"><b>Gumroad store →</b><span>chicotlinh.gumroad.com — shipped products and kits</span></a>
+  </div>
+  <a class="pdfbtn" href="cv.pdf" download>⬇ Download this CV as PDF</a>
+
+  <h2>Work Experience</h2>
+
+  <div class="job">
+    <h3>Senior Backend &amp; Automation Engineer — Cat Dev · <span class="dates">12/2026 – Present</span></h3>
+    <ul>
+      <li><b>Production app:</b> salon system on Workers + D1, real daily users</li>
+      <li><b>Monitoring:</b> SiteWatch engine shipped 3 ways, 10/10 SSRF tests</li>
+      <li><b>Microservice:</b> FastAPI + Redis + Postgres audit pipeline</li>
+      <li><b>Open source:</b> 56 repos, ~20 upstream PRs with regression tests</li>
+      <li><b>Tooling:</b> FlakeScope, CSV Doctor (88 pages), Docker/VPS ops</li>
+    </ul>
+    <p class="tech"><b>Tech:</b> Python (FastAPI) · Node/TypeScript · Go · Workers/D1 · Postgres · Docker</p>
+  </div>
+
+  <div class="job">
+    <h3>Senior Full Stack Web Developer — Floware · <span class="dates">04/2020 – 05/2025</span></h3>
+    <ul>
+      <li><b>APIs:</b> Node/NestJS backend for Flo web (Gmail, M365, iCloud)</li>
+      <li><b>Full stack:</b> AngularJS frontend, SabreDAV plugin, Redis, Socket.IO</li>
+    </ul>
+    <p class="tech"><b>Tech:</b> Node.js · NestJS · AngularJS · MySQL · Redis · Socket.IO · Team of 5</p>
+  </div>
+
+  <div class="job">
+    <h3>Technical Architecture — Faboshop · <span class="dates">01/2021 – 07/2024</span></h3>
+    <ul>
+      <li><b>Architecture:</b> tech selection, standards, initial codebase</li>
+      <li><b>Platform:</b> CI/CD, infrastructure, production debug tooling</li>
+    </ul>
+    <p class="tech"><b>Tech:</b> Angular · Node/NestJS · RabbitMQ · MongoDB · GCP · K8s · Team of 7</p>
+  </div>
+
+  <div class="job">
+    <h3>Senior Full Stack Developer — Scommerce · <span class="dates">11/2019 – 02/2020</span></h3>
+    <ul>
+      <li><b>IoT backend:</b> high-volume fuel/GPS device data, cost output</li>
+    </ul>
+    <p class="tech"><b>Tech:</b> Go (Echo) · Postgres/TimescaleDB · Redis · Kubernetes</p>
+  </div>
+
+  <div class="job">
+    <h3>Full Stack Developer — Restaff · <span class="dates">01/2018 – 08/2019</span></h3>
+    <ul>
+      <li><b>Platform:</b> building/retail management; Go CCTV webhooks</li>
+    </ul>
+    <p class="tech"><b>Tech:</b> Go (Echo) · VueJS · Postgres · MongoDB · Docker</p>
+  </div>
+
+  <div class="job">
+    <h3>Senior Software Engineer — Scommerce (GHN) · <span class="dates">10/2017 – 05/2018</span></h3>
+    <ul>
+      <li><b>Public API:</b> APIv3 logistics API for merchants, to production</li>
+    </ul>
+    <p class="tech"><b>Tech:</b> Go (Mux) · RabbitMQ · MSSQL</p>
+  </div>
+
+  <p><b>Earlier:</b> IMT 03/2017–07/2017 · Letterink 07/2016–12/2016 · 2T Phim 01/2015–01/2016</p>
+
+  <h2>Stack</h2>
+  <div class="stack">
+    <p><b>Code</b> Node.js / TypeScript (NestJS) · Go · Python (FastAPI) · SQL</p>
+    <p><b>Data</b> Postgres · MongoDB · MySQL · Redis · RabbitMQ · Socket.IO</p>
+    <p><b>Ops</b> Docker · Kubernetes · GCP · Cloudflare Workers/D1 · CI/CD</p>
+    <p><b>Automation</b> n8n (self-hosted) · webhooks · REST APIs · idempotency</p>
+    <p><b>AI steps</b> LLM APIs · structured outputs · schema checks · RAG</p>
+  </div>
+
+  <h2>Education</h2>
+  <p>Võ Trường Toản University — IT · 10/2010 – 10/2014</p>
+
+  <footer>Cat Dev · <a href="mailto:hi@mybug.dev">hi@mybug.dev</a> · <a href="https://github.com/linhchicot">github.com/linhchicot</a> · live proof: <a href="https://csv.mybug.dev/sitewatch-status.html">csv.mybug.dev/sitewatch-status.html</a></footer>
+
+</div>
+<script>
+  // Live GitHub repo count; falls back silently to the static CV figure.
+  fetch("https://api.github.com/users/linhchicot")
+    .then(function (r) { if (!r.ok) throw new Error("gh"); return r.json(); })
+    .then(function (d) {
+      if (typeof d.public_repos === "number") {
+        document.getElementById("gh-repos").textContent = d.public_repos;
+        document.getElementById("gh-note").textContent = "Repo count loaded live from the GitHub API just now. Other figures are from the current CV.";
+      }
+    })
+    .catch(function () { /* keep static fallback */ });
+</script>
+</body>
+</html>
