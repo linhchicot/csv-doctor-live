@@ -8,8 +8,9 @@
 <style>
   :root{--ink:#141414;--gray:#5c5c5c;--orange:#d35400;--bgsoft:#fdf3ec;--line:#e3e3e3}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5;-webkit-text-size-adjust:100%}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 48px}
+  html{font-size:16px}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:#fff;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
   h1{font-size:2rem;line-height:1.15;letter-spacing:.01em}
   .role{color:var(--orange);font-weight:700;font-size:1.15rem;margin-top:6px}
   .contact{color:var(--gray);margin-top:10px;font-size:.98rem;overflow-wrap:anywhere}
@@ -22,7 +23,11 @@
   .stat b{display:block;color:var(--orange);font-size:1.35rem}
   .stat span{color:var(--gray);font-size:.78rem;line-height:1.25;display:block}
   .statnote{color:var(--gray);font-size:.78rem;margin-top:6px}
-  .job{margin-bottom:18px}
+  .job{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .proj{border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff}
+  .proj h4{font-size:1.06rem;line-height:1.3;margin-bottom:2px}
+  .proj .pwhat{font-size:.98rem}
+  .proj .proof{color:var(--gray);font-size:.85rem;margin-top:3px}
   .job h3{font-size:1.02rem;line-height:1.35}
   .job h3 .dates{white-space:nowrap}
   .job ul{list-style:none;margin-top:4px}
@@ -30,10 +35,11 @@
   .job li::before{content:"•";position:absolute;left:0;color:var(--ink)}
   .what{color:var(--gray);margin-top:2px}
   .how{margin-top:4px}
-  .tech{color:var(--gray);font-size:.9rem;margin-top:3px}
-  .tech b{color:var(--gray)}
-  .stack p{padding:2px 0}
-  .stack b{display:inline-block;min-width:86px;color:var(--ink)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .tag{background:var(--bgsoft);border:1px solid var(--orange);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:.82rem;line-height:1.45;white-space:nowrap}
+  .stackrow{margin:10px 0}
+  .stackrow>b{color:var(--orange);font-size:.92rem;letter-spacing:.04em;text-transform:uppercase}
+  .stackrow .tags{margin-top:5px}
   .cards{display:grid;grid-template-columns:1fr;gap:10px}
   @media(min-width:560px){.cards{grid-template-columns:1fr 1fr}}
   .card{display:block;border:1.5px solid var(--orange);border-radius:10px;padding:16px;text-decoration:none;color:var(--ink);background:#fff}
@@ -82,34 +88,56 @@
   <div class="job">
     <h3>Senior Backend &amp; Automation Engineer — Cat Dev · <span class="dates">12/2026 – Present</span></h3>
     <p class="how"><b>How it works:</b> the owner sets product direction, business rules and final QA; the Cat Dev engineering team he leads designs, builds, tests and operates the systems.</p>
-    <ul>
-      <li><b>Salon app (Miin / SalonDesk):</b> runs a real beauty salon day to day — customer turns, staff commissions, payroll, VietQR payments. In daily use; packaged for resale as SalonDesk. Tech: Cloudflare Workers + D1.</li>
-      <li><b>SiteWatch:</b> watches websites/APIs for owners and alerts before customers notice — content changes, SSL expiry, header drift. One engine shipped 3 ways (GitHub Action, Apify Actor, n8n); 10/10 SSRF tests.</li>
-      <li><b>Audit microservice:</b> automated website audits (performance / SEO / security) as an API service. FastAPI + Redis queue + Playwright/Lighthouse workers + Postgres.</li>
-      <li><b>FlakeScope + CSV Doctor:</b> developer tools — FlakeScope ranks flaky CI tests from JUnit history; CSV Doctor cleans and validates CSV files in the browser (88 pages live).</li>
-      <li><b>Open source:</b> 56 repos, ~20 upstream PRs (n8n, ntfy, Gin, Gatus, Uptime Kuma, SymPy) with regression tests</li>
-    </ul>
-    <p class="tech"><b>Tech:</b> Python (FastAPI) · Node/TypeScript · Go · Workers/D1 · Postgres · Docker</p>
+    <div class="proj">
+      <h4>Salon app — Miin / SalonDesk</h4>
+      <p class="pwhat">Runs a real beauty salon: customer turns, commissions, payroll, VietQR.</p>
+      <p class="proof">In daily use · packaged for resale as SalonDesk</p>
+      <div class="tags"><span class="tag">Cloudflare Workers</span><span class="tag">D1</span></div>
+    </div>
+    <div class="proj">
+      <h4>SiteWatch</h4>
+      <p class="pwhat">Watches websites/APIs and alerts owners before customers notice.</p>
+      <p class="proof">One engine, 3 ways: GitHub Action · Apify Actor · n8n — 10/10 SSRF tests</p>
+      <div class="tags"><span class="tag">GitHub Action</span><span class="tag">Apify Actor</span><span class="tag">n8n</span></div>
+    </div>
+    <div class="proj">
+      <h4>Audit microservice</h4>
+      <p class="pwhat">Automated website audits (performance / SEO / security) as an API.</p>
+      <p class="proof">Solo build · SSRF + auth-rejection paths tested</p>
+      <div class="tags"><span class="tag">FastAPI</span><span class="tag">Redis</span><span class="tag">Playwright</span><span class="tag">Postgres</span></div>
+    </div>
+    <div class="proj">
+      <h4>FlakeScope + CSV Doctor</h4>
+      <p class="pwhat">Developer tools: rank flaky CI tests; clean &amp; validate CSV in the browser.</p>
+      <p class="proof">CSV Doctor: 88 tool pages live · FlakeScope open source on GitHub</p>
+      <div class="tags"><span class="tag">JUnit history</span><span class="tag">Web tools</span><span class="tag">GitHub</span></div>
+    </div>
+    <div class="proj">
+      <h4>Open source</h4>
+      <p class="pwhat">Upstream fixes with regression tests, followed through maintainer review.</p>
+      <p class="proof">56 repos · ~20 PRs: n8n, ntfy, Gin, Gatus, Uptime Kuma, SymPy</p>
+    </div>
+  </div>
   </div>
 
   <div class="job">
-    <h3>Senior Full Stack Web Developer — Floware · <span class="dates">04/2020 – 05/2025</span></h3>
+    <h3>Senior Full Stack Web Developer — Floware · <span class="dates">04/2020 – 05/2025</span> · Team of 5</h3>
     <p class="what"><b>What:</b> Flo web — productivity platform integrating Gmail, Microsoft 365, iCloud</p>
     <ul>
       <li><b>APIs:</b> Node/NestJS backend for Flo web (Gmail, M365, iCloud)</li>
       <li><b>Full stack:</b> AngularJS frontend, SabreDAV plugin, Redis, Socket.IO</li>
     </ul>
-    <p class="tech"><b>Tech:</b> Node.js · NestJS · AngularJS · MySQL · Redis · Socket.IO · Team of 5</p>
+    <div class="tags"><span class="tag">Node.js</span><span class="tag">NestJS</span><span class="tag">AngularJS</span><span class="tag">MySQL</span><span class="tag">Redis</span><span class="tag">Socket.IO</span></div>
   </div>
 
   <div class="job">
-    <h3>Technical Architecture — Faboshop · <span class="dates">01/2021 – 07/2024</span></h3>
+    <h3>Technical Architecture — Faboshop · <span class="dates">01/2021 – 07/2024</span> · Team of 7</h3>
     <p class="what"><b>What:</b> Chotdonnhanh.vn — sales management for Facebook-based businesses</p>
     <ul>
       <li><b>Architecture:</b> tech selection, standards, initial codebase</li>
       <li><b>Platform:</b> CI/CD, infrastructure, production debug tooling</li>
     </ul>
-    <p class="tech"><b>Tech:</b> Angular · Node/NestJS · RabbitMQ · MongoDB · GCP · K8s · Team of 7</p>
+    <div class="tags"><span class="tag">Angular</span><span class="tag">Node/NestJS</span><span class="tag">RabbitMQ</span><span class="tag">MongoDB</span><span class="tag">GCP</span><span class="tag">K8s</span></div>
   </div>
 
   <div class="job">
@@ -118,7 +146,7 @@
     <ul>
       <li><b>IoT backend:</b> high-volume fuel/GPS device data, cost output</li>
     </ul>
-    <p class="tech"><b>Tech:</b> Go (Echo) · Postgres/TimescaleDB · Redis · Kubernetes</p>
+    <div class="tags"><span class="tag">Go (Echo)</span><span class="tag">Postgres/TimescaleDB</span><span class="tag">Redis</span><span class="tag">Kubernetes</span></div>
   </div>
 
   <div class="job">
@@ -127,7 +155,7 @@
     <ul>
       <li><b>Platform:</b> building/retail management; Go CCTV webhooks</li>
     </ul>
-    <p class="tech"><b>Tech:</b> Go (Echo) · VueJS · Postgres · MongoDB · Docker</p>
+    <div class="tags"><span class="tag">Go (Echo)</span><span class="tag">VueJS</span><span class="tag">Postgres</span><span class="tag">MongoDB</span><span class="tag">Docker</span></div>
   </div>
 
   <div class="job">
@@ -136,22 +164,20 @@
     <ul>
       <li><b>Public API:</b> APIv3 logistics API for merchants, to production</li>
     </ul>
-    <p class="tech"><b>Tech:</b> Go (Mux) · RabbitMQ · MSSQL</p>
+    <div class="tags"><span class="tag">Go (Mux)</span><span class="tag">RabbitMQ</span><span class="tag">MSSQL</span></div>
   </div>
 
   <p><b>Earlier:</b> IMT 03/2017–07/2017 · Letterink 07/2016–12/2016 · 2T Phim 01/2015–01/2016</p>
 
   <h2>Stack</h2>
   <div class="stack">
-    <p><b>Code</b> Node.js / TypeScript (NestJS) · Go · Python (FastAPI) · SQL</p>
-    <p><b>Data</b> Postgres · MongoDB · MySQL · Redis · RabbitMQ · Socket.IO</p>
-    <p><b>Ops</b> Docker · Kubernetes · GCP · Cloudflare Workers/D1 · CI/CD</p>
-    <p><b>Automation</b> n8n (self-hosted) · webhooks · REST APIs · idempotency</p>
-    <p><b>AI steps</b> LLM APIs · structured outputs · schema checks · RAG</p>
+    <div class="stackrow"><b>Code</b><div class="tags"><span class="tag">Node.js / TypeScript (NestJS)</span><span class="tag">Go</span><span class="tag">Python (FastAPI)</span><span class="tag">SQL</span></div></div>
+    <div class="stackrow"><b>Data</b><div class="tags"><span class="tag">Postgres</span><span class="tag">MongoDB</span><span class="tag">MySQL</span><span class="tag">Redis</span><span class="tag">RabbitMQ</span><span class="tag">Socket.IO</span></div></div>
+    <div class="stackrow"><b>Ops</b><div class="tags"><span class="tag">Docker</span><span class="tag">Kubernetes</span><span class="tag">GCP</span><span class="tag">Cloudflare Workers/D1</span><span class="tag">CI/CD</span></div></div>
+    <div class="stackrow"><b>Automation</b><div class="tags"><span class="tag">n8n (self-hosted)</span><span class="tag">webhooks</span><span class="tag">REST APIs</span><span class="tag">idempotency</span></div></div>
+    <div class="stackrow"><b>AI steps</b><div class="tags"><span class="tag">LLM APIs</span><span class="tag">structured outputs</span><span class="tag">schema checks</span><span class="tag">RAG</span></div></div>
   </div>
 
-  <h2>Education</h2>
-  <p>Võ Trường Toản University — IT · 10/2010 – 10/2014</p>
 
   <footer>Cat Dev · <a href="mailto:hi@mybug.dev">hi@mybug.dev</a> · <a href="https://github.com/linhchicot">github.com/linhchicot</a> · live proof: <a href="https://csv.mybug.dev/sitewatch-status.html">csv.mybug.dev/sitewatch-status.html</a></footer>
 
